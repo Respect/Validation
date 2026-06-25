@@ -15,13 +15,8 @@ namespace Respect\Validation\Validators;
 use Attribute;
 use ReflectionAttribute;
 use ReflectionClass;
-use ReflectionIntersectionType;
-use ReflectionNamedType;
 use ReflectionObject;
 use ReflectionProperty;
-use ReflectionReference;
-use ReflectionType;
-use ReflectionUnionType;
 use Respect\Fluent\Attributes\Assurance;
 use Respect\Fluent\Attributes\Composable;
 use Respect\Parameter\Resolver;
@@ -29,9 +24,13 @@ use Respect\Validation\Id;
 use Respect\Validation\Message\Template;
 use Respect\Validation\Result;
 use Respect\Validation\Validator;
+use Respect\Validation\Validators\Attributes\BypassResolver;
+use Respect\Validation\Validators\Attributes\CompositePropertyResolver;
+use Respect\Validation\Validators\Attributes\DeclaredTypePropertyResolver;
+use Respect\Validation\Validators\Attributes\ExplicitAttributePropertyResolver;
+use Respect\Validation\Validators\Attributes\PropertyResolver;
 use Respect\Validation\Validators\Core\Reducer;
 
-use function is_array;
 use function spl_object_id;
 
 #[Composable(without: [All::class, Key::class, Property::class, Not::class, UndefOr::class])]
@@ -49,8 +48,16 @@ final readonly class Attributes implements Validator
     /** @var array<int, true> */
     private array $path;
 
-    public function __construct(private Resolver|null $resolver = null)
-    {
+    private readonly PropertyResolver $propertyResolver;
+
+    public function __construct(
+        private readonly Resolver|null $resolver = null,
+        PropertyResolver|null $propertyResolver = null,
+    ) {
+        $this->propertyResolver = $propertyResolver ?? new CompositePropertyResolver(
+            new ExplicitAttributePropertyResolver($this->resolver ?? new BypassResolver()),
+            new DeclaredTypePropertyResolver(),
+        );
         $this->path = self::rootPath();
     }
 
@@ -103,7 +110,7 @@ final readonly class Attributes implements Validator
     {
         $validators = [];
         foreach ($this->getProperties($reflection) as $propertyName => $property) {
-            $propertyValidators = $this->getPropertyInnerValidators($property);
+            $propertyValidators = $this->propertyResolver->resolve($property, $this);
             if ($propertyValidators === []) {
                 continue;
             }
@@ -115,140 +122,6 @@ final readonly class Attributes implements Validator
         }
 
         return $validators;
-    }
-
-    /** @return array<Validator> */
-    private function getPropertyInnerValidators(ReflectionProperty $property): array
-    {
-        $propertyValidators = [];
-        foreach ($property->getAttributes(Validator::class, ReflectionAttribute::IS_INSTANCEOF) as $attribute) {
-            if ($attribute->getName() === self::class) {
-                $propertyValidators[] = $this;
-
-                continue;
-            }
-
-            $propertyValidators[] = $this->instantiateAttribute($attribute);
-        }
-
-        $recursion = $this->getRecursionValidator($property->getType());
-        if ($recursion === null) {
-            return $propertyValidators;
-        }
-
-        foreach ($propertyValidators as $propertyValidator) {
-            if (self::containsSelf($propertyValidator)) {
-                return $propertyValidators;
-            }
-        }
-
-        $propertyValidators[] = $recursion;
-
-        return $propertyValidators;
-    }
-
-    private function getRecursionValidator(ReflectionType|null $type): Validator|null
-    {
-        if ($type instanceof ReflectionNamedType) {
-            return $type->isBuiltin() ? null : $this;
-        }
-
-        if ($type instanceof ReflectionIntersectionType) {
-            return $this;
-        }
-
-        if (!$type instanceof ReflectionUnionType) {
-            return null;
-        }
-
-        foreach ($type->getTypes() as $innerType) {
-            if ($this->getRecursionValidator($innerType) !== null) {
-                return new Given(new ObjectType(), $this);
-            }
-        }
-
-        return null;
-    }
-
-    /** @param array<string, true> $visited */
-    private static function containsSelf(mixed $value, array &$visited = []): bool
-    {
-        if ($value instanceof self) {
-            return true;
-        }
-
-        if (is_array($value)) {
-            foreach ($value as $key => $item) {
-                if (is_array($item) && !self::isUnvisitedReference($value, $key, $visited)) {
-                    continue;
-                }
-
-                if (self::containsSelf($item, $visited)) {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        if (!$value instanceof Validator) {
-            return false;
-        }
-
-        $objectId = 'validator:' . spl_object_id($value);
-        if (isset($visited[$objectId])) {
-            return false;
-        }
-
-        $visited[$objectId] = true;
-        $reflection = new ReflectionObject($value);
-        while ($reflection instanceof ReflectionClass) {
-            foreach ($reflection->getProperties() as $property) {
-                if ($property->isInitialized($value) && self::containsSelf($property->getValue($value), $visited)) {
-                    return true;
-                }
-            }
-
-            $reflection = $reflection->getParentClass();
-        }
-
-        return false;
-    }
-
-    /**
-     * @param array<mixed> $array
-     * @param array<string, true> $visited
-     */
-    private static function isUnvisitedReference(array $array, int|string $key, array &$visited): bool
-    {
-        $reference = ReflectionReference::fromArrayElement($array, $key);
-        if ($reference === null) {
-            return true;
-        }
-
-        $referenceId = 'reference:' . $reference->getId();
-        if (isset($visited[$referenceId])) {
-            return false;
-        }
-
-        $visited[$referenceId] = true;
-
-        return true;
-    }
-
-    /** @return array<ReflectionProperty> */
-    private function getProperties(ReflectionObject $reflection): array
-    {
-        $properties = [];
-        while ($reflection instanceof ReflectionClass) {
-            foreach ($reflection->getProperties() as $property) {
-                $properties[$property->name] = $property;
-            }
-
-            $reflection = $reflection->getParentClass();
-        }
-
-        return $properties;
     }
 
     /** @param ReflectionAttribute<Validator> $attribute */
@@ -265,5 +138,20 @@ final readonly class Attributes implements Validator
         }
 
         return $reflection->newInstanceArgs($this->resolver->resolve($constructor, $attribute->getArguments()));
+    }
+
+    /** @return array<ReflectionProperty> */
+    private function getProperties(ReflectionObject $reflection): array
+    {
+        $properties = [];
+        while ($reflection instanceof ReflectionClass) {
+            foreach ($reflection->getProperties() as $property) {
+                $properties[$property->name] = $property;
+            }
+
+            $reflection = $reflection->getParentClass();
+        }
+
+        return $properties;
     }
 }
