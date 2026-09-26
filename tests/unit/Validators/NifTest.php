@@ -45,11 +45,20 @@ final class NifTest extends RuleTestCase
 
             // CIF
             [$validator, 'B56109770'],
+            [$validator, 'A56109770'],
+            [$validator, 'E05172861'],
+            [$validator, 'H56109770'],
             [$validator, 'V8002614I'],
-            [$validator, 'R1332622H'],
-            [$validator, 'Q6771656C'],
+            [$validator, 'V80026149'],
             [$validator, 'F3148958F'],
+            [$validator, 'F31489586'],
+            [$validator, 'R1332622H'],
+            [$validator, 'S1332622H'],
+            [$validator, 'Q6771656C'],
             [$validator, 'Q8703717B'],
+            [$validator, 'N6771656C'],
+            [$validator, 'P6437358B'],
+            [$validator, 'W9188340E'],
         ];
     }
 
@@ -76,6 +85,9 @@ final class NifTest extends RuleTestCase
             [$validator, 'X3155250B'],
 
             // CIF
+            [$validator, 'Q67716563'],
+            [$validator, 'B5610977J'],
+            [$validator, 'R13326228'],
             [$validator, 'B56109771'],
             [$validator, 'v8002614i'],
             [$validator, 'C0325664D'],
