@@ -42,10 +42,11 @@ v::nif()->assert('P6437358A');
 
 ## Changelog
 
-| Version | Description       |
-| ------: | :---------------- |
-|   3.0.0 | Templates changed |
-|   2.2.0 | Created           |
+| Version | Description                                                  |
+| ------: | :----------------------------------------------------------- |
+|   3.2.0 | CIF control character now depends on the organization prefix |
+|   3.0.0 | Templates changed                                            |
+|   2.2.0 | Created                                                      |
 
 ## See Also
 
