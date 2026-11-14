@@ -45,6 +45,7 @@ final class IbanTest extends RuleTestCase
             'Chad' => [$sut, 'TD89 6000 3000 2037 1047 6460 236'],
             'Comoros' => [$sut, 'KM46 0009 9000 0100 0007 2000 288'],
             'Congo' => [$sut, 'CG39 3000 8031 1061 0019 3601 118'],
+            'Costa Rica' => [$sut, 'CR05 0152 0200 1026 2840 66'],
             'Equatorial Guinea' => [$sut, 'GQ70 9500 1000 6000 0000 0996 079'],
             'France' => [$sut, 'FR76 3000 6000 0112 3456 7890 189'],
             'Gabon' => [$sut, 'GA21 4000 1090 7007 9710 0014 674'],
@@ -86,6 +87,7 @@ final class IbanTest extends RuleTestCase
             'BeninTooShort' => [$sut, 'BJ94 BJ18 5011 0000 1400 0247 030'],
             'BeninTooLong' => [$sut, 'BJ18 BJ18 5011 0000 1400 0247 0305 0'],
             'CameroonTooLong' => [$sut, 'CM21 9100 1000 9020 0000 0990 1070'],
+            'CostaRicaOldFormat' => [$sut, 'CR05 1520 2001 0262 8406 6'],
         ];
     }
 }
