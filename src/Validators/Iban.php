@@ -50,7 +50,7 @@ final class Iban extends Simple
         'TD' => 27,
         'KM' => 27,
         'CG' => 27,
-        'CR' => 21,
+        'CR' => 22,
         'CI' => 28,
         'HR' => 21,
         'CY' => 28,
