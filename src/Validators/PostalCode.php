@@ -16,6 +16,7 @@
  * SPDX-FileContributor: Markus.Lauer <markus@kfm-motorraeder.de>
  * SPDX-FileContributor: Mateusz Burzyński <matburzy@gmail.com>
  * SPDX-FileContributor: Michał Prochowski <Michal.Prochowski@komputronik.pl>
+ * SPDX-FileContributor: Mradul Singh <msingh@dealmeridian.com>
  * SPDX-FileContributor: Sebastian <me@sebastianpontow.de>
  * SPDX-FileContributor: Tomasz Regdos <tomek@regdos.com>
  * SPDX-FileContributor: ong-ar <reclusis@gmail.com>
@@ -41,17 +42,19 @@ use Respect\Validation\Validators\Core\Envelope;
 #[Assurance(type: 'scalar')]
 final class PostalCode extends Envelope
 {
+    // Patterns for countries where the GeoNames data is incorrect, stored
+    // without anchors: matching the whole subject is a policy of this class.
     private const array POSTAL_CODES_EXTRA = [
         // phpcs:disable Generic.Files.LineLength.TooLong
-        'AM' => ['/^\d{4}$/', '/^(\d{4})$/'],
-        'BR' => ['/^\d{5}-\d{3}$/', '/^\d{5}-?\d{3}$/'],
-        'EC' => ['/^\d{6}$/', '/^(\d{6})$/'],
-        'GR' => ['/^\d{3} \d{2}$/', '/^(\d{3}\s?\d{2})$/'],
-        'GB' => ['/^\w\d \d\w{2}|\w\d{2} \d\w{2}|\w{2}\d \d\w{2}|\w{2}\d{2} \d\w{2}|\w\d\w \d\w{2}|\w{2}\d\w \d\w{2}|GIR 0AA$/', '/^([Gg][Ii][Rr]\s?0[Aa]{2})|((([A-Za-z][0-9]{1,2})|(([A-Za-z][A-Ha-hJ-Yj-y][0-9]{1,2})|(([A-Za-z][0-9][A-Za-z])|([A-Za-z][A-Ha-hJ-Yj-y][0-9]?[A-Za-z]))))\s?[0-9][A-Za-z]{2})$/'],
-        'KH' => ['/^\d{6}?$/', '/^(\d{5,6})$/'],
-        'KY' => ['/^KY[1-3]-\d{4}$/', '/^KY[1-3]-?\d{4}$/'],
-        'PT' => ['/^\d{4}-\d{3}$/', '/^\d{4}-?\d{3}\s?[a-zA-Z]{0,25}$/'],
-        'RS' => ['/^\d{6}?$/', '/^(\d{5,6})$/'],
+        'AM' => ['\d{4}', '(\d{4})'],
+        'BR' => ['\d{5}-\d{3}', '\d{5}-?\d{3}'],
+        'EC' => ['\d{6}', '(\d{6})'],
+        'GR' => ['\d{3} \d{2}', '(\d{3}\s?\d{2})'],
+        'GB' => ['\w\d \d\w{2}|\w\d{2} \d\w{2}|\w{2}\d \d\w{2}|\w{2}\d{2} \d\w{2}|\w\d\w \d\w{2}|\w{2}\d\w \d\w{2}|GIR 0AA', '([Gg][Ii][Rr]\s?0[Aa]{2})|((([A-Za-z][0-9]{1,2})|(([A-Za-z][A-Ha-hJ-Yj-y][0-9]{1,2})|(([A-Za-z][0-9][A-Za-z])|([A-Za-z][A-Ha-hJ-Yj-y][0-9]?[A-Za-z]))))\s?[0-9][A-Za-z]{2})'],
+        'KH' => ['\d{6}?', '(\d{5,6})'],
+        'KY' => ['KY[1-3]-\d{4}', 'KY[1-3]-?\d{4}'],
+        'PT' => ['\d{4}-\d{3}', '\d{4}-?\d{3}\s?[a-zA-Z]{0,25}'],
+        'RS' => ['\d{6}?', '(\d{5,6})'],
         // phpcs:enable Generic.Files.LineLength.TooLong
     ];
 
@@ -73,6 +76,8 @@ final class PostalCode extends Envelope
         $index = $formatted ? 0 : 1;
         $postalCodes = DataLoader::load('postal-code.php');
 
-        return self::POSTAL_CODES_EXTRA[$countryCode][$index] ?? $postalCodes[$countryCode][$index] ?? '/^$/';
+        $body = self::POSTAL_CODES_EXTRA[$countryCode][$index] ?? $postalCodes[$countryCode][$index] ?? '';
+
+        return '/\A(?:' . $body . ')\z/';
     }
 }
