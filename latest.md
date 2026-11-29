@@ -1,36 +1,36 @@
 | benchmark                | subject           | set                | revs | its | mem_peak | mode      | rstdev |
 |--------------------------|-------------------|--------------------|------|-----|----------|-----------|--------|
-| IsoCodesBench            | subdivisionCode   |                    | 5    | 10  | 7.751mb  | 13.163μs  | ±2.79% |
-| IsoCodesBench            | countryCode       |                    | 5    | 10  | 2.836mb  | 10.200μs  | ±1.52% |
-| IsoCodesBench            | currencyCode      |                    | 5    | 10  | 2.702mb  | 10.193μs  | ±1.54% |
-| IsoCodesBench            | languageCode      |                    | 5    | 10  | 9.782mb  | 12.095μs  | ±2.09% |
-| IsoCodesBench            | phone             |                    | 5    | 10  | 3.771mb  | 34.866μs  | ±1.77% |
-| PrefixBench              | prefixTransformer | 0                  | 100  | 10  | 2.084mb  | 0.701μs   | ±1.78% |
-| PrefixBench              | prefixTransformer | 1                  | 100  | 10  | 2.084mb  | 0.677μs   | ±2.69% |
-| PrefixBench              | prefixTransformer | 2                  | 100  | 10  | 2.084mb  | 0.635μs   | ±1.89% |
+| IsoCodesBench            | subdivisionCode   |                    | 5    | 10  | 7.751mb  | 13.136μs  | ±2.45% |
+| IsoCodesBench            | countryCode       |                    | 5    | 10  | 2.836mb  | 10.244μs  | ±2.25% |
+| IsoCodesBench            | currencyCode      |                    | 5    | 10  | 2.702mb  | 10.053μs  | ±1.63% |
+| IsoCodesBench            | languageCode      |                    | 5    | 10  | 9.782mb  | 11.232μs  | ±2.32% |
+| IsoCodesBench            | phone             |                    | 5    | 10  | 3.771mb  | 36.675μs  | ±2.91% |
+| PrefixBench              | prefixTransformer | 0                  | 100  | 10  | 2.084mb  | 0.721μs   | ±0.89% |
+| PrefixBench              | prefixTransformer | 1                  | 100  | 10  | 2.084mb  | 0.715μs   | ±2.10% |
+| PrefixBench              | prefixTransformer | 2                  | 100  | 10  | 2.084mb  | 0.636μs   | ±1.86% |
 | PrefixBench              | prefixTransformer | 3                  | 100  | 10  | 2.084mb  | 0.100μs   | ±0.00% |
-| PrefixBench              | prefixTransformer | 4                  | 100  | 10  | 2.084mb  | 0.200μs   | ±1.49% |
-| CompositeValidatorsBench | isValidGrouped    | allOf(10)          | 50   | 5   | 2.468mb  | 5.802μs   | ±4.08% |
-| CompositeValidatorsBench | isValidGrouped    | oneOf(10)          | 50   | 5   | 2.471mb  | 7.783μs   | ±2.17% |
-| CompositeValidatorsBench | isValidGrouped    | anyOf(10)          | 50   | 5   | 2.467mb  | 6.754μs   | ±1.76% |
-| CompositeValidatorsBench | isValidGrouped    | noneOf(10)         | 50   | 5   | 2.467mb  | 6.391μs   | ±1.31% |
-| CompositeValidatorsBench | isValidGrouped    | shortCircuit(10)   | 50   | 5   | 2.458mb  | 6.507μs   | ±1.49% |
-| CompositeValidatorsBench | isValidGrouped    | allOf(100)         | 50   | 5   | 2.512mb  | 9.412μs   | ±0.37% |
-| CompositeValidatorsBench | isValidGrouped    | oneOf(100)         | 50   | 5   | 2.515mb  | 11.305μs  | ±3.39% |
-| CompositeValidatorsBench | isValidGrouped    | anyOf(100)         | 50   | 5   | 2.511mb  | 10.386μs  | ±1.38% |
-| CompositeValidatorsBench | isValidGrouped    | noneOf(100)        | 50   | 5   | 2.511mb  | 10.257μs  | ±1.97% |
-| CompositeValidatorsBench | isValidGrouped    | shortCircuit(100)  | 50   | 5   | 2.502mb  | 10.172μs  | ±2.18% |
-| CompositeValidatorsBench | isValidArrayBased | all(10)            | 50   | 5   | 2.472mb  | 11.305μs  | ±1.42% |
-| CompositeValidatorsBench | isValidArrayBased | each(10)           | 50   | 5   | 2.472mb  | 19.942μs  | ±1.33% |
-| CompositeValidatorsBench | isValidArrayBased | all(100)           | 50   | 5   | 2.516mb  | 61.981μs  | ±0.52% |
-| CompositeValidatorsBench | isValidArrayBased | each(100)          | 50   | 5   | 2.516mb  | 140.780μs | ±3.07% |
-| CompositeValidatorsBench | isValidDomain     | no dots            | 50   | 5   | 2.627mb  | 7.956μs   | ±2.32% |
-| CompositeValidatorsBench | isValidDomain     | starts with "-"    | 50   | 5   | 2.627mb  | 8.231μs   | ±0.82% |
-| CompositeValidatorsBench | isValidDomain     | ends with "-"      | 50   | 5   | 2.627mb  | 8.127μs   | ±2.48% |
-| CompositeValidatorsBench | isValidDomain     | double "--"        | 50   | 5   | 2.627mb  | 7.910μs   | ±1.36% |
-| ValidatorBench           | evaluate          | After              | 5    | 10  | 2.084mb  | 4.201μs   | ±2.29% |
-| ValidatorBench           | evaluate          | All                | 5    | 10  | 2.084mb  | 5.000μs   | ±1.20% |
-| ValidatorBench           | evaluate          | AllOf              | 5    | 10  | 2.084mb  | 3.601μs   | ±2.66% |
+| PrefixBench              | prefixTransformer | 4                  | 100  | 10  | 2.084mb  | 0.200μs   | ±2.40% |
+| CompositeValidatorsBench | isValidGrouped    | allOf(10)          | 50   | 5   | 2.468mb  | 5.803μs   | ±2.37% |
+| CompositeValidatorsBench | isValidGrouped    | oneOf(10)          | 50   | 5   | 2.471mb  | 7.805μs   | ±1.74% |
+| CompositeValidatorsBench | isValidGrouped    | anyOf(10)          | 50   | 5   | 2.467mb  | 6.898μs   | ±2.73% |
+| CompositeValidatorsBench | isValidGrouped    | noneOf(10)         | 50   | 5   | 2.467mb  | 6.343μs   | ±1.79% |
+| CompositeValidatorsBench | isValidGrouped    | shortCircuit(10)   | 50   | 5   | 2.458mb  | 6.696μs   | ±4.38% |
+| CompositeValidatorsBench | isValidGrouped    | allOf(100)         | 50   | 5   | 2.512mb  | 9.716μs   | ±2.17% |
+| CompositeValidatorsBench | isValidGrouped    | oneOf(100)         | 50   | 5   | 2.515mb  | 11.479μs  | ±1.93% |
+| CompositeValidatorsBench | isValidGrouped    | anyOf(100)         | 50   | 5   | 2.511mb  | 10.517μs  | ±1.43% |
+| CompositeValidatorsBench | isValidGrouped    | noneOf(100)        | 50   | 5   | 2.511mb  | 10.488μs  | ±1.92% |
+| CompositeValidatorsBench | isValidGrouped    | shortCircuit(100)  | 50   | 5   | 2.502mb  | 10.514μs  | ±2.75% |
+| CompositeValidatorsBench | isValidArrayBased | all(10)            | 50   | 5   | 2.472mb  | 11.597μs  | ±1.08% |
+| CompositeValidatorsBench | isValidArrayBased | each(10)           | 50   | 5   | 2.472mb  | 20.986μs  | ±1.90% |
+| CompositeValidatorsBench | isValidArrayBased | all(100)           | 50   | 5   | 2.516mb  | 64.369μs  | ±1.06% |
+| CompositeValidatorsBench | isValidArrayBased | each(100)          | 50   | 5   | 2.516mb  | 148.410μs | ±1.29% |
+| CompositeValidatorsBench | isValidDomain     | no dots            | 50   | 5   | 2.627mb  | 8.348μs   | ±5.98% |
+| CompositeValidatorsBench | isValidDomain     | starts with "-"    | 50   | 5   | 2.627mb  | 8.214μs   | ±1.68% |
+| CompositeValidatorsBench | isValidDomain     | ends with "-"      | 50   | 5   | 2.627mb  | 8.309μs   | ±1.85% |
+| CompositeValidatorsBench | isValidDomain     | double "--"        | 50   | 5   | 2.627mb  | 8.235μs   | ±1.28% |
+| ValidatorBench           | evaluate          | After              | 5    | 10  | 2.084mb  | 4.400μs   | ±2.05% |
+| ValidatorBench           | evaluate          | All                | 5    | 10  | 2.084mb  | 5.000μs   | ±2.53% |
+| ValidatorBench           | evaluate          | AllOf              | 5    | 10  | 2.084mb  | 3.800μs   | ±2.37% |
 | ValidatorBench           | evaluate          | Alnum              | 5    | 10  | 2.084mb  | 1.200μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Alpha              | 5    | 10  | 2.084mb  | 1.200μs   | ±0.00% |
 | ValidatorBench           | evaluate          | AlwaysInvalid      | 5    | 10  | 2.084mb  | 2.000μs   | ±0.00% |
@@ -38,11 +38,11 @@
 | ValidatorBench           | evaluate          | AnyOf              | 5    | 10  | 2.084mb  | 3.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | ArrayType          | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | ArrayVal           | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
-| ValidatorBench           | evaluate          | Attributes         | 5    | 10  | 2.084mb  | 3.400μs   | ±2.65% |
+| ValidatorBench           | evaluate          | Attributes         | 5    | 10  | 2.084mb  | 3.800μs   | ±1.59% |
 | ValidatorBench           | evaluate          | Base               | 5    | 10  | 2.084mb  | 1.400μs   | ±0.00% |
-| ValidatorBench           | evaluate          | Base64             | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
-| ValidatorBench           | evaluate          | Between            | 5    | 10  | 2.085mb  | 4.598μs   | ±2.22% |
-| ValidatorBench           | evaluate          | BetweenExclusive   | 5    | 10  | 2.085mb  | 4.563μs   | ±4.07% |
+| ValidatorBench           | evaluate          | Base64             | 5    | 10  | 2.084mb  | 1.200μs   | ±0.00% |
+| ValidatorBench           | evaluate          | Between            | 5    | 10  | 2.085mb  | 4.800μs   | ±3.23% |
+| ValidatorBench           | evaluate          | BetweenExclusive   | 5    | 10  | 2.085mb  | 4.798μs   | ±2.13% |
 | ValidatorBench           | evaluate          | Blank              | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | BoolType           | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | BoolVal            | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
@@ -54,27 +54,27 @@
 | ValidatorBench           | evaluate          | Consonant          | 5    | 10  | 2.084mb  | 1.400μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Contains           | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | ContainsAny        | 5    | 10  | 2.085mb  | 4.000μs   | ±1.49% |
-| ValidatorBench           | evaluate          | ContainsCount      | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
+| ValidatorBench           | evaluate          | ContainsCount      | 5    | 10  | 2.084mb  | 1.200μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Control            | 5    | 10  | 2.084mb  | 1.200μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Countable          | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | CountryCode        | 5    | 10  | 2.343mb  | 1.200μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Cpf                | 5    | 10  | 2.084mb  | 2.000μs   | ±0.00% |
-| ValidatorBench           | evaluate          | CreditCard         | 5    | 10  | 2.084mb  | 4.200μs   | ±1.89% |
-| ValidatorBench           | evaluate          | CurrencyCode       | 5    | 10  | 2.210mb  | 1.000μs   | ±0.00% |
-| ValidatorBench           | evaluate          | Date               | 5    | 10  | 2.084mb  | 5.000μs   | ±1.79% |
-| ValidatorBench           | evaluate          | DateTime           | 5    | 10  | 2.084mb  | 2.999μs   | ±3.36% |
-| ValidatorBench           | evaluate          | DateTimeDiff       | 5    | 10  | 2.085mb  | 6.604μs   | ±1.81% |
+| ValidatorBench           | evaluate          | CreditCard         | 5    | 10  | 2.084mb  | 4.201μs   | ±2.29% |
+| ValidatorBench           | evaluate          | CurrencyCode       | 5    | 10  | 2.210mb  | 1.200μs   | ±0.00% |
+| ValidatorBench           | evaluate          | Date               | 5    | 10  | 2.084mb  | 5.000μs   | ±1.81% |
+| ValidatorBench           | evaluate          | DateTime           | 5    | 10  | 2.084mb  | 3.000μs   | ±0.00% |
+| ValidatorBench           | evaluate          | DateTimeDiff       | 5    | 10  | 2.085mb  | 6.747μs   | ±2.51% |
 | ValidatorBench           | evaluate          | Decimal            | 5    | 10  | 2.084mb  | 1.600μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Digit              | 5    | 10  | 2.084mb  | 1.200μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Directory          | 5    | 10  | 2.084mb  | 1.400μs   | ±0.00% |
-| ValidatorBench           | evaluate          | Domain             | 5    | 10  | 2.362mb  | 22.663μs  | ±1.57% |
-| ValidatorBench           | evaluate          | Each               | 5    | 10  | 2.084mb  | 5.357μs   | ±2.79% |
-| ValidatorBench           | evaluate          | EachKey            | 5    | 10  | 2.084mb  | 8.607μs   | ±1.80% |
-| ValidatorBench           | evaluate          | Email              | 5    | 10  | 2.262mb  | 19.599μs  | ±2.04% |
+| ValidatorBench           | evaluate          | Domain             | 5    | 10  | 2.362mb  | 23.483μs  | ±1.44% |
+| ValidatorBench           | evaluate          | Each               | 5    | 10  | 2.084mb  | 5.400μs   | ±1.99% |
+| ValidatorBench           | evaluate          | EachKey            | 5    | 10  | 2.084mb  | 9.099μs   | ±2.43% |
+| ValidatorBench           | evaluate          | Email              | 5    | 10  | 2.262mb  | 20.462μs  | ±2.39% |
 | ValidatorBench           | evaluate          | Emoji              | 5    | 10  | 2.084mb  | 1.200μs   | ±0.00% |
 | ValidatorBench           | evaluate          | EndsWith           | 5    | 10  | 2.084mb  | 1.200μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Equals             | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
-| ValidatorBench           | evaluate          | Equivalent         | 5    | 10  | 2.084mb  | 1.600μs   | ±0.00% |
+| ValidatorBench           | evaluate          | Equivalent         | 5    | 10  | 2.084mb  | 1.800μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Even               | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Executable         | 5    | 10  | 2.084mb  | 2.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Exists             | 5    | 10  | 2.084mb  | 2.000μs   | ±0.00% |
@@ -87,18 +87,18 @@
 | ValidatorBench           | evaluate          | Finite             | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | FloatType          | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | FloatVal           | 5    | 10  | 2.084mb  | 1.200μs   | ±0.00% |
-| ValidatorBench           | evaluate          | Format             | 5    | 10  | 2.085mb  | 3.400μs   | ±2.38% |
-| ValidatorBench           | evaluate          | Formatted          | 5    | 10  | 2.085mb  | 4.200μs   | ±2.15% |
+| ValidatorBench           | evaluate          | Format             | 5    | 10  | 2.085mb  | 3.600μs   | ±2.25% |
+| ValidatorBench           | evaluate          | Formatted          | 5    | 10  | 2.085mb  | 4.400μs   | ±3.52% |
 | ValidatorBench           | evaluate          | Given              | 5    | 10  | 2.084mb  | 1.400μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Graph              | 5    | 10  | 2.084mb  | 1.200μs   | ±0.00% |
 | ValidatorBench           | evaluate          | GreaterThan        | 5    | 10  | 2.084mb  | 1.200μs   | ±0.00% |
 | ValidatorBench           | evaluate          | GreaterThanOrEqual | 5    | 10  | 2.084mb  | 1.200μs   | ±0.00% |
-| ValidatorBench           | evaluate          | Hetu               | 5    | 10  | 2.084mb  | 5.200μs   | ±1.53% |
+| ValidatorBench           | evaluate          | Hetu               | 5    | 10  | 2.084mb  | 5.399μs   | ±1.84% |
 | ValidatorBench           | evaluate          | HexRgbColor        | 5    | 10  | 2.085mb  | 1.800μs   | ±0.00% |
-| ValidatorBench           | evaluate          | Iban               | 5    | 10  | 2.084mb  | 2.900μs   | ±3.45% |
+| ValidatorBench           | evaluate          | Iban               | 5    | 10  | 2.084mb  | 2.999μs   | ±3.36% |
 | ValidatorBench           | evaluate          | Identical          | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
-| ValidatorBench           | evaluate          | Image              | 5    | 10  | 9.862mb  | 118.206μs | ±2.28% |
-| ValidatorBench           | evaluate          | Imei               | 5    | 10  | 2.084mb  | 3.400μs   | ±2.38% |
+| ValidatorBench           | evaluate          | Image              | 5    | 10  | 9.862mb  | 121.403μs | ±1.63% |
+| ValidatorBench           | evaluate          | Imei               | 5    | 10  | 2.084mb  | 3.400μs   | ±2.65% |
 | ValidatorBench           | evaluate          | In                 | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Infinite           | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Instance           | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
@@ -112,8 +112,8 @@
 | ValidatorBench           | evaluate          | Key                | 5    | 10  | 2.084mb  | 2.800μs   | ±0.00% |
 | ValidatorBench           | evaluate          | KeyExists          | 5    | 10  | 2.084mb  | 1.800μs   | ±0.00% |
 | ValidatorBench           | evaluate          | KeyOptional        | 5    | 10  | 2.084mb  | 2.400μs   | ±0.00% |
-| ValidatorBench           | evaluate          | KeySet             | 5    | 10  | 2.085mb  | 5.400μs   | ±2.87% |
-| ValidatorBench           | evaluate          | LanguageCode       | 5    | 10  | 9.290mb  | 1.400μs   | ±0.00% |
+| ValidatorBench           | evaluate          | KeySet             | 5    | 10  | 2.085mb  | 5.407μs   | ±2.58% |
+| ValidatorBench           | evaluate          | LanguageCode       | 5    | 10  | 9.290mb  | 1.200μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Factory            | 5    | 10  | 2.084mb  | 1.200μs   | ±0.00% |
 | ValidatorBench           | evaluate          | LeapDate           | 5    | 10  | 2.084mb  | 2.200μs   | ±0.00% |
 | ValidatorBench           | evaluate          | LeapYear           | 5    | 10  | 2.084mb  | 2.000μs   | ±0.00% |
@@ -123,14 +123,14 @@
 | ValidatorBench           | evaluate          | Lowercase          | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Luhn               | 5    | 10  | 2.084mb  | 3.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | MacAddress         | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
-| ValidatorBench           | evaluate          | Max                | 5    | 10  | 2.084mb  | 4.000μs   | ±2.33% |
-| ValidatorBench           | evaluate          | Min                | 5    | 10  | 2.084mb  | 4.000μs   | ±1.51% |
-| ValidatorBench           | evaluate          | Mimetype           | 5    | 10  | 9.864mb  | 123.830μs | ±2.35% |
+| ValidatorBench           | evaluate          | Max                | 5    | 10  | 2.084mb  | 4.000μs   | ±2.02% |
+| ValidatorBench           | evaluate          | Min                | 5    | 10  | 2.084mb  | 4.000μs   | ±1.49% |
+| ValidatorBench           | evaluate          | Mimetype           | 5    | 10  | 9.864mb  | 114.803μs | ±2.52% |
 | ValidatorBench           | evaluate          | Multiple           | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Named              | 5    | 10  | 2.084mb  | 1.800μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Negative           | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
-| ValidatorBench           | evaluate          | NfeAccessKey       | 5    | 10  | 2.084mb  | 4.799μs   | ±2.08% |
-| ValidatorBench           | evaluate          | Nif                | 5    | 10  | 2.084mb  | 1.600μs   | ±0.00% |
+| ValidatorBench           | evaluate          | NfeAccessKey       | 5    | 10  | 2.084mb  | 4.653μs   | ±3.48% |
+| ValidatorBench           | evaluate          | Nif                | 5    | 10  | 2.084mb  | 1.400μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Nip                | 5    | 10  | 2.084mb  | 2.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | NoneOf             | 5    | 10  | 2.084mb  | 3.799μs   | ±2.63% |
 | ValidatorBench           | evaluate          | Not                | 5    | 10  | 2.084mb  | 2.000μs   | ±0.00% |
@@ -141,18 +141,18 @@
 | ValidatorBench           | evaluate          | ObjectType         | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Odd                | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | OneOf              | 5    | 10  | 2.084mb  | 4.000μs   | ±1.51% |
-| ValidatorBench           | evaluate          | Pesel              | 5    | 10  | 2.084mb  | 1.400μs   | ±0.00% |
-| ValidatorBench           | evaluate          | Phone              | 5    | 10  | 2.892mb  | 31.706μs  | ±2.05% |
+| ValidatorBench           | evaluate          | Pesel              | 5    | 10  | 2.084mb  | 1.600μs   | ±0.00% |
+| ValidatorBench           | evaluate          | Phone              | 5    | 10  | 2.892mb  | 31.904μs  | ±1.50% |
 | ValidatorBench           | evaluate          | Pis                | 5    | 10  | 2.084mb  | 2.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | PolishIdCard       | 5    | 10  | 2.084mb  | 1.800μs   | ±0.00% |
 | ValidatorBench           | evaluate          | PortugueseNif      | 5    | 10  | 2.084mb  | 2.400μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Positive           | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | PostalCode         | 5    | 10  | 2.085mb  | 1.800μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Printable          | 5    | 10  | 2.084mb  | 1.200μs   | ±0.00% |
-| ValidatorBench           | evaluate          | Property           | 5    | 10  | 2.084mb  | 3.400μs   | ±2.65% |
+| ValidatorBench           | evaluate          | Property           | 5    | 10  | 2.084mb  | 3.600μs   | ±0.00% |
 | ValidatorBench           | evaluate          | PropertyExists     | 5    | 10  | 2.084mb  | 2.000μs   | ±0.00% |
-| ValidatorBench           | evaluate          | PropertyOptional   | 5    | 10  | 2.091mb  | 2.800μs   | ±0.00% |
-| ValidatorBench           | evaluate          | PublicDomainSuffix | 5    | 10  | 2.084mb  | 2.800μs   | ±0.00% |
+| ValidatorBench           | evaluate          | PropertyOptional   | 5    | 10  | 2.091mb  | 3.000μs   | ±3.12% |
+| ValidatorBench           | evaluate          | PublicDomainSuffix | 5    | 10  | 2.084mb  | 2.602μs   | ±3.70% |
 | ValidatorBench           | evaluate          | Punct              | 5    | 10  | 2.084mb  | 1.200μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Readable           | 5    | 10  | 2.084mb  | 2.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Regex              | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
@@ -160,30 +160,30 @@
 | ValidatorBench           | evaluate          | Roman              | 5    | 10  | 2.085mb  | 1.800μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Satisfies          | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | ScalarVal          | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
-| ValidatorBench           | evaluate          | Size               | 5    | 10  | 2.086mb  | 8.199μs   | ±2.14% |
+| ValidatorBench           | evaluate          | Size               | 5    | 10  | 2.086mb  | 8.230μs   | ±2.18% |
 | ValidatorBench           | evaluate          | Slug               | 5    | 10  | 2.084mb  | 1.200μs   | ±0.00% |
-| ValidatorBench           | evaluate          | Sorted             | 5    | 10  | 2.084mb  | 1.200μs   | ±0.00% |
+| ValidatorBench           | evaluate          | Sorted             | 5    | 10  | 2.084mb  | 1.400μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Space              | 5    | 10  | 2.084mb  | 1.200μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Spaced             | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | StartsWith         | 5    | 10  | 2.084mb  | 1.200μs   | ±0.00% |
 | ValidatorBench           | evaluate          | StringType         | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | StringVal          | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
-| ValidatorBench           | evaluate          | SubdivisionCode    | 5    | 10  | 6.963mb  | 2.000μs   | ±0.00% |
+| ValidatorBench           | evaluate          | SubdivisionCode    | 5    | 10  | 6.963mb  | 1.600μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Subset             | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | SymbolicLink       | 5    | 10  | 2.084mb  | 1.400μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Templated          | 5    | 10  | 2.084mb  | 1.800μs   | ±0.00% |
-| ValidatorBench           | evaluate          | Time               | 5    | 10  | 2.084mb  | 3.799μs   | ±2.63% |
-| ValidatorBench           | evaluate          | Tld                | 5    | 10  | 2.222mb  | 3.401μs   | ±2.82% |
-| ValidatorBench           | evaluate          | Trimmed            | 5    | 10  | 2.087mb  | 11.200μs  | ±0.72% |
+| ValidatorBench           | evaluate          | Time               | 5    | 10  | 2.084mb  | 3.800μs   | ±2.45% |
+| ValidatorBench           | evaluate          | Tld                | 5    | 10  | 2.222mb  | 3.601μs   | ±2.66% |
+| ValidatorBench           | evaluate          | Trimmed            | 5    | 10  | 2.087mb  | 11.728μs  | ±2.00% |
 | ValidatorBench           | evaluate          | TrueVal            | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Undef              | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | UndefOr            | 5    | 10  | 2.084mb  | 2.999μs   | ±3.36% |
 | ValidatorBench           | evaluate          | Unique             | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Uppercase          | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
-| ValidatorBench           | evaluate          | Url                | 5    | 10  | 2.543mb  | 38.246μs  | ±1.68% |
-| ValidatorBench           | evaluate          | Uuid               | 5    | 10  | 2.594mb  | 6.000μs   | ±1.49% |
+| ValidatorBench           | evaluate          | Url                | 5    | 10  | 2.543mb  | 39.951μs  | ±2.38% |
+| ValidatorBench           | evaluate          | Uuid               | 5    | 10  | 2.594mb  | 6.000μs   | ±1.54% |
 | ValidatorBench           | evaluate          | Version            | 5    | 10  | 2.084mb  | 1.000μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Vowel              | 5    | 10  | 2.084mb  | 1.400μs   | ±0.00% |
 | ValidatorBench           | evaluate          | When               | 5    | 10  | 2.084mb  | 1.400μs   | ±0.00% |
-| ValidatorBench           | evaluate          | Writable           | 5    | 10  | 2.084mb  | 2.000μs   | ±0.00% |
+| ValidatorBench           | evaluate          | Writable           | 5    | 10  | 2.084mb  | 2.200μs   | ±0.00% |
 | ValidatorBench           | evaluate          | Xdigit             | 5    | 10  | 2.084mb  | 1.200μs   | ±0.00% |
