@@ -4,8 +4,9 @@
 return [
     'exceptions' => [],
     'rules' => [
-        'AC.KR', 'AI.KR', 'BUSAN.KR', 'C01.KR', 'CHUNGBUK.KR', 'CHUNGNAM.KR', 'CO.KR', 'DAEGU.KR', 'DAEJEON.KR', 'ELIV-API.KR', 'ELIV-CDN.KR', 'ELIV-DNS.KR', 'ES.KR', 'GANGWON.KR', 'GO.KR', 'GWANGJU.KR', 'GYEONGBUK.KR', 'GYEONGGI.KR', 'GYEONGNAM.KR', 'HS.KR',
-        'INCHEON.KR', 'IO.KR', 'IPDISK.CO.KR', 'IT.KR', 'JEJU.KR', 'JEONBUK.KR', 'JEONNAM.KR', 'KG.KR', 'ME.KR', 'MIL.KR', 'MMV.KR', 'MS.KR', 'NE.KR', 'OR.KR', 'PE.KR', 'RE.KR', 'SC.KR', 'SEOUL.KR', 'ULSAN.KR', 'VKI.KR',
+        'AC.KR', 'AI.KR', 'BUSAN.KR', 'C-OM.KR', 'C01.KR', 'CHUNGBUK.KR', 'CHUNGNAM.KR', 'CO.KR', 'DAEGU.KR', 'DAEJEON.KR', 'ELIV-API.KR', 'ELIV-CDN.KR', 'ELIV-DNS.KR', 'ES.KR', 'GANGWON.KR', 'GO.KR', 'GWANGJU.KR', 'GYEONGBUK.KR', 'GYEONGGI.KR', 'GYEONGNAM.KR',
+        'HS.KR', 'INCHEON.KR', 'IO.KR', 'IPDISK.CO.KR', 'IT.KR', 'JEJU.KR', 'JEONBUK.KR', 'JEONNAM.KR', 'KG.KR', 'ME.KR', 'MIL.KR', 'MMV.KR', 'MS.KR', 'NE.KR', 'OR.KR', 'PE.KR', 'RE.KR', 'SC.KR', 'SEOUL.KR', 'ULSAN.KR',
+        'VKI.KR', 'ZZO.KR',
     ],
     'wildcards' => [],
 ];
