@@ -4,5 +4,5 @@
 return [
     'exceptions' => [],
     'rules' => ['APPS.DEVS.AI', 'COM.AI', 'FRAMER.AI', 'KILOAPPS.AI', 'NET.AI', 'OFF.AI', 'ORG.AI', 'RELUMESITE.AI', 'UWU.AI'],
-    'wildcards' => ['AIROAPP.AI'],
+    'wildcards' => ['AIROAPP.AI', 'LITNG.AI'],
 ];
