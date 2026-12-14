@@ -3,6 +3,6 @@
 // SPDX-License-Identifier: MPL-2.0-no-copyleft-exception
 return [
     'exceptions' => [],
-    'rules' => ['BOT.CD', 'CC.CD', 'GOV.CD', 'L.CD'],
+    'rules' => ['BOT.CD', 'CC.CD', 'EE.CD', 'GOV.CD', 'L.CD'],
     'wildcards' => [],
 ];
