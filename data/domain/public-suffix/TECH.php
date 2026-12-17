@@ -3,6 +3,6 @@
 // SPDX-License-Identifier: MPL-2.0-no-copyleft-exception
 return [
     'exceptions' => [],
-    'rules' => ['CLEVERAPPS.TECH', 'RUNABLE.TECH'],
+    'rules' => ['APP.LAYERBASE.TECH', 'CLEVERAPPS.TECH', 'LAYERBASE.TECH', 'RUNABLE.TECH'],
     'wildcards' => [],
 ];
