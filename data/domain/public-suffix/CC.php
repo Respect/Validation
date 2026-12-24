@@ -4,8 +4,8 @@
 return [
     'exceptions' => [],
     'rules' => [
-        'CCWU.CC', 'CLEVERAPPS.CC', 'CLOUD-IP.CC', 'CLOUDNS.CC', 'CSX.CC', 'EC.CC', 'EU.CC', 'FANTASYLEAGUE.CC', 'FTPACCESS.CC', 'GAME-SERVER.CC', 'GU.CC', 'HIDNS.CC', 'INSTANCES.SPAWN.CC', 'LOC.CC', 'MYPHOTOS.CC', 'PVF.CC', 'SCRAPPING.CC', 'SRYZE.CC', 'TWMAIL.CC', 'UK.CC',
-        'US.CC',
+        'CCWU.CC', 'CLEVERAPPS.CC', 'CLOUD-IP.CC', 'CLOUDNS.CC', 'CSX.CC', 'EC.CC', 'EU.CC', 'FANTASYLEAGUE.CC', 'FTPACCESS.CC', 'GAME-SERVER.CC', 'GU.CC', 'HIDNS.CC', 'INSTANCES.SPAWN.CC', 'LOC.CC', 'LOCALHOST.CC', 'MYPHOTOS.CC', 'PVF.CC', 'SCRAPPING.CC', 'SRYZE.CC', 'TWMAIL.CC',
+        'UK.CC', 'US.CC',
     ],
     'wildcards' => [],
 ];
