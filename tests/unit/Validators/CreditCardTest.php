@@ -66,6 +66,10 @@ final class CreditCardTest extends RuleTestCase
             [$discover, '6011000990139424'],
             [$general, '3566002020360505'], // JBC
             [$jcb, '3566002020360505'],
+            [$jcb, '3528000000000007'], // JCB 35 BIN Range lower bound
+            [$jcb, '3589000000000003'], // JCB 35 BIN Range upper bound
+            [$jcb, '213177777777771'], // JCB 15-digit format
+            [$jcb, '180077777777772'], // JCB 15-digit format
             [$general, '6522447005971501'], // RuPay
             [$rupay, '6062973831636410'],
         ];
@@ -99,6 +103,10 @@ final class CreditCardTest extends RuleTestCase
             [$master, '2200000000000004'], // Luhn-valid, below the MasterCard 2 BIN Range (2221)
             [$master, '2220000000000000'], // Luhn-valid, immediately below the MasterCard 2 BIN Range (2221)
             [$master, '2721000000000004'], // Luhn-valid, above the MasterCard 2 BIN Range (2720)
+            [$jcb, '3500000000000009'], // Luhn-valid, below the JCB 35 BIN Range (3528)
+            [$jcb, '3590000000000000'], // Luhn-valid, above the JCB 35 BIN Range (3589)
+            [$jcb, '2131777777777773'], // Luhn-valid, 16 digits: the 2131 format is 15 digits only
+            [$jcb, '1800777777777775'], // Luhn-valid, 16 digits: the 1800 format is 15 digits only
             [$master, '05105105105105100'], // Over-long (17-digit) Luhn-valid number; regression for missing ^ anchor
         ];
     }
