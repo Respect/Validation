@@ -48,11 +48,11 @@ v::creditCard('RuPay')->assert('6062973831636410');
 
 The current supported brands are:
 
-- American Express (`'American_Express'` or `CreditCard::AMERICAN_EXPRESS`)
-- Diners Club (`'Diners_Club'` or `CreditCard::DINERS_CLUB`)
+- American Express (`'American Express'` or `CreditCard::AMERICAN_EXPRESS`)
+- Diners Club (`'Diners Club'` or `CreditCard::DINERS_CLUB`)
 - Discover (`'Discover'` or `CreditCard::DISCOVER`)
 - JCB (`'JCB'` or `CreditCard::JCB`)
-- Mastercard (`'American_Express'` or `CreditCard::MASTERCARD`)
+- Mastercard (`'MasterCard'` or `CreditCard::MASTERCARD`)
 - Visa (`'Visa'` or `CreditCard::VISA`)
 - RuPay (`'RuPay'` or `CreditCard::RUPAY`)
 
