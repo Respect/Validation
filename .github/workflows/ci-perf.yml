@@ -92,6 +92,12 @@ jobs:
     env:
       BENCHMARK_SHA: ${{ github.sha }}
 
+    concurrency:
+      # Only one run may fetch, benchmark, and push to the benchmarks branch at
+      # a time; concurrent runs would race and their pushes would conflict.
+      group: historical-benchmarks
+      cancel-in-progress: false
+
     permissions:
       contents: write
 
@@ -138,6 +144,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout benchmarks
+          # Another run may have pushed results while the benchmarks ran;
+          # re-sync before committing so the push is a fast-forward. There are
+          # no local commits yet, so this is conflict-free.
+          git pull --rebase origin benchmarks
           mv -f report.md latest.md
           git add .phpbench latest.md
           git commit -m "Store benchmark results [skip ci]" || echo "No changes to commit"
