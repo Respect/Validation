@@ -34,6 +34,15 @@ final class BaseTest extends RuleTestCase
         new Base(63);
     }
 
+    #[Test]
+    public function itShouldThrowsExceptionWhenBaseIsSmallerThanOne(): void
+    {
+        $this->expectException(InvalidValidatorException::class);
+        $this->expectExceptionMessage('a base between 1 and 62 is required');
+
+        new Base(0);
+    }
+
     /** @return iterable<array{Base, mixed}> */
     public static function providerForValidInput(): iterable
     {

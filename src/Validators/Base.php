@@ -37,7 +37,7 @@ final readonly class Base implements Validator
         private string $chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',
     ) {
         $max = mb_strlen($this->chars);
-        if ($base > $max) {
+        if ($base < 1 || $base > $max) {
             throw new InvalidValidatorException('a base between 1 and %s is required', (string) $max);
         }
     }
