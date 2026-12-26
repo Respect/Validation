@@ -47,7 +47,7 @@ final readonly class Factor implements Validator
         }
 
         // Factors must be integers that are not zero.
-        if (!is_numeric($input) || preg_match('/^-?\d+$/', (string) $input) === 0 || $input == 0) {
+        if (!is_numeric($input) || preg_match('/\A-?\d+\z/', (string) $input) === 0 || $input == 0) {
             return Result::failed($input, $this, $parameters);
         }
 
