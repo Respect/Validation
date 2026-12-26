@@ -46,15 +46,15 @@ final class Nif extends Simple
             return false;
         }
 
-        if (preg_match('/^(\d{8})([A-Z])$/', $input, $matches)) {
+        if (preg_match('/\A(\d{8})([A-Z])\z/', $input, $matches)) {
             return $this->validateDni((int) $matches[1], $matches[2]);
         }
 
-        if (preg_match('/^([KLMXYZ])(\d{7})([A-Z])$/', $input, $matches)) {
+        if (preg_match('/\A([KLMXYZ])(\d{7})([A-Z])\z/', $input, $matches)) {
             return $this->validateNie($matches[1], $matches[2], $matches[3]);
         }
 
-        if (preg_match('/^([A-HJNP-SUVW])(\d{7})([0-9A-Z])$/', $input, $matches)) {
+        if (preg_match('/\A([A-HJNP-SUVW])(\d{7})([0-9A-Z])\z/', $input, $matches)) {
             return $this->validateCif($matches[1], $matches[2], $matches[3]);
         }
 
