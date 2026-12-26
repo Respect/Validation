@@ -71,7 +71,7 @@ final class Domain implements Validator
             new StringType(),
             new Not(new Spaced()),
             new Contains('.'),
-            new Length(new GreaterThanOrEqual(3)),
+            new Length(new Between(3, 253)),
         );
     }
 
