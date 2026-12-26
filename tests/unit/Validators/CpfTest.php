@@ -31,6 +31,7 @@ final class CpfTest extends RuleTestCase
 
         return [
             [$validator, '342.444.198-88'],
+            [$validator, "342.444.198-88\n"],
             [$validator, '342.444.198.88'],
             [$validator, '350.45261819'],
             [$validator, '693-319-118-40'],

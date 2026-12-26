@@ -45,7 +45,7 @@ final class Cpf extends Simple
         // Code ported from jsfromhell.com
         $c = (string) preg_replace('/\D/', '', (string) $input);
 
-        if (mb_strlen($c) != 11 || preg_match('/^' . $c[0] . '{11}$/', $c) || $c === '01234567890') {
+        if (mb_strlen($c) != 11 || preg_match('/\A' . $c[0] . '{11}\z/', $c) || $c === '01234567890') {
             return false;
         }
 
