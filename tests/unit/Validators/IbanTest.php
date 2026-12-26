@@ -88,6 +88,9 @@ final class IbanTest extends RuleTestCase
             'BeninTooLong' => [$sut, 'BJ18 BJ18 5011 0000 1400 0247 0305 0'],
             'CameroonTooLong' => [$sut, 'CM21 9100 1000 9020 0000 0990 1070'],
             'CostaRicaOldFormat' => [$sut, 'CR05 1520 2001 0262 8406 6'],
+            'lowercase letter passing the character check' => [$sut, 'BE7109612345676a'],
+            'punctuation passing the character check' => [$sut, 'BE7109612345676!'],
+            'valid IBAN with trailing newline' => [$sut, "GB98 MIDL 0700 9312 3456 78\n"],
         ];
     }
 }

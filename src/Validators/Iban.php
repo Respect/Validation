@@ -131,7 +131,7 @@ final class Iban extends Simple
         }
 
         $iban = str_replace(' ', '', $input);
-        if (!preg_match('/[A-Z0-9]{15,34}/', $iban)) {
+        if (!preg_match('/\A[A-Z0-9]{15,34}\z/', $iban)) {
             return false;
         }
 
