@@ -39,6 +39,7 @@ final class TimeTest extends RuleTestCase
         return [
             ['Y-m-d H:i:s'],
             ['M g:i A'],
+            ["H:i:s\n"],
         ];
     }
 

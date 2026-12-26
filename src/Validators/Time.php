@@ -40,7 +40,7 @@ final readonly class Time implements Validator
     public function __construct(
         private string $format = 'H:i:s',
     ) {
-        if (!preg_match('/^[gGhHisuvaA\W]+$/', $format)) {
+        if (!preg_match('/\A(?:[gGhHisuvaA]|[^\w\s]| )+\z/', $format)) {
             throw new InvalidValidatorException('"%s" is not a valid date format', $format);
         }
     }
