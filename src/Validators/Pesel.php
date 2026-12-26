@@ -36,7 +36,7 @@ final class Pesel extends Simple
         }
 
         $stringInput = (string) $input;
-        if (!preg_match('/^\d{11}$/', (string) $stringInput)) {
+        if (!preg_match('/\A\d{11}\z/', (string) $stringInput)) {
             return false;
         }
 

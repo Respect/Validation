@@ -57,6 +57,7 @@ final class PeselTest extends RuleTestCase
             [$validator, '21120209251'],
             [$validator, '21120209250'],
             [$validator, '01320613890'],
+            [$validator, "49040501580\n"],
         ];
     }
 }
