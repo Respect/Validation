@@ -68,6 +68,7 @@ final class BaseTest extends RuleTestCase
             [new Base(20), '012ahZX34f5675hic20dj'],
             [new Base(50), '012ahGZ34f56A75FGhic20dj'],
             [new Base(61), 'Z01xSsg5675hic20dj'],
+            [new Base(2), "011010001\n"],
         ];
     }
 }
