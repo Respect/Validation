@@ -29,6 +29,7 @@ final class PisTest extends RuleTestCase
 
         return [
             [$validator, '120.4454.683-5'],
+            [$validator, "120.4454.683-5\n"],
             [$validator, '120.8995.084-8'],
             [$validator, '120.5146.8577'],
             [$validator, '120.01842459'],
