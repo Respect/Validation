@@ -30,9 +30,9 @@ final class Isbn extends Simple
 {
     /** @see https://howtodoinjava.com/regex/java-regex-validate-international-standard-book-number-isbns */
     private const array PIECES = [
-        '^(?:ISBN(?:-1[03])?:? )?(?=[0-9X]{10}$|(?=(?:[0-9]+[- ]){3})',
-        '[- 0-9X]{13}$|97[89][0-9]{10}$|(?=(?:[0-9]+[- ]){4})[- 0-9]{17}$)',
-        '(?:97[89][- ]?)?[0-9]{1,5}[- ]?[0-9]+[- ]?[0-9]+[- ]?[0-9X]$',
+        '\A(?:ISBN(?:-1[03])?:? )?(?=[0-9X]{10}\z|(?=(?:[0-9]+[- ]){3})',
+        '[- 0-9X]{13}\z|97[89][0-9]{10}\z|(?=(?:[0-9]+[- ]){4})[- 0-9]{17}\z)',
+        '(?:97[89][- ]?)?[0-9]{1,5}[- ]?[0-9]+[- ]?[0-9]+[- ]?[0-9X]\z',
     ];
 
     public function isValid(mixed $input): bool
