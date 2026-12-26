@@ -42,7 +42,7 @@ final readonly class Date implements Validator
     public function __construct(
         private string $format = 'Y-m-d',
     ) {
-        if (!preg_match('/^[djSFmMnYy\W]+$/', $format)) {
+        if (!preg_match('/\A(?:[djSFmMnYy]|[^\w\s]| )+\z/', $format)) {
             throw new InvalidValidatorException('"%s" is not a valid date format', $format);
         }
     }

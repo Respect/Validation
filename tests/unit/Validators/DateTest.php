@@ -39,6 +39,7 @@ final class DateTest extends RuleTestCase
         return [
             ['Y-m-d H:i:s'],
             ['c'],
+            ["Y-m-d\n"],
         ];
     }
 
