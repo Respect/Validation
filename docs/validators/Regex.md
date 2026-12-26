@@ -17,6 +17,18 @@ v::regex('/[a-z]/')->assert('a');
 // Validation passes successfully
 ```
 
+## Note
+
+`Regex` performs a partial match: the pattern can match anywhere inside the input, and `$` also matches before a trailing newline. When the whole input must match the pattern, use the `\A` and `\z` anchors, which no pattern modifier can move:
+
+```php
+v::regex('/\A[a-z]+\z/')->assert('abc');
+// Validation passes successfully
+
+v::regex('/\A[a-z]+\z/')->assert("abc\n");
+// → "abc\n" must match the `/\A[a-z]+\z/` pattern
+```
+
 Message template for this validator includes `{{regex}}`.
 
 ## Templates
