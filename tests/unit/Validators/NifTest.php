@@ -100,6 +100,7 @@ final class NifTest extends RuleTestCase
             [$validator, ''],
             [$validator, 'I05172860'],
             [$validator, 'T2448415H'],
+            [$validator, "71110316C\n"],
 
             // Weird types
             [$validator, []],
