@@ -48,7 +48,7 @@ final class Cnh extends Simple
             return false;
         }
 
-        if (preg_match('/^(\d)\1{10}/', $input) > 0) {
+        if (preg_match('/\A(\d)\1{10}\z/', $input) > 0) {
             return false;
         }
 
