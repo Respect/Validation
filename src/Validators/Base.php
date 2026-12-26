@@ -45,7 +45,7 @@ final readonly class Base implements Validator
     public function evaluate(mixed $input): Result
     {
         return Result::of(
-            (bool) preg_match('@^[' . mb_substr($this->chars, 0, $this->base) . ']+$@', (string) $input),
+            (bool) preg_match('@\A[' . mb_substr($this->chars, 0, $this->base) . ']+\z@', (string) $input),
             $input,
             $this,
             ['base' => $this->base],
