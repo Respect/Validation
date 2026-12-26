@@ -37,4 +37,20 @@ final class PostalCodeDataTest extends TestCase
             }
         }
     }
+
+    #[Test]
+    public function shouldStoreSpacesInsteadOfWhitespaceClassesInEveryPattern(): void
+    {
+        $data = DataLoader::load('postal-code.php');
+
+        foreach ($data as $countryCode => $patterns) {
+            foreach ($patterns as $body) {
+                self::assertStringNotContainsString(
+                    '\s',
+                    $body,
+                    sprintf('Country "%s" stores a whitespace class in a postal code pattern', $countryCode),
+                );
+            }
+        }
+    }
 }

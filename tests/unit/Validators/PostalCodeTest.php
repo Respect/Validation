@@ -126,6 +126,11 @@ final class PostalCodeTest extends RuleTestCase
             [new PostalCode('US'), "02179\n"],
             [new PostalCode('GB'), "PR1 9LY\n"],
             [new PostalCode('ZW'), "\n"],
+            [new PostalCode('PT'), "3660-606\n"],
+            [new PostalCode('PT'), "3660606\n"],
+            [new PostalCode('CZ'), "120\n80"],
+            [new PostalCode('MT'), "ABC\n1234"],
+            [new PostalCode('GB'), "GIR\n0AA"],
         ];
     }
 }
