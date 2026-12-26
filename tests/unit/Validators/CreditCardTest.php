@@ -108,6 +108,7 @@ final class CreditCardTest extends RuleTestCase
             [$jcb, '2131777777777773'], // Luhn-valid, 16 digits: the 2131 format is 15 digits only
             [$jcb, '1800777777777775'], // Luhn-valid, 16 digits: the 1800 format is 15 digits only
             [$master, '05105105105105100'], // Over-long (17-digit) Luhn-valid number; regression for missing ^ anchor
+            [$general, "5376 7473 9720 8720\n"], // Trailing newline; regression for the $ anchor
         ];
     }
 }
