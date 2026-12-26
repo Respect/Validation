@@ -39,6 +39,6 @@ final class Vowel extends FilteredString
 {
     protected function isValid(string $input): bool
     {
-        return preg_match('/^[aeiouAEIOU]+$/', $input) > 0;
+        return preg_match('/\A[aeiouAEIOU]+\z/', $input) > 0;
     }
 }
