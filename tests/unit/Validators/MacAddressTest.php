@@ -48,6 +48,7 @@ final class MacAddressTest extends RuleTestCase
         return [
             'empty string' => [$sut, ''],
             'invalid MAC address' => [$sut, '00-1122:33:44:55'],
+            'mac address with trailing newline' => [$sut, "00:11:22:33:44:55\n"],
             'boolean' => [$sut, true],
             'array' => [$sut, ['90-bc-d3-1a-dd-cc']],
             'int' => [$sut, random_int(1, PHP_INT_MAX)],

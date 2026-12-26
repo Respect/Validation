@@ -39,6 +39,6 @@ final class MacAddress extends Simple
             return false;
         }
 
-        return preg_match('/^(([0-9a-fA-F]{2}-){5}|([0-9a-fA-F]{2}:){5})[0-9a-fA-F]{2}$/', $input) > 0;
+        return preg_match('/\A(([0-9a-fA-F]{2}-){5}|([0-9a-fA-F]{2}:){5})[0-9a-fA-F]{2}\z/', $input) > 0;
     }
 }
