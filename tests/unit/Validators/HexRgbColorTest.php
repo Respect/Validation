@@ -61,6 +61,8 @@ final class HexRgbColorTest extends RuleTestCase
             [$sut, []],
             [$sut, new stdClass()],
             [$sut, null],
+            [$sut, "#000\n"],
+            [$sut, "#FFFFFF\n"],
         ];
     }
 }
