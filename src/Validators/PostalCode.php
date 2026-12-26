@@ -47,11 +47,11 @@ final class PostalCode extends Envelope
         'AM' => ['\d{4}', '(\d{4})'],
         'BR' => ['\d{5}-\d{3}', '\d{5}-?\d{3}'],
         'EC' => ['\d{6}', '(\d{6})'],
-        'GR' => ['\d{3} \d{2}', '(\d{3}\s?\d{2})'],
-        'GB' => ['\w\d \d\w{2}|\w\d{2} \d\w{2}|\w{2}\d \d\w{2}|\w{2}\d{2} \d\w{2}|\w\d\w \d\w{2}|\w{2}\d\w \d\w{2}|GIR 0AA', '([Gg][Ii][Rr]\s?0[Aa]{2})|((([A-Za-z][0-9]{1,2})|(([A-Za-z][A-Ha-hJ-Yj-y][0-9]{1,2})|(([A-Za-z][0-9][A-Za-z])|([A-Za-z][A-Ha-hJ-Yj-y][0-9]?[A-Za-z]))))\s?[0-9][A-Za-z]{2})'],
+        'GR' => ['\d{3} \d{2}', '(\d{3} ?\d{2})'],
+        'GB' => ['\w\d \d\w{2}|\w\d{2} \d\w{2}|\w{2}\d \d\w{2}|\w{2}\d{2} \d\w{2}|\w\d\w \d\w{2}|\w{2}\d\w \d\w{2}|GIR 0AA', '([Gg][Ii][Rr] ?0[Aa]{2})|((([A-Za-z][0-9]{1,2})|(([A-Za-z][A-Ha-hJ-Yj-y][0-9]{1,2})|(([A-Za-z][0-9][A-Za-z])|([A-Za-z][A-Ha-hJ-Yj-y][0-9]?[A-Za-z])))) ?[0-9][A-Za-z]{2})'],
         'KH' => ['\d{6}?', '(\d{5,6})'],
         'KY' => ['KY[1-3]-\d{4}', 'KY[1-3]-?\d{4}'],
-        'PT' => ['\d{4}-\d{3}', '\d{4}-?\d{3}\s?[a-zA-Z]{0,25}'],
+        'PT' => ['\d{4}-\d{3}', '\d{4}-?\d{3} ?[a-zA-Z]{0,25}'],
         'RS' => ['\d{6}?', '(\d{5,6})'],
         // phpcs:enable Generic.Files.LineLength.TooLong
     ];

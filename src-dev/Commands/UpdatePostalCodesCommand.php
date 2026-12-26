@@ -25,6 +25,7 @@ use function preg_replace;
 use function preg_replace_callback;
 use function sprintf;
 use function str_contains;
+use function str_replace;
 use function str_starts_with;
 use function strlen;
 use function trim;
@@ -104,6 +105,10 @@ final class UpdatePostalCodesCommand extends Command
             // Patterns are stored without anchors: PostalCode composes the
             // full match itself. Strip the GeoNames anchors first.
             $countryRegex = preg_replace('/^\^|\$$/', '', $countryRegex);
+
+            // A postal code separates its parts with a space, never with a
+            // tab or a newline, so store the separator as a plain space.
+            $countryRegex = str_replace('\s', ' ', $countryRegex);
 
             $postalCodes[$countryCode] = [$countryFormat, $countryRegex];
         }
