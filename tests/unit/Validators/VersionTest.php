@@ -54,6 +54,11 @@ final class VersionTest extends RuleTestCase
             '1.2.3.4' => [$sut, '1.2.3.4'],
             '1.2.3.4-beta' => [$sut, '1.2.3.4-beta'],
             'beta without version' => [$sut, 'beta'],
+            'version with trailing newline' => [$sut, "1.0.0\n"],
+            'pre-release with trailing newline' => [$sut, "1.0.0-alpha\n"],
+            'build metadata with trailing newline' => [$sut, "1.3.7+build.2.b8f12d7\n"],
+            'build metadata consisting of a newline' => [$sut, "1.0.0+\n"],
+            'pre-release consisting of a newline' => [$sut, "1.0.0-\n"],
         ];
     }
 }
