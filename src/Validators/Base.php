@@ -24,6 +24,7 @@ use Respect\Validation\Validator;
 use function mb_strlen;
 use function mb_substr;
 use function preg_match;
+use function preg_quote;
 
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::IS_REPEATABLE)]
 #[Template(
@@ -45,7 +46,10 @@ final readonly class Base implements Validator
     public function evaluate(mixed $input): Result
     {
         return Result::of(
-            (bool) preg_match('@\A[' . mb_substr($this->chars, 0, $this->base) . ']+\z@', (string) $input),
+            (bool) preg_match(
+                '@\A[' . preg_quote(mb_substr($this->chars, 0, $this->base), '@') . ']+\z@',
+                (string) $input,
+            ),
             $input,
             $this,
             ['base' => $this->base],
