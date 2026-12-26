@@ -37,7 +37,7 @@ final class Nip extends Simple
             return false;
         }
 
-        if (!preg_match('/^\d{10}$/', (string) $input)) {
+        if (!preg_match('/\A\d{10}\z/', (string) $input)) {
             return false;
         }
 
