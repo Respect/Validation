@@ -37,6 +37,6 @@ final class Consonant extends FilteredString
 {
     protected function isValid(string $input): bool
     {
-        return preg_match('/^(\s|[b-df-hj-np-tv-zB-DF-HJ-NP-TV-Z])*$/', $input) > 0;
+        return preg_match('/\A(\s|[b-df-hj-np-tv-zB-DF-HJ-NP-TV-Z])*\z/', $input) > 0;
     }
 }
