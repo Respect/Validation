@@ -47,6 +47,7 @@ final class PolishIdCardTest extends RuleTestCase
             [$validator, 'APH 505567'],
             [$validator, 'AYE205411'],
             [$validator, 'AYW036731'],
+            [$validator, "APH505567\n"],
         ];
     }
 }
