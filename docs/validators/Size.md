@@ -87,7 +87,7 @@ v::size('KB', v::not(v::equals(56)))->assert('/path/to/file');
 
 | Version | Description                   |
 | ------: | :---------------------------- |
-|   3.2.0 | Added `TEMPLATE_UNKNOWN_SIZE` |
+|   3.1.3 | Added `TEMPLATE_UNKNOWN_SIZE` |
 |   3.0.0 | Templates changed             |
 |   3.0.0 | Became a transformation       |
 |   2.1.0 | Add [PSR-7][] support         |
