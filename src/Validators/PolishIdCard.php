@@ -42,7 +42,7 @@ final class PolishIdCard extends Simple
 
         $input = (string) $input;
 
-        if (!preg_match('/^[A-Z0-9]{9}$/', $input)) {
+        if (!preg_match('/\A[A-Z0-9]{9}\z/', $input)) {
             return false;
         }
 
