@@ -39,7 +39,7 @@ final class Hetu extends Simple
             return false;
         }
 
-        if (!preg_match('/^(\d{2})(\d{2})(\d{2})([+\-A-FU-Y])(\d{3})([0-9A-FHJ-NPR-Y])$/', $input, $matches)) {
+        if (!preg_match('/\A(\d{2})(\d{2})(\d{2})([+\-A-FU-Y])(\d{3})([0-9A-FHJ-NPR-Y])\z/', $input, $matches)) {
             return false;
         }
 

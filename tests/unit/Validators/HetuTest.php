@@ -77,6 +77,7 @@ final class HetuTest extends TestCase
             ['999999A999F'],
             ['300201A1236'],
             ['290201A123J'],
+            ["010106A9012\n"],
         ];
     }
 }
