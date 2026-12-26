@@ -59,6 +59,7 @@ final class VowelTest extends RuleTestCase
             [$sut, 'Foo'],
             [$sut, -50],
             [$sut, 'basic'],
+            [$sut, "a\n"],
         ];
     }
 }
