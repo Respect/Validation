@@ -37,6 +37,6 @@ final class Version extends Simple
             return false;
         }
 
-        return preg_match('/^[0-9]+\.[0-9]+\.[0-9]+([+-][^+-][0-9A-Za-z-.]*)?$/', $input) > 0;
+        return preg_match('/\A[0-9]+\.[0-9]+\.[0-9]+([+-][^+\-\s][0-9A-Za-z-.]*)?\z/', $input) > 0;
     }
 }
