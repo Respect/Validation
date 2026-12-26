@@ -47,6 +47,7 @@ final class NipTest extends RuleTestCase
             [$validator, '5581418258'],
             [$validator, '1298727532'],
             [$validator, '1234567890'],
+            [$validator, "1645865777\n"],
         ];
     }
 }
