@@ -16,6 +16,7 @@ use Respect\Dev\Commands\LintSpdxCommand;
 use Respect\Dev\Commands\SmokeTestsCheckCompleteCommand;
 use Respect\Dev\Commands\UpdateDomainSuffixesCommand;
 use Respect\Dev\Commands\UpdateDomainToplevelCommand;
+use Respect\Dev\Commands\UpdateIbanCountryLengthsCommand;
 use Respect\Dev\Commands\UpdatePostalCodesCommand;
 use Respect\Dev\Differ\ConsoleDiffer;
 use Respect\Dev\Helpers\DataSaver;
@@ -47,6 +48,7 @@ return (static function () {
     $application->addCommand(new LintSpdxCommand($differ));
     $application->addCommand(new UpdateDomainSuffixesCommand($dataSaver));
     $application->addCommand(new UpdateDomainToplevelCommand($dataSaver));
+    $application->addCommand(new UpdateIbanCountryLengthsCommand($dataSaver));
     $application->addCommand(new UpdatePostalCodesCommand($dataSaver));
     $application->addCommand(new SmokeTestsCheckCompleteCommand());
 

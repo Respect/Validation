@@ -34,6 +34,9 @@ jobs:
       - name: Update postal codes
         run: bin/console update:postal-codes
 
+      - name: Update IBAN country lengths
+        run: bin/console update:iban-country-lengths
+
       - name: Create pull request
         id: cpr
         uses: peter-evans/create-pull-request@v8
