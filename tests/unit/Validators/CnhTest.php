@@ -32,6 +32,7 @@ final class CnhTest extends RuleTestCase
 
         return [
             [$validator, '96784547943'],
+            [$validator, "96784547943\n"],
             [$validator, '02650306461'],
             [$validator, '04397322870'],
             [$validator, '04375701302'],
