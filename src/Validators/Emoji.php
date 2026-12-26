@@ -59,6 +59,6 @@ final class Emoji extends Simple
             return false;
         }
 
-        return preg_match('/^' . self::REGEX . '+$/ux', $input) === 1;
+        return preg_match('/\A' . self::REGEX . '+\z/ux', $input) === 1;
     }
 }

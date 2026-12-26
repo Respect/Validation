@@ -34,6 +34,7 @@ final class EmojiTest extends RuleTestCase
             'Russian' => [$sut, 'русский'],
             'Japanese' => [$sut, 'ろぬふあうえおやゆよわ゛へちついすかんなにらせれせ゜たqとしはきくまのりもろむてさそひこみねるめ!'],
             'Mixed with text' => [$sut, 'this is a pizza 🍕'],
+            'Emoji with trailing newline' => [$sut, "😀\n"],
             'Array' => [$sut, []],
             'Bool' => [$sut, true],
             'Object' => [$sut, new stdClass()],
