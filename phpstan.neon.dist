@@ -33,6 +33,19 @@ parameters:
     -
       identifier: missingType.generics
       path: src/Mixins/*
+    -
+      # Why: Since 2.3.0, PHPStan reads the @phpstan-assert annotations the
+      # generated Mixins put on assert() and check(). It flags calls as
+      # redundant when the input already has the assured type, and as
+      # certain to throw when the input falls outside it. Both verdicts
+      # treat the assured types as the whole contract. They are not: they
+      # are bounds. The validator decides, not the type. Calls outside
+      # the bound keep the annotations honest (they must throw). Calls
+      # inside it check rules no type can express (vowel() assures
+      # "scalar", and 'b' still fails). The narrowing itself is covered
+      # by tests/inference.
+      message: '/Call to method Respect\\Validation\\Mixins\\Chain<.*>::(assert|check)\(\) with .* will always evaluate to (true|false)\./'
+      path: tests/feature
   level: 8
   treatPhpDocTypesAsCertain: false
   paths:
