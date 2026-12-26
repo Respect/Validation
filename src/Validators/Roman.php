@@ -32,6 +32,6 @@ final class Roman extends Envelope
 {
     public function __construct()
     {
-        parent::__construct(new Regex('/^(?=[MDCLXVI])M*(C[MD]|D?C{0,3})(X[CL]|L?X{0,3})(I[XV]|V?I{0,3})$/'));
+        parent::__construct(new Regex('/\A(?=[MDCLXVI])M*(C[MD]|D?C{0,3})(X[CL]|L?X{0,3})(I[XV]|V?I{0,3})\z/'));
     }
 }

@@ -56,6 +56,7 @@ final class RomanTest extends RuleTestCase
             [$sut, 'MXM'],
             [$sut, 'XIIIIIIII'],
             [$sut, 'MIMIMI'],
+            [$sut, "III\n"],
         ];
     }
 }
