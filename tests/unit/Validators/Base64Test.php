@@ -68,6 +68,8 @@ final class Base64Test extends RuleTestCase
             [$validator, 'hello!'],
             [$validator, '=c3VyZS4'],
             [$validator, 'YW55IGNhcm5hbCBwbGVhc3VyZ==='],
+            [$validator, "QQ==\n"],
+            [$validator, "QQ=\n"],
         ];
     }
 }

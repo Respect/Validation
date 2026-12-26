@@ -37,7 +37,7 @@ final class Base64 extends Simple
             return false;
         }
 
-        if (!preg_match('#^[A-Za-z0-9+/\n\r]+={0,2}$#', $input)) {
+        if (!preg_match('#\A[A-Za-z0-9+/\n\r]+={0,2}\z#', $input)) {
             return false;
         }
 
