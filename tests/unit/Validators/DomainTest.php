@@ -18,6 +18,8 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Respect\Validation\Test\TestCase;
 
+use function str_repeat;
+
 #[Group('validator')]
 #[CoversClass(Domain::class)]
 final class DomainTest extends TestCase
@@ -62,6 +64,9 @@ final class DomainTest extends TestCase
     /** @return array<array{string}> */
     public static function providerForDomainWithRealTopLevelDomain(): array
     {
+        $domainWith253Characters = str_repeat('a', 62) . '.' . str_repeat('a', 62) . '.'
+            . str_repeat('a', 61) . '.' . str_repeat('a', 61) . '.com';
+
         return [
             ['example.com'],
             ['xn--bcher-kva.ch'],
@@ -70,12 +75,16 @@ final class DomainTest extends TestCase
             ['example--valid.com'],
             ['std--a.com'],
             ['r--w.com'],
+            [$domainWith253Characters],
         ];
     }
 
     /** @return array<array{string}> */
     public static function providerForInvalidDomains(): array
     {
+        $domainWith254Characters = str_repeat('a', 63) . '.' . str_repeat('a', 62) . '.'
+            . str_repeat('a', 61) . '.' . str_repeat('a', 61) . '.com';
+
         return [
             [''],
             ['no dots'],
@@ -86,6 +95,9 @@ final class DomainTest extends TestCase
             ['example.invalid-.com'],
             ['1.2.3.256'],
             ['1.2.3.4'],
+            // RFC 1035: a domain name has at most 253 characters
+            [$domainWith254Characters],
+            [str_repeat('-.', 12000) . 'com'],
         ];
     }
 }
