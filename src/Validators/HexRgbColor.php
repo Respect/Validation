@@ -27,6 +27,6 @@ final class HexRgbColor extends Envelope
 {
     public function __construct()
     {
-        parent::__construct(new Regex('/^#?([0-9A-F]{3}|[0-9A-F]{6})$/i'));
+        parent::__construct(new Regex('/\A#?([0-9A-F]{3}|[0-9A-F]{6})\z/i'));
     }
 }
