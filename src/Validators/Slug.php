@@ -41,10 +41,10 @@ final class Slug extends Simple
             return false;
         }
 
-        if (!preg_match('@^[0-9a-z\-]+$@', $input)) {
+        if (!preg_match('@\A[0-9a-z\-]+\z@', $input)) {
             return false;
         }
 
-        return preg_match('@^-|-$@', $input) === 0;
+        return preg_match('@\A-|-\z@', $input) === 0;
     }
 }
