@@ -3,6 +3,6 @@
 // SPDX-License-Identifier: MPL-2.0-no-copyleft-exception
 return [
     'exceptions' => [],
-    'rules' => ['COM.AI', 'FRAMER.AI', 'KILOAPPS.AI', 'NET.AI', 'OFF.AI', 'ORG.AI', 'UWU.AI'],
-    'wildcards' => [],
+    'rules' => ['APPS.DEVS.AI', 'COM.AI', 'FRAMER.AI', 'KILOAPPS.AI', 'NET.AI', 'OFF.AI', 'ORG.AI', 'RELUMESITE.AI', 'UWU.AI'],
+    'wildcards' => ['AIROAPP.AI', 'LITNG.AI'],
 ];

@@ -3,6 +3,6 @@
 // SPDX-License-Identifier: MPL-2.0-no-copyleft-exception
 return [
     'exceptions' => [],
-    'rules' => ['AC.BW', 'CO.BW', 'GOV.BW', 'NET.BW', 'ORG.BW'],
+    'rules' => ['AC.BW', 'AGRIC.BW', 'CO.BW', 'GOV.BW', 'ME.BW', 'NET.BW', 'ORG.BW', 'SHOP.BW'],
     'wildcards' => [],
 ];

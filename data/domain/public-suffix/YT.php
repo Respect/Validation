@@ -3,6 +3,6 @@
 // SPDX-License-Identifier: MPL-2.0-no-copyleft-exception
 return [
     'exceptions' => [],
-    'rules' => ['ORG.YT'],
+    'rules' => ['INT.YT', 'ORG.YT'],
     'wildcards' => [],
 ];
