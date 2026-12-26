@@ -102,6 +102,7 @@ final class FactorTest extends RuleTestCase
             'mt_rand is not factor null' => [new Factor(mt_rand()), null],
             'mt_rand is not factor true' => [new Factor(mt_rand()), true],
             'mt_rand is not factor false' => [new Factor(mt_rand()), false],
+            '6 is not factor \'1\' with trailing newline' => [new Factor(6), "1\n"],
         ];
     }
 }
