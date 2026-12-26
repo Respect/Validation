@@ -55,6 +55,7 @@ final class SlugTest extends RuleTestCase
             [$sut, 'eAssim-vai'],
             [$sut, '@-!teste-teste'],
             [$sut, '*teste-teste'],
+            [$sut, "o-rato-roeu-o-rei-de-roma\n"],
             [$sut, 123],
             [$sut, []],
             [$sut, 123.321],
