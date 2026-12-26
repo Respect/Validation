@@ -44,6 +44,6 @@ final class IntVal extends Simple
             return false;
         }
 
-        return preg_match('/^-?\d+$/', $input) === 1;
+        return preg_match('/\A-?\d+\z/', $input) === 1;
     }
 }

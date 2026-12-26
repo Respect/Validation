@@ -68,6 +68,7 @@ final class IntValTest extends RuleTestCase
             [$validator, '1.44'],
             [$validator, 1e-5],
             [$validator, '089ab'],
+            [$validator, "42\n"],
         ];
     }
 }
