@@ -22,6 +22,12 @@ v::mimetype('image/jpeg')->assert('/path/to/image.jpg');
 
 This validator is case-sensitive and requires [fileinfo](http://php.net/fileinfo) PHP extension.
 
+## Security
+
+This validator checks one thing: that the file has the MIME type you expect. The catch is how it finds that MIME type. Like [fileinfo](http://php.net/fileinfo), it reads the first bytes of the file and matches them against known signatures, the "magic numbers". A file that starts with a GIF header and ends with PHP code passes as `image/gif`.
+
+**The right MIME type does not make a file safe to store under a name like `photo.php`.** The rule does what it promises, and the promise is only about the MIME type: it says nothing about the rest of the content. If you accept files from users, see [Image](Image.md) for what a MIME check cannot do and what to do about it.
+
 ## Templates
 
 ### `Mimetype::TEMPLATE_STANDARD`
