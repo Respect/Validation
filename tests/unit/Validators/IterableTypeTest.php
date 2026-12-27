@@ -24,7 +24,7 @@ final class IterableTypeTest extends TestCase
     /** @param iterable<mixed> $input */
     #[Test]
     #[DataProvider('providerForIterableTypes')]
-    public function itShouldValidateIterableTypes(iterable $input): void
+    public function should_validate_iterable_types(iterable $input): void
     {
         $validator = new IterableType();
 
@@ -33,7 +33,7 @@ final class IterableTypeTest extends TestCase
 
     #[Test]
     #[DataProvider('providerForNonIterableTypes')]
-    public function itShouldInvalidateNonIterableTypes(mixed $input): void
+    public function should_invalidate_non_iterable_types(mixed $input): void
     {
         $validator = new IterableType();
 

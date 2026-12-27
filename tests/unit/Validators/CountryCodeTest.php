@@ -25,7 +25,7 @@ use Respect\Validation\Test\RuleTestCase;
 final class CountryCodeTest extends RuleTestCase
 {
     #[Test]
-    public function itShouldThrowsExceptionWhenInvalidFormat(): void
+    public function should_throws_exception_when_invalid_format(): void
     {
         $this->expectException(InvalidValidatorException::class);
         $this->expectExceptionMessage(

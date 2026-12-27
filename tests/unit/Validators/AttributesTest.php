@@ -53,28 +53,28 @@ final class AttributesTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForNonObjectTypes')]
-    public function shouldNotEvaluateNonObjects(mixed $input): void
+    public function should_not_evaluate_non_objects(mixed $input): void
     {
         self::assertInvalidInput(new Attributes(), $input);
     }
 
     #[Test]
     #[DataProvider('providerForObjectTypesWithoutAttributes')]
-    public function shouldEvaluateObjectsWithoutPhpAttributes(object $input): void
+    public function should_evaluate_objects_without_php_attributes(object $input): void
     {
         self::assertValidInput(new Attributes(), $input);
     }
 
     #[Test]
     #[DataProvider('providerForObjectsWithValidPropertyValues')]
-    public function shouldNotEvaluateObjectsWithValidPropertyValues(object $input): void
+    public function should_not_evaluate_objects_with_valid_property_values(object $input): void
     {
         self::assertValidInput(new Attributes(), $input);
     }
 
     #[Test]
     #[DataProvider('providerForObjectsWithInvalidPropertyValues')]
-    public function shouldNotEvaluateObjectsWithInvalidPropertyValues(object $input): void
+    public function should_not_evaluate_objects_with_invalid_property_values(object $input): void
     {
         self::assertInvalidInput(new Attributes(), $input);
     }
@@ -110,7 +110,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldRecursivelyValidateNestedObjectsWithAttributes(): void
+    public function should_recursively_validate_nested_objects_with_attributes(): void
     {
         $validAddress = new NestedAddress('123 Main St', 'Springfield');
         $input = new WithNestedAttributes('John Doe', $validAddress);
@@ -119,7 +119,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldRecursivelyValidateNestedObjectsWithInvalidValues(): void
+    public function should_recursively_validate_nested_objects_with_invalid_values(): void
     {
         $invalidAddress = new NestedAddress('', 'not a city');
         $input = new WithNestedAttributes('John Doe', $invalidAddress);
@@ -128,7 +128,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldRecursivelyValidateNestedObjectPropertyFails(): void
+    public function should_recursively_validate_nested_object_property_fails(): void
     {
         $invalidAddress = new NestedAddress('123 Main St', '');
         $input = new WithNestedAttributes('John Doe', $invalidAddress);
@@ -137,7 +137,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldNotRecursivelyValidateNestedObjectsWithoutAttributes(): void
+    public function should_not_recursively_validate_nested_objects_without_attributes(): void
     {
         $nested = new NestedWithoutAttributes('anything');
         $input = new WithNestedWithoutAttributes('John Doe', $nested);
@@ -146,7 +146,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldHandleNullableNestedObjectsWhenNull(): void
+    public function should_handle_nullable_nested_objects_when_null(): void
     {
         $input = new WithNullableNestedAttributes('John Doe', null);
 
@@ -154,7 +154,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldHandleNullableNestedObjectsWhenValid(): void
+    public function should_handle_nullable_nested_objects_when_valid(): void
     {
         $validAddress = new NestedAddress('123 Main St', 'Springfield');
         $input = new WithNullableNestedAttributes('John Doe', $validAddress);
@@ -163,7 +163,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldHandleNullableNestedObjectsWhenInvalid(): void
+    public function should_handle_nullable_nested_objects_when_invalid(): void
     {
         $invalidAddress = new NestedAddress('', '');
         $input = new WithNullableNestedAttributes('John Doe', $invalidAddress);
@@ -172,7 +172,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldValidateDeeplyNestedSkippingEmptyLevels(): void
+    public function should_validate_deeply_nested_skipping_empty_levels(): void
     {
         $leaf = new NestedValidated('hello');
         $middle = new NestedPassThrough($leaf);
@@ -183,7 +183,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldInvalidateDeeplyNestedSkippingEmptyLevels(): void
+    public function should_invalidate_deeply_nested_skipping_empty_levels(): void
     {
         $leaf = new NestedValidated('');
         $middle = new NestedPassThrough($leaf);
@@ -194,7 +194,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldRecursivelyValidateUnionTypeNestedWhenValid(): void
+    public function should_recursively_validate_union_type_nested_when_valid(): void
     {
         $input = new WithUnionTypeNested('John Doe', '123 Main St');
 
@@ -202,7 +202,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldRecursivelyValidateUnionTypeNestedWhenValidNestedAttributes(): void
+    public function should_recursively_validate_union_type_nested_when_valid_nested_attributes(): void
     {
         $validAddress = new NestedAddress('123 Main St', 'Springfield');
         $input = new WithUnionTypeNested('John Doe', $validAddress);
@@ -211,7 +211,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldRecursivelyValidateUnionTypeNestedWhenInvalid(): void
+    public function should_recursively_validate_union_type_nested_when_invalid(): void
     {
         $invalidAddress = new NestedAddress('', '');
         $input = new WithUnionTypeNested('John Doe', $invalidAddress);
@@ -220,7 +220,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldRecursivelyValidateDnfUnionTypeNestedWhenValid(): void
+    public function should_recursively_validate_dnf_union_type_nested_when_valid(): void
     {
         $input = new WithDnfUnionTypeNested(new NestedAddress('123 Main St', 'Springfield'));
 
@@ -228,7 +228,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldRecursivelyValidateDnfUnionTypeNestedWhenInvalid(): void
+    public function should_recursively_validate_dnf_union_type_nested_when_invalid(): void
     {
         $input = new WithDnfUnionTypeNested(new NestedWithAttributes('', 'Springfield'));
 
@@ -236,7 +236,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldNotRecursivelyValidateBuiltinUnionTypes(): void
+    public function should_not_recursively_validate_builtin_union_types(): void
     {
         $input = new class {
             #[StringType]
@@ -250,7 +250,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldNotRecursivelyValidateUntypedProperties(): void
+    public function should_not_recursively_validate_untyped_properties(): void
     {
         $input = new stdClass();
         $input->value = 'anything';
@@ -262,7 +262,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldRecursivelyValidateIntersectionTypeNestedWhenValid(): void
+    public function should_recursively_validate_intersection_type_nested_when_valid(): void
     {
         $validAddress = new NestedWithAttributes('123 Main St', 'Springfield');
         $input = new WithIntersectionTypeNested('John Doe', $validAddress);
@@ -271,7 +271,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldRecursivelyValidateIntersectionTypeNestedWhenInvalid(): void
+    public function should_recursively_validate_intersection_type_nested_when_invalid(): void
     {
         $invalidAddress = new NestedWithAttributes('', '');
         $input = new WithIntersectionTypeNested('John Doe', $invalidAddress);
@@ -280,7 +280,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldValidateNestedObjectWithExplicitAttributesWhenValid(): void
+    public function should_validate_nested_object_with_explicit_attributes_when_valid(): void
     {
         $validAddress = new NestedAddress('123 Main St', 'Springfield');
         $input = new WithExplicitAttributesOnNested('John Doe', $validAddress);
@@ -289,7 +289,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldValidateNestedObjectWithExplicitAttributesWhenInvalid(): void
+    public function should_validate_nested_object_with_explicit_attributes_when_invalid(): void
     {
         $invalidAddress = new NestedAddress('', '');
         $input = new WithExplicitAttributesOnNested('John Doe', $invalidAddress);
@@ -298,7 +298,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldNotDuplicateAttributesWhenNotTheLastAttributeOnNestedProperty(): void
+    public function should_not_duplicate_attributes_when_not_the_last_attribute_on_nested_property(): void
     {
         $input = new WithAttributesNotLastOnNested(new NestedAddress('123 Main St', 'Springfield'));
 
@@ -306,7 +306,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldNotDuplicateAttributesWhenWrappedOnNestedProperty(): void
+    public function should_not_duplicate_attributes_when_wrapped_on_nested_property(): void
     {
         $input = new WithWrappedAttributesOnNested(new NestedAddress('123 Main St', 'Springfield'));
 
@@ -314,7 +314,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldNotDuplicateAttributesWhenWrappedByAnAncestor(): void
+    public function should_not_duplicate_attributes_when_wrapped_by_an_ancestor(): void
     {
         $input = new WithEnvelopeAttributesOnNested(new NestedAddress('', 'Springfield'));
         $result = (new Attributes())->evaluate($input);
@@ -324,25 +324,25 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldNotDuplicateAttributesWrappedByCyclicValidator(): void
+    public function should_not_duplicate_attributes_wrapped_by_cyclic_validator(): void
     {
         self::assertValidInput(new Attributes(), new WithCyclicValidator(new NestedAddress('', '')));
     }
 
     #[Test]
-    public function shouldNotDuplicateAttributesWrappedInNestedValidatorArrays(): void
+    public function should_not_duplicate_attributes_wrapped_in_nested_validator_arrays(): void
     {
         self::assertValidInput(new Attributes(), new WithNestedArrayValidator(new NestedAddress('', '')));
     }
 
     #[Test]
-    public function shouldRecursivelyValidateThroughSelfReferentialValidatorArrays(): void
+    public function should_recursively_validate_through_self_referential_validator_arrays(): void
     {
         self::assertInvalidInput(new Attributes(), new WithArrayValidator(new NestedAddress('', '')));
     }
 
     #[Test]
-    public function shouldNotDuplicateAttributesWhenUnionTypesOverlap(): void
+    public function should_not_duplicate_attributes_when_union_types_overlap(): void
     {
         $input = new WithOverlappingUnionTypeNested(new NestedWithAttributes('123 Main St', 'Springfield'));
 
@@ -350,7 +350,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldNotTreatSharedReferencesAsCircular(): void
+    public function should_not_treat_shared_references_as_circular(): void
     {
         $address = new NestedAddress('123 Main St', 'Springfield');
 
@@ -358,7 +358,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldBeReusableAcrossEvaluations(): void
+    public function should_be_reusable_across_evaluations(): void
     {
         $rule = new Attributes();
         $input = new WithNestedAttributes('John Doe', new NestedAddress('123 Main St', 'Springfield'));
@@ -368,7 +368,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldInstantiateAttributesWithTheGivenResolver(): void
+    public function should_instantiate_attributes_with_the_given_resolver(): void
     {
         $resolver = new ContainerResolver(
             new Container([ResolvedDependency::class => new ResolvedDependency('expected')]),
@@ -379,7 +379,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldRejectSelfReferencingCyclicObjectGraph(): void
+    public function should_reject_self_referencing_cyclic_object_graph(): void
     {
         $node = new CyclicNode('hello');
         $node->next = $node;
@@ -390,7 +390,7 @@ final class AttributesTest extends TestCase
     }
 
     #[Test]
-    public function shouldRejectMutualCyclicObjectGraph(): void
+    public function should_reject_mutual_cyclic_object_graph(): void
     {
         $nodeA = new CyclicNode('hello');
         $nodeB = new CyclicNode('world');

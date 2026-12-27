@@ -24,7 +24,7 @@ use Respect\Validation\Test\Validators\Stub;
 final class NotTest extends RuleTestCase
 {
     #[Test]
-    public function shouldInvertTheResultOfWrappedRule(): void
+    public function should_invert_the_result_of_wrapped_rule(): void
     {
         $wrapped = Stub::fail(2);
 
@@ -37,7 +37,7 @@ final class NotTest extends RuleTestCase
     }
 
     #[Test]
-    public function shouldPassOnIndeterminateResults(): void
+    public function should_pass_on_indeterminate_results(): void
     {
         $validator = new Not(new All(new IntVal()));
         $validator->evaluate([]);

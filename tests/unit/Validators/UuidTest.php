@@ -46,7 +46,7 @@ final class UuidTest extends RuleTestCase
     ];
 
     #[Test]
-    public function itShouldThrowExceptionWhenVersionIsGreaterThanFive(): void
+    public function should_throw_exception_when_version_is_greater_than_five(): void
     {
         $version = random_int(8, PHP_INT_MAX);
 
@@ -57,7 +57,7 @@ final class UuidTest extends RuleTestCase
     }
 
     #[Test]
-    public function itShouldThrowExceptionWhenVersionIsLessThanOne(): void
+    public function should_throw_exception_when_version_is_less_than_one(): void
     {
         $version = random_int(PHP_INT_MIN, 0);
 

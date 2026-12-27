@@ -23,7 +23,7 @@ use Respect\Validation\Test\TestCase;
 final class InterpolationRendererTest extends TestCase
 {
     #[Test]
-    public function itShouldRenderResultWithCustomTemplate(): void
+    public function should_render_result_with_custom_template(): void
     {
         $renderer = new InterpolationRenderer(
             new TestingTranslator(),
@@ -37,7 +37,7 @@ final class InterpolationRendererTest extends TestCase
     }
 
     #[Test]
-    public function itShouldRenderResultProcessingParametersFromTheResult(): void
+    public function should_render_result_processing_parameters_from_the_result(): void
     {
         $parameters = ['foo' => 42];
         $template = 'Value: {{foo}}';
@@ -59,7 +59,7 @@ final class InterpolationRendererTest extends TestCase
     }
 
     #[Test]
-    public function itShouldRenderResultWithInputParameter(): void
+    public function should_render_result_with_input_parameter(): void
     {
         $template = 'Input: {{input}}';
         $input = 'test input';
@@ -81,7 +81,7 @@ final class InterpolationRendererTest extends TestCase
     }
 
     #[Test]
-    public function itShouldRenderResultWithSubjectParameter(): void
+    public function should_render_result_with_subject_parameter(): void
     {
         $template = 'Subject: {{subject}}';
         $subject = 'test';
@@ -103,7 +103,7 @@ final class InterpolationRendererTest extends TestCase
     }
 
     #[Test]
-    public function itShouldRenderResultWithPathParameter(): void
+    public function should_render_result_with_path_parameter(): void
     {
         $template = 'Path: {{path}}';
         $formatter = new PlaceholderFormatter([]);
@@ -123,7 +123,7 @@ final class InterpolationRendererTest extends TestCase
     }
 
     #[Test]
-    public function itShouldNotAllowParametersToOverrideDefaultOnes(): void
+    public function should_not_allow_parameters_to_override_default_ones(): void
     {
         $template = 'Input: {{input}}';
         $input = 'real input';
@@ -147,7 +147,7 @@ final class InterpolationRendererTest extends TestCase
     }
 
     #[Test]
-    public function itShouldRenderResultTranslatingTemplate(): void
+    public function should_render_result_translating_template(): void
     {
         $template = 'Original message {{name}}';
         $translations = [$template => 'Translated message {{name}}'];
@@ -165,7 +165,7 @@ final class InterpolationRendererTest extends TestCase
     }
 
     #[Test]
-    public function itShouldRenderResultWithNonCustomTemplate(): void
+    public function should_render_result_with_non_custom_template(): void
     {
         $renderer = new InterpolationRenderer(
             new TestingTranslator(),
@@ -181,7 +181,7 @@ final class InterpolationRendererTest extends TestCase
     }
 
     #[Test]
-    public function itShouldRenderResultWithInvertedMode(): void
+    public function should_render_result_with_inverted_mode(): void
     {
         $renderer = new InterpolationRenderer(
             new TestingTranslator(),
@@ -197,7 +197,7 @@ final class InterpolationRendererTest extends TestCase
     }
 
     #[Test]
-    public function itShouldRenderResultWithItsAdjacentWhenItHasNoCustomTemplate(): void
+    public function should_render_result_with_its_adjacent_when_it_has_no_custom_template(): void
     {
         $renderer = new InterpolationRenderer(
             new TestingTranslator(),
@@ -221,7 +221,7 @@ final class InterpolationRendererTest extends TestCase
     }
 
     #[Test]
-    public function itShouldNotRenderAdjacentsWhenItHasCustomTemplate(): void
+    public function should_not_render_adjacents_when_it_has_custom_template(): void
     {
         $template = 'Custom template';
 

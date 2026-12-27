@@ -27,7 +27,7 @@ use function uniqid;
 final class ResultQueryTest extends TestCase
 {
     #[Test]
-    public function itShouldReturnTrueWhenResultHasPassed(): void
+    public function should_return_true_when_result_has_passed(): void
     {
         $result = (new ResultBuilder())->hasPassed(true)->build();
 
@@ -37,7 +37,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnFalseWhenResultHasNotPassed(): void
+    public function should_return_false_when_result_has_not_passed(): void
     {
         $result = (new ResultBuilder())->hasPassed(false)->build();
 
@@ -47,7 +47,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnEmptyMessageWhenResultHasPassed(): void
+    public function should_return_empty_message_when_result_has_passed(): void
     {
         $result = (new ResultBuilder())->hasPassed(true)->build();
 
@@ -57,7 +57,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnFormattedMessageWhenResultHasNotPassed(): void
+    public function should_return_formatted_message_when_result_has_not_passed(): void
     {
         $renderer = new TestingMessageRenderer();
         $formatter = new TestingStringFormatter(uniqid());
@@ -70,7 +70,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnEmptyFullMessageWhenResultHasPassed(): void
+    public function should_return_empty_full_message_when_result_has_passed(): void
     {
         $result = (new ResultBuilder())->hasPassed(true)->build();
 
@@ -80,7 +80,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnFormattedFullMessageWhenResultHasNotPassed(): void
+    public function should_return_formatted_full_message_when_result_has_not_passed(): void
     {
         $renderer = new TestingMessageRenderer();
         $formatter = new TestingStringFormatter(uniqid());
@@ -93,7 +93,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnEmptyArrayWhenResultHasPassed(): void
+    public function should_return_empty_array_when_result_has_passed(): void
     {
         $result = (new ResultBuilder())->hasPassed(true)->build();
 
@@ -103,7 +103,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnFormattedArrayWhenResultHasNotPassed(): void
+    public function should_return_formatted_array_when_result_has_not_passed(): void
     {
         $renderer = new TestingMessageRenderer();
         $formatter = new TestingArrayFormatter();
@@ -116,7 +116,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldConvertToStringUsingMessage(): void
+    public function should_convert_to_string_using_message(): void
     {
         $renderer = new TestingMessageRenderer();
         $formatter = new TestingStringFormatter(uniqid());
@@ -129,7 +129,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldConvertToEmptyStringWhenResultHasPassed(): void
+    public function should_convert_to_empty_string_when_result_has_passed(): void
     {
         $result = (new ResultBuilder())->hasPassed(true)->build();
 
@@ -139,7 +139,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldFindByIdWhenIdMatchesCurrentResult(): void
+    public function should_find_by_id_when_id_matches_current_result(): void
     {
         $renderer = new TestingMessageRenderer();
         $formatter = new TestingStringFormatter(uniqid());
@@ -159,7 +159,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldFindByIdInDirectChildren(): void
+    public function should_find_by_id_in_direct_children(): void
     {
         $renderer = new TestingMessageRenderer();
         $formatter = new TestingStringFormatter(uniqid());
@@ -185,7 +185,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldFindByIdInNestedChildren(): void
+    public function should_find_by_id_in_nested_children(): void
     {
         $renderer = new TestingMessageRenderer();
         $formatter = new TestingStringFormatter(uniqid());
@@ -217,7 +217,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnNullWhenIdNotFound(): void
+    public function should_return_null_when_id_not_found(): void
     {
         $result = (new ResultBuilder())
             ->id(uniqid())
@@ -229,7 +229,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnNullWhenFindByIdOnResultWithNoChildren(): void
+    public function should_return_null_when_find_by_id_on_result_with_no_children(): void
     {
         $result = (new ResultBuilder())
             ->id(uniqid())
@@ -241,7 +241,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldFindByNameWhenNameMatchesCurrentResult(): void
+    public function should_find_by_name_when_name_matches_current_result(): void
     {
         $renderer = new TestingMessageRenderer();
         $formatter = new TestingStringFormatter(uniqid());
@@ -261,7 +261,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldFindByNameInDirectChildren(): void
+    public function should_find_by_name_in_direct_children(): void
     {
         $renderer = new TestingMessageRenderer();
         $formatter = new TestingStringFormatter(uniqid());
@@ -287,7 +287,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldFindByNameInNestedChildren(): void
+    public function should_find_by_name_in_nested_children(): void
     {
         $renderer = new TestingMessageRenderer();
         $formatter = new TestingStringFormatter(uniqid());
@@ -319,7 +319,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnNullWhenNameNotFound(): void
+    public function should_return_null_when_name_not_found(): void
     {
         $result = (new ResultBuilder())
             ->name(uniqid())
@@ -331,7 +331,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnNullWhenFindByNameOnResultWithNoName(): void
+    public function should_return_null_when_find_by_name_on_result_with_no_name(): void
     {
         $result = (new ResultBuilder())->build();
 
@@ -341,7 +341,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldFindByPathWhenPathMatchesCurrentResult(): void
+    public function should_find_by_path_when_path_matches_current_result(): void
     {
         $renderer = new TestingMessageRenderer();
         $formatter = new TestingStringFormatter(uniqid());
@@ -361,7 +361,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldFindByPathInDirectChildren(): void
+    public function should_find_by_path_in_direct_children(): void
     {
         $renderer = new TestingMessageRenderer();
         $formatter = new TestingStringFormatter(uniqid());
@@ -387,7 +387,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldFindByDottedPathInNestedChildren(): void
+    public function should_find_by_dotted_path_in_nested_children(): void
     {
         $renderer = new TestingMessageRenderer();
         $formatter = new TestingStringFormatter(uniqid());
@@ -418,7 +418,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldFindByIntegerPath(): void
+    public function should_find_by_integer_path(): void
     {
         $renderer = new TestingMessageRenderer();
         $formatter = new TestingStringFormatter(uniqid());
@@ -443,7 +443,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnNullWhenPathNotFound(): void
+    public function should_return_null_when_path_not_found(): void
     {
         $result = (new ResultBuilder())
             ->path(new Path(uniqid()))
@@ -455,7 +455,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnNullWhenFindByPathOnResultWithNoPath(): void
+    public function should_return_null_when_find_by_path_on_result_with_no_path(): void
     {
         $result = (new ResultBuilder())->build();
 
@@ -465,7 +465,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnNullWhenDottedPathPartiallyMatches(): void
+    public function should_return_null_when_dotted_path_partially_matches(): void
     {
         $childPath = uniqid();
         $child = (new ResultBuilder())
@@ -484,7 +484,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnNullWhenChildPathDoesNotMatch(): void
+    public function should_return_null_when_child_path_does_not_match(): void
     {
         $child = (new ResultBuilder())
             ->path(new Path(uniqid()))
@@ -502,7 +502,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldPreserveFormattingCapabilitiesAfterFindById(): void
+    public function should_preserve_formatting_capabilities_after_find_by_id(): void
     {
         $renderer = new TestingMessageRenderer();
         $messageFormatter = new TestingStringFormatter(uniqid());
@@ -535,7 +535,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldPreserveFormattingCapabilitiesAfterFindByName(): void
+    public function should_preserve_formatting_capabilities_after_find_by_name(): void
     {
         $renderer = new TestingMessageRenderer();
         $messagesFormatter = new TestingArrayFormatter();
@@ -565,7 +565,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldPreserveFormattingCapabilitiesAfterFindByPath(): void
+    public function should_preserve_formatting_capabilities_after_find_by_path(): void
     {
         $renderer = new TestingMessageRenderer();
         $formatter = new TestingStringFormatter(uniqid());
@@ -590,7 +590,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldFindByPathWithWildcard(): void
+    public function should_find_by_path_with_wildcard(): void
     {
         $renderer = new TestingMessageRenderer();
         $formatter = new TestingStringFormatter(uniqid());
@@ -617,7 +617,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldFindByPathWithWildcardAtEnd(): void
+    public function should_find_by_path_with_wildcard_at_end(): void
     {
         $renderer = new TestingMessageRenderer();
         $formatter = new TestingStringFormatter(uniqid());
@@ -642,7 +642,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnNullWhenPathWithWildcardDoesNotMatch(): void
+    public function should_return_null_when_path_with_wildcard_does_not_match(): void
     {
         $child = (new ResultBuilder())
             ->path(new Path(uniqid()))
@@ -659,7 +659,7 @@ final class ResultQueryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnNullWhenPathLengthDoesNotMatch(): void
+    public function should_return_null_when_path_length_does_not_match(): void
     {
         $child = (new ResultBuilder())
             ->path(new Path(uniqid()))

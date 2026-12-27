@@ -42,34 +42,34 @@ final class NoneOfTest extends TestCase
 
     #[Test]
     #[DataProvider('providerForValidInput')]
-    public function shouldEvaluateShortCircuitValidInput(NoneOf $validator, mixed $input): void
+    public function should_evaluate_short_circuit_valid_input(NoneOf $validator, mixed $input): void
     {
         self::assertTrue($validator->evaluateShortCircuit($input)->hasPassed);
     }
 
     #[Test]
     #[DataProvider('providerForInvalidInput')]
-    public function shouldNotEvaluateShortCircuitValidInput(NoneOf $validator, mixed $input): void
+    public function should_not_evaluate_short_circuit_valid_input(NoneOf $validator, mixed $input): void
     {
         self::assertFalse($validator->evaluateShortCircuit($input)->hasPassed);
     }
 
     #[Test]
     #[DataProvider('providerForValidInput')]
-    public function shouldEvaluateValidInput(NoneOf $validator, mixed $input): void
+    public function should_evaluate_valid_input(NoneOf $validator, mixed $input): void
     {
         self::assertTrue($validator->evaluate($input)->hasPassed);
     }
 
     #[Test]
     #[DataProvider('providerForInvalidInput')]
-    public function shouldNotEvaluateValidInput(NoneOf $validator, mixed $input): void
+    public function should_not_evaluate_valid_input(NoneOf $validator, mixed $input): void
     {
         self::assertFalse($validator->evaluate($input)->hasPassed);
     }
 
     #[Test]
-    public function shouldShortCircuitStopEvaluatingAfterFirstFailure(): void
+    public function should_short_circuit_stop_evaluating_after_first_failure(): void
     {
         $stub1 = new Stub(true);
         $stub2 = Stub::daze();

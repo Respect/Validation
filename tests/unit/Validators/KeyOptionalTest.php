@@ -25,7 +25,7 @@ final class KeyOptionalTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForNonArrayValues')]
-    public function itShouldAlwaysValidateNonArrayValues(mixed $input): void
+    public function should_always_validate_non_array_values(mixed $input): void
     {
         $validator = new KeyOptional(0, Stub::daze());
 
@@ -35,7 +35,7 @@ final class KeyOptionalTest extends TestCase
     /** @param array<mixed>|ArrayAccess<int|string, mixed> $input  */
     #[Test]
     #[DataProvider('providerForArrayWithMissingKeys')]
-    public function itShouldAlwaysValidateMissingKeys(int|string $key, array|ArrayAccess $input): void
+    public function should_always_validate_missing_keys(int|string $key, array|ArrayAccess $input): void
     {
         $validator = new KeyOptional($key, Stub::daze());
 
@@ -45,7 +45,7 @@ final class KeyOptionalTest extends TestCase
     /** @param array<mixed>|ArrayAccess<int|string, mixed> $input  */
     #[Test]
     #[DataProvider('providerForArrayWithExistingKeys')]
-    public function itShouldValidateExistingKeysWithWrappedRule(int|string $key, array|ArrayAccess $input): void
+    public function should_validate_existing_keys_with_wrapped_rule(int|string $key, array|ArrayAccess $input): void
     {
         $wrapped = Stub::pass(1);
 

@@ -26,7 +26,7 @@ final class FilteredStringTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForNonScalarValues')]
-    public function itShouldAlwaysInvalidateNonScalarValues(mixed $input): void
+    public function should_always_invalidate_non_scalar_values(mixed $input): void
     {
         $validator = new ConcreteFilteredString();
 
@@ -35,7 +35,7 @@ final class FilteredStringTest extends TestCase
 
     #[Test]
     #[DataProvider('providerForEmptyScalarValues')]
-    public function itShouldAlwaysInvalidateEmptyStrings(mixed $input): void
+    public function should_always_invalidate_empty_strings(mixed $input): void
     {
         $validator = new ConcreteFilteredString();
 
@@ -44,7 +44,7 @@ final class FilteredStringTest extends TestCase
 
     #[Test]
     #[DataProvider('providerForNonScalarValues')]
-    public function itShouldPassStandardTemplateAndEmptyParametersWhenInputIsNonScalar(mixed $input): void
+    public function should_pass_standard_template_and_empty_parameters_when_input_is_non_scalar(mixed $input): void
     {
         $validator = new ConcreteFilteredString();
         $result = $validator->evaluate($input);
@@ -55,7 +55,7 @@ final class FilteredStringTest extends TestCase
 
     #[Test]
     #[DataProvider('providerForEmptyScalarValues')]
-    public function itShouldPassStandardTemplateAndEmptyParametersWhenInputIsAnEmptyStrings(mixed $input): void
+    public function should_pass_standard_template_and_empty_parameters_when_input_is_an_empty_strings(mixed $input): void
     {
         $validator = new ConcreteFilteredString();
 
@@ -64,7 +64,7 @@ final class FilteredStringTest extends TestCase
 
     #[Test]
     #[DataProvider('providerForNonScalarValues')]
-    public function itShouldPassExtraTemplateAndNonEmptyParametersWhenInputIsNonScalar(mixed $input): void
+    public function should_pass_extra_template_and_non_empty_parameters_when_input_is_non_scalar(mixed $input): void
     {
         $additionalChars = ['a', 'b', 'c'];
 
@@ -77,7 +77,7 @@ final class FilteredStringTest extends TestCase
 
     #[Test]
     #[DataProvider('providerForEmptyScalarValues')]
-    public function itShouldPassExtraTemplateAndNonEmptyParametersWhenInputIsAnEmptyStrings(mixed $input): void
+    public function should_pass_extra_template_and_non_empty_parameters_when_input_is_an_empty_strings(mixed $input): void
     {
         $additionalChars = ['a', 'b', 'c'];
 
@@ -90,7 +90,7 @@ final class FilteredStringTest extends TestCase
 
     #[Test]
     #[DataProvider('providerForNonEmptyStringTypes')]
-    public function itShouldFilterNothingWhenHasNoAdditionalCharacters(string $input): void
+    public function should_filter_nothing_when_has_no_additional_characters(string $input): void
     {
         $validator = new ConcreteFilteredString();
         $validator->evaluate($input);
@@ -99,7 +99,7 @@ final class FilteredStringTest extends TestCase
     }
 
     #[Test]
-    public function itShouldAlwaysValidateAllCharactersAreRemovedFromInput(): void
+    public function should_always_validate_all_characters_are_removed_from_input(): void
     {
         $input = 'abc';
         $validator = new ConcreteFilteredString($input);
@@ -109,7 +109,7 @@ final class FilteredStringTest extends TestCase
 
     #[Test]
     #[DataProvider('providerForAdditionalCharsAndInput')]
-    public function itShouldFilterAdditionalCharactersWhenValidatingInput(
+    public function should_filter_additional_characters_when_validating_input(
         string $additionalChars,
         string $input,
         string $expectedInput,

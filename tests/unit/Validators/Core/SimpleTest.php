@@ -23,7 +23,7 @@ use Respect\Validation\Validator;
 final class SimpleTest extends TestCase
 {
     #[Test]
-    public function itShouldEvaluateUsingTheValidateMethod(): void
+    public function should_evaluate_using_the_validate_method(): void
     {
         $validator = new ConcreteSimple();
 
@@ -31,7 +31,7 @@ final class SimpleTest extends TestCase
     }
 
     #[Test]
-    public function itShouldEvaluateReturningTheCurrentRule(): void
+    public function should_evaluate_returning_the_current_rule(): void
     {
         $validator = new ConcreteSimple();
 
@@ -39,7 +39,7 @@ final class SimpleTest extends TestCase
     }
 
     #[Test]
-    public function itShouldEvaluateReturningTheStandardTemplate(): void
+    public function should_evaluate_returning_the_standard_template(): void
     {
         $validator = new ConcreteSimple();
 

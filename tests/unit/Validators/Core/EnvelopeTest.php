@@ -25,7 +25,7 @@ use function array_intersect_key;
 final class EnvelopeTest extends TestCase
 {
     #[Test]
-    public function itShouldValidateUsingTheInnerRule(): void
+    public function should_validate_using_the_inner_rule(): void
     {
         $validator = new ConcreteEnvelope(Stub::pass(1), []);
 
@@ -33,7 +33,7 @@ final class EnvelopeTest extends TestCase
     }
 
     #[Test]
-    public function itShouldInvalidateUsingTheInnerRule(): void
+    public function should_invalidate_using_the_inner_rule(): void
     {
         $validator = new ConcreteEnvelope(Stub::fail(1), []);
 
@@ -41,7 +41,7 @@ final class EnvelopeTest extends TestCase
     }
 
     #[Test]
-    public function itShouldEvaluatePassingTheGivenProperties(): void
+    public function should_evaluate_passing_the_given_properties(): void
     {
         $input = 'value';
         $parameters = ['foo' => true, 'bar' => false, 'baz' => 42];

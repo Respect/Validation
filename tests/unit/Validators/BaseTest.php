@@ -26,7 +26,7 @@ use Respect\Validation\Test\RuleTestCase;
 final class BaseTest extends RuleTestCase
 {
     #[Test]
-    public function itShouldThrowsExceptionWhenBaseIsNotValid(): void
+    public function should_throws_exception_when_base_is_not_valid(): void
     {
         $this->expectException(InvalidValidatorException::class);
         $this->expectExceptionMessage('a base between 1 and 62 is required');
@@ -35,7 +35,7 @@ final class BaseTest extends RuleTestCase
     }
 
     #[Test]
-    public function itShouldThrowsExceptionWhenBaseIsSmallerThanOne(): void
+    public function should_throws_exception_when_base_is_smaller_than_one(): void
     {
         $this->expectException(InvalidValidatorException::class);
         $this->expectExceptionMessage('a base between 1 and 62 is required');

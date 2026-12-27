@@ -22,7 +22,7 @@ final class InvalidValidatorExceptionTest extends TestCase
     /** @param array<string|array<string>> $arguments */
     #[Test]
     #[DataProvider('providerForMessages')]
-    public function itShouldCreateMessageForWithString(string $expect, string $format, array $arguments): void
+    public function should_create_message_for_with_string(string $expect, string $format, array $arguments): void
     {
         $exception = new InvalidValidatorException($format, ...$arguments);
 

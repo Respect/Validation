@@ -22,7 +22,7 @@ use Respect\Validation\Test\RuleTestCase;
 final class SubdivisionCodeTest extends RuleTestCase
 {
     #[Test]
-    public function shouldNotAcceptWrongNamesOnConstructor(): void
+    public function should_not_accept_wrong_names_on_constructor(): void
     {
         $this->expectException(InvalidValidatorException::class);
         $this->expectExceptionMessage('"whatever" is not a supported country code');

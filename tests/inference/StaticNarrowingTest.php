@@ -29,7 +29,7 @@ final class StaticNarrowingTest extends TypeInferenceTestCase
 
     #[Test]
     #[DataProvider('dataFileAsserts')]
-    public function fileAsserts(string $assertType, string $file, mixed ...$args): void
+    public function file_asserts(string $assertType, string $file, mixed ...$args): void
     {
         $this->assertFileAsserts($assertType, $file, ...$args);
     }

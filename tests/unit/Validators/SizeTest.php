@@ -43,7 +43,7 @@ final class SizeTest extends TestCase
     }
 
     #[Test]
-    public function shouldThrowsAnExceptionWhenSizeIsNotValid(): void
+    public function should_throws_an_exception_when_size_is_not_valid(): void
     {
         $this->expectException(InvalidValidatorException::class);
         $this->expectExceptionMessage('"whatever" is not a recognized data storage unit');
@@ -53,7 +53,7 @@ final class SizeTest extends TestCase
     }
 
     #[Test]
-    public function shouldGetTheSizeOfFilePassedAsString(): void
+    public function should_get_the_size_of_file_passed_as_string(): void
     {
         $file = vfsStream::newFile(uniqid())
             ->withContent(LargeFileContent::withKilobytes(2))
@@ -67,7 +67,7 @@ final class SizeTest extends TestCase
     }
 
     #[Test]
-    public function shouldGetTheSizeOfFilePassedAsSplFileInfo(): void
+    public function should_get_the_size_of_file_passed_as_spl_file_info(): void
     {
         $file = vfsStream::newFile(uniqid())
             ->withContent(LargeFileContent::withGigabytes(1))
@@ -81,7 +81,7 @@ final class SizeTest extends TestCase
     }
 
     #[Test]
-    public function shouldGetTheSizeOfFilePassedAsUploadedFileInterface(): void
+    public function should_get_the_size_of_file_passed_as_uploaded_file_interface(): void
     {
         $file = UploadedFileStub::createWithSize(1024);
 
@@ -93,7 +93,7 @@ final class SizeTest extends TestCase
     }
 
     #[Test]
-    public function shouldGetTheSizeOfFilePassedAsStreamInterface(): void
+    public function should_get_the_size_of_file_passed_as_stream_interface(): void
     {
         $file = StreamStub::createWithSize(2 * 1024 ** 2);
 
@@ -105,7 +105,7 @@ final class SizeTest extends TestCase
     }
 
     #[Test]
-    public function shouldGetTheSizeOfFilePassedAsSplFileInfoOverridingGetSize(): void
+    public function should_get_the_size_of_file_passed_as_spl_file_info_overriding_get_size(): void
     {
         $wrapped = Stub::pass(1);
         $validator = new Size('KB', $wrapped);
@@ -115,7 +115,7 @@ final class SizeTest extends TestCase
     }
 
     #[Test]
-    public function shouldReportWrongTypeWhenTheInputTypeIsNotSupported(): void
+    public function should_report_wrong_type_when_the_input_type_is_not_supported(): void
     {
         $input = 1;
 
@@ -129,7 +129,7 @@ final class SizeTest extends TestCase
 
     #[Test]
     #[DataProvider('providerForInputWithUndeterminableSize')]
-    public function shouldReportUnknownSizeWhenTheSizeCannotBeDetermined(mixed $input): void
+    public function should_report_unknown_size_when_the_size_cannot_be_determined(mixed $input): void
     {
         $wrapped = Stub::pass(1);
         $result = (new Size('KB', $wrapped))->evaluate($input);

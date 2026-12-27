@@ -24,21 +24,21 @@ final class HetuTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForNonStringTypes')]
-    public function itShouldAlwaysInvalidateWhenValueIsNotString(mixed $input): void
+    public function should_always_invalidate_when_value_is_not_string(mixed $input): void
     {
         self::assertInvalidInput(new Hetu(), $input);
     }
 
     #[Test]
     #[DataProvider('providerForInvalidHetu')]
-    public function itShouldInvalidateInvalidHetu(string $input): void
+    public function should_invalidate_invalid_hetu(string $input): void
     {
         self::assertInvalidInput(new Hetu(), $input);
     }
 
     #[Test]
     #[DataProvider('providerForValidHetu')]
-    public function itShouldValidateValidHetu(string $input): void
+    public function should_validate_valid_hetu(string $input): void
     {
         self::assertValidInput(new Hetu(), $input);
     }

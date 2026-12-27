@@ -25,7 +25,7 @@ final class ComparisonTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForAnyValues')]
-    public function itShouldCompareAnyValue(mixed $compareTo): void
+    public function should_compare_any_value(mixed $compareTo): void
     {
         $validator = new ConcreteComparison($compareTo);
 
@@ -34,7 +34,7 @@ final class ComparisonTest extends TestCase
 
     #[Test]
     #[DataProvider('providerForScalarValues')]
-    public function itShouldAlwaysInvalidateScalarWithNonScalarValues(mixed $compareTo): void
+    public function should_always_invalidate_scalar_with_non_scalar_values(mixed $compareTo): void
     {
         $validator = new ConcreteComparison($compareTo);
 

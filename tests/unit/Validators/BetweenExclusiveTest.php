@@ -25,7 +25,7 @@ use Respect\Validation\Test\TestCase;
 final class BetweenExclusiveTest extends TestCase
 {
     #[Test]
-    public function minimumValueShouldNotBeGreaterThanMaximumValue(): void
+    public function minimum_value_should_not_be_greater_than_maximum_value(): void
     {
         $this->expectExceptionObject(
             new InvalidValidatorException('Minimum cannot be less than or equals to maximum'),
@@ -35,7 +35,7 @@ final class BetweenExclusiveTest extends TestCase
     }
 
     #[Test]
-    public function minimumValueShouldNotBeEqualsToMaximumValue(): void
+    public function minimum_value_should_not_be_equals_to_maximum_value(): void
     {
         $this->expectExceptionObject(
             new InvalidValidatorException('Minimum cannot be less than or equals to maximum'),
@@ -46,14 +46,14 @@ final class BetweenExclusiveTest extends TestCase
 
     #[Test]
     #[DataProvider('providerForValidInput')]
-    public function shouldValidateValidInput(mixed $minValue, mixed $maxValue, mixed $input): void
+    public function should_validate_valid_input(mixed $minValue, mixed $maxValue, mixed $input): void
     {
         self::assertValidInput(new BetweenExclusive($minValue, $maxValue), $input);
     }
 
     #[Test]
     #[DataProvider('providerForInvalidInput')]
-    public function shouldValidateInvalidInput(mixed $minValue, mixed $maxValue, mixed $input): void
+    public function should_validate_invalid_input(mixed $minValue, mixed $maxValue, mixed $input): void
     {
         self::assertInvalidInput(new BetweenExclusive($minValue, $maxValue), $input);
     }

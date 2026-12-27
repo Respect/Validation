@@ -30,7 +30,7 @@ use function tmpfile;
 final class EmailTest extends RuleTestCase
 {
     #[Test]
-    public function shouldUseEmailValidatorToValidate(): void
+    public function should_use_email_validator_to_validate(): void
     {
         $input = 'example@example.com';
 

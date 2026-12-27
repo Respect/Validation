@@ -28,7 +28,7 @@ use Respect\Validation\Test\RuleTestCase;
 final class PostalCodeTest extends RuleTestCase
 {
     #[Test]
-    public function shouldValidateEmptyStringsWhenUsingDefaultPattern(): void
+    public function should_validate_empty_strings_when_using_default_pattern(): void
     {
         $validator = new PostalCode('ZW');
 
@@ -36,7 +36,7 @@ final class PostalCodeTest extends RuleTestCase
     }
 
     #[Test]
-    public function shouldNotValidateNonEmptyStringsWhenUsingDefaultPattern(): void
+    public function should_not_validate_non_empty_strings_when_using_default_pattern(): void
     {
         $validator = new PostalCode('ZW');
 
@@ -44,7 +44,7 @@ final class PostalCodeTest extends RuleTestCase
     }
 
     #[Test]
-    public function shouldThrowsExceptionWhenCountryCodeIsNotValid(): void
+    public function should_throws_exception_when_country_code_is_not_valid(): void
     {
         $this->expectException(InvalidValidatorException::class);
         $this->expectExceptionMessage('Cannot validate postal code from "Whatever" country');

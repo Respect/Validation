@@ -25,34 +25,34 @@ final class PropertyOptionalTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForScalarValues')]
-    public function itShouldAlwaysValidateNonObjectValues(mixed $input): void
+    public function should_always_validate_non_object_values(mixed $input): void
     {
         self::assertValidInput(new PropertyOptional('foo', Stub::daze()), $input);
     }
 
     #[Test]
     #[DataProvider('providerForObjectsWithMissingProperties')]
-    public function itShouldAlwaysValidateMissingProperties(string $propertyName, object $object): void
+    public function should_always_validate_missing_properties(string $propertyName, object $object): void
     {
         self::assertValidInput(new PropertyOptional($propertyName, Stub::daze()), $object);
     }
 
     #[Test]
     #[DataProvider('providerForObjectsWithExistingProperties')]
-    public function itShouldValidateExistingPropertiesWithWrappedRule(string $propertyName, object $object): void
+    public function should_validate_existing_properties_with_wrapped_rule(string $propertyName, object $object): void
     {
         self::assertValidInput(new PropertyOptional($propertyName, Stub::pass(1)), $object);
     }
 
     #[Test]
     #[DataProvider('providerForObjectsWithExistingProperties')]
-    public function itShouldInvalidateExistingPropertiesWithWrappedRule(string $propertyName, object $object): void
+    public function should_invalidate_existing_properties_with_wrapped_rule(string $propertyName, object $object): void
     {
         self::assertInvalidInput(new PropertyOptional($propertyName, Stub::fail(1)), $object);
     }
 
     #[Test]
-    public function itShouldValidatePropertyWithTheWrappedRule(): void
+    public function should_validate_property_with_the_wrapped_rule(): void
     {
         $object = new stdClass();
         $object->foo = 'bar';

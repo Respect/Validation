@@ -24,7 +24,7 @@ use Respect\Validation\Test\RuleTestCase;
 final class LanguageCodeTest extends RuleTestCase
 {
     #[Test]
-    public function itShouldThrowAnExceptionWhenSetIsInvalid(): void
+    public function should_throw_an_exception_when_set_is_invalid(): void
     {
         $this->expectException(InvalidValidatorException::class);
         $this->expectExceptionMessage(

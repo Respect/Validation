@@ -19,7 +19,7 @@ use Respect\Validation\Test\TestCase;
 final class MissingComposerDependencyExceptionTest extends TestCase
 {
     #[Test]
-    public function itShouldCreateMessageForMultipleDependencies(): void
+    public function should_create_message_for_multiple_dependencies(): void
     {
         $exception = new MissingComposerDependencyException('message', 'dependency1', 'dependency2');
 

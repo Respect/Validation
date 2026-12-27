@@ -51,7 +51,7 @@ final class AllTest extends TestCase
 
     #[Test]
     #[DataProvider('providerForValidInput')]
-    public function shouldValidateValidInput(Stub $stub, mixed $input): void
+    public function should_validate_valid_input(Stub $stub, mixed $input): void
     {
         $validator = new All($stub);
         self::assertValidInput($validator, $input);
@@ -59,14 +59,14 @@ final class AllTest extends TestCase
 
     #[Test]
     #[DataProvider('providerForInvalidInput')]
-    public function shouldValidateInvalidInput(Stub $stub, mixed $input): void
+    public function should_validate_invalid_input(Stub $stub, mixed $input): void
     {
         $validator = new All($stub);
         self::assertInvalidInput($validator, $input);
     }
 
     #[Test]
-    public function shouldShortCircuitOnFirstFailure(): void
+    public function should_short_circuit_on_first_failure(): void
     {
         $stub = new Stub(true, false, true);
         $validator = new All($stub);
@@ -78,7 +78,7 @@ final class AllTest extends TestCase
     }
 
     #[Test]
-    public function shouldShortCircuitPassWhenAllItemsPass(): void
+    public function should_short_circuit_pass_when_all_items_pass(): void
     {
         $stub = Stub::pass(3);
         $validator = new All($stub);
@@ -90,7 +90,7 @@ final class AllTest extends TestCase
     }
 
     #[Test]
-    public function shouldShortCircuitFailForNonIterableInput(): void
+    public function should_short_circuit_fail_for_non_iterable_input(): void
     {
         $stub = Stub::daze();
         $validator = new All($stub);
@@ -101,7 +101,7 @@ final class AllTest extends TestCase
     }
 
     #[Test]
-    public function shouldShortCircuitReturnIndeterminateForEmptyArray(): void
+    public function should_short_circuit_return_indeterminate_for_empty_array(): void
     {
         $stub = Stub::daze();
         $validator = new All($stub);
@@ -113,7 +113,7 @@ final class AllTest extends TestCase
     }
 
     #[Test]
-    public function shouldShortCircuitWorkWithIterator(): void
+    public function should_short_circuit_work_with_iterator(): void
     {
         $stub = new Stub(true, false, true);
         $validator = new All($stub);
@@ -125,7 +125,7 @@ final class AllTest extends TestCase
     }
 
     #[Test]
-    public function shouldShortCircuitIncludePathOnFailure(): void
+    public function should_short_circuit_include_path_on_failure(): void
     {
         $stub = new Stub(true, false, true);
         $validator = new All($stub);

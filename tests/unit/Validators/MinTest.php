@@ -25,7 +25,7 @@ final class MinTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForNonIterableTypes')]
-    public function itShouldInvalidateNonIterableValues(mixed $input): void
+    public function should_invalidate_non_iterable_values(mixed $input): void
     {
         $validator = new Min(Stub::daze());
 
@@ -35,7 +35,7 @@ final class MinTest extends TestCase
     /** @param iterable<mixed> $input */
     #[Test]
     #[DataProvider('providerForEmptyIterableValues')]
-    public function itShouldValidateEmptyIterableValuesAndNoteTheIndeterminate(iterable $input): void
+    public function should_validate_empty_iterable_values_and_note_the_indeterminate(iterable $input): void
     {
         $validator = new Min(Stub::daze());
 
@@ -45,7 +45,7 @@ final class MinTest extends TestCase
     /** @param iterable<mixed> $input */
     #[Test]
     #[DataProvider('providerForNonEmptyIterableValues')]
-    public function itShouldValidateNonEmptyIterableValuesWhenWrappedRulePasses(iterable $input): void
+    public function should_validate_non_empty_iterable_values_when_wrapped_rule_passes(iterable $input): void
     {
         $validator = new Min(Stub::pass(1));
 
@@ -55,7 +55,7 @@ final class MinTest extends TestCase
     /** @param iterable<mixed> $input */
     #[Test]
     #[DataProvider('providerForMinValues')]
-    public function itShouldValidateWithTheMinimumValue(iterable $input, mixed $min): void
+    public function should_validate_with_the_minimum_value(iterable $input, mixed $min): void
     {
         $wrapped = Stub::pass(1);
 

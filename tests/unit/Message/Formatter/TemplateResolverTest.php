@@ -22,7 +22,7 @@ use Respect\Validation\Test\TestCase;
 final class TemplateResolverTest extends TestCase
 {
     #[Test]
-    public function itShouldReturnResultWithTemplateWhenKeyExists(): void
+    public function should_return_result_with_template_when_key_exists(): void
     {
         $result = (new ResultBuilder())->path(new Path('foo-path'))->build();
         $templates = ['foo-path' => 'My custom template'];

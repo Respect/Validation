@@ -41,7 +41,7 @@ final class IpTest extends RuleTestCase
 
     #[Test]
     #[DataProvider('providerForInvalidRanges')]
-    public function invalidRangeShouldRaiseException(string $range): void
+    public function invalid_range_should_raise_exception(string $range): void
     {
         $this->expectException(InvalidValidatorException::class);
 

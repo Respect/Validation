@@ -22,7 +22,7 @@ use function sprintf;
 final class PostalCodeDataTest extends TestCase
 {
     #[Test]
-    public function shouldHaveCompilablePatternsForEveryCountryCode(): void
+    public function should_have_compilable_patterns_for_every_country_code(): void
     {
         $data = DataLoader::load('postal-code.php');
 
@@ -39,7 +39,7 @@ final class PostalCodeDataTest extends TestCase
     }
 
     #[Test]
-    public function shouldStoreSpacesInsteadOfWhitespaceClassesInEveryPattern(): void
+    public function should_store_spaces_instead_of_whitespace_classes_in_every_pattern(): void
     {
         $data = DataLoader::load('postal-code.php');
 

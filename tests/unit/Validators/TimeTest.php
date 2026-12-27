@@ -26,7 +26,7 @@ final class TimeTest extends RuleTestCase
 {
     #[Test]
     #[DataProvider('invalidFormatsProvider')]
-    public function shouldThrowAnExceptionWhenFormatIsNotValid(string $format): void
+    public function should_throw_an_exception_when_format_is_not_valid(string $format): void
     {
         $this->expectException(InvalidValidatorException::class);
 

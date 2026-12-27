@@ -36,13 +36,13 @@ final class AutowiringLookupTest extends TestCase
     private const string TEST_RULES_NAMESPACE = 'Respect\\Validation\\Test\\Validators';
 
     #[Test]
-    public function itShouldCreateRuleByNameFromNamespace(): void
+    public function should_create_rule_by_name_from_namespace(): void
     {
         self::assertInstanceOf(Valid::class, $this->createLookup()->create('valid'));
     }
 
     #[Test]
-    public function itShouldPrependNamespaceWithWithNamespace(): void
+    public function should_prepend_namespace_with_with_namespace(): void
     {
         $lookup = $this->createLookup()->withNamespace(__NAMESPACE__);
 
@@ -50,7 +50,7 @@ final class AutowiringLookupTest extends TestCase
     }
 
     #[Test]
-    public function itShouldPassAllArgumentsToVariadicConstructors(): void
+    public function should_pass_all_arguments_to_variadic_constructors(): void
     {
         $arguments = [true, false, true, false];
 
@@ -61,7 +61,7 @@ final class AutowiringLookupTest extends TestCase
     }
 
     #[Test]
-    public function itShouldAutowireConstructorDependenciesFromTheContainer(): void
+    public function should_autowire_constructor_dependencies_from_the_container(): void
     {
         $dependency = new stdClass();
 
@@ -72,7 +72,7 @@ final class AutowiringLookupTest extends TestCase
     }
 
     #[Test]
-    public function itShouldThrowWhenRuleNameCannotBeResolved(): void
+    public function should_throw_when_rule_name_cannot_be_resolved(): void
     {
         $this->expectException(CouldNotResolve::class);
 
@@ -80,7 +80,7 @@ final class AutowiringLookupTest extends TestCase
     }
 
     #[Test]
-    public function itShouldThrowWhenInstantiationFails(): void
+    public function should_throw_when_instantiation_fails(): void
     {
         $this->expectException(CouldNotCreate::class);
 

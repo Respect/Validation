@@ -28,7 +28,7 @@ final class FluentValidatorFactoryTest extends TestCase
     private const string TEST_NAMESPACE = 'Respect\\Validation\\Test\\Validators';
 
     #[Test]
-    public function itShouldCreateValidatorByName(): void
+    public function should_create_validator_by_name(): void
     {
         $factory = new FluentValidatorFactory(
             new NamespaceLookup(new Ucfirst(), Validator::class, self::TEST_NAMESPACE),
@@ -38,7 +38,7 @@ final class FluentValidatorFactoryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldPassArgumentsToConstructor(): void
+    public function should_pass_arguments_to_constructor(): void
     {
         $factory = new FluentValidatorFactory(
             new NamespaceLookup(new Ucfirst(), Validator::class, self::TEST_NAMESPACE),
@@ -51,7 +51,7 @@ final class FluentValidatorFactoryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldThrowComponentExceptionWhenRuleIsNotFound(): void
+    public function should_throw_component_exception_when_rule_is_not_found(): void
     {
         $factory = new FluentValidatorFactory(
             new NamespaceLookup(new Ucfirst(), Validator::class, self::TEST_NAMESPACE),
@@ -64,7 +64,7 @@ final class FluentValidatorFactoryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldThrowInvalidClassExceptionWhenNonValidatorIsResolved(): void
+    public function should_throw_invalid_class_exception_when_non_validator_is_resolved(): void
     {
         $factory = new FluentValidatorFactory(
             new NamespaceLookup(new Ucfirst(), null, self::TEST_NAMESPACE),
@@ -77,7 +77,7 @@ final class FluentValidatorFactoryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldBubbleUpErrorWhenInstantiationFails(): void
+    public function should_bubble_up_error_when_instantiation_fails(): void
     {
         $factory = new FluentValidatorFactory(
             new NamespaceLookup(new Ucfirst(), null, self::TEST_NAMESPACE),
@@ -89,7 +89,7 @@ final class FluentValidatorFactoryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldThrowInvalidClassExceptionWhenInstantiationFails(): void
+    public function should_throw_invalid_class_exception_when_instantiation_fails(): void
     {
         $factory = new FluentValidatorFactory(
             new NamespaceLookup(new Ucfirst(), null, self::TEST_NAMESPACE),
@@ -101,7 +101,7 @@ final class FluentValidatorFactoryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldPrependNamespaceViaWithNamespace(): void
+    public function should_prepend_namespace_via_with_namespace(): void
     {
         $factory = new FluentValidatorFactory(
             new NamespaceLookup(new Ucfirst(), Validator::class, 'NonExistent\\Namespace'),
@@ -113,7 +113,7 @@ final class FluentValidatorFactoryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnNewInstanceFromWithNamespace(): void
+    public function should_return_new_instance_from_with_namespace(): void
     {
         $factory = new FluentValidatorFactory(
             new NamespaceLookup(new Ucfirst(), Validator::class, self::TEST_NAMESPACE),

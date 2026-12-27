@@ -27,7 +27,7 @@ use function iterator_to_array;
 final class DateTimeDiffTest extends RuleTestCase
 {
     #[Test]
-    public function isShouldThrowAnExceptionWhenTypeIsNotValid(): void
+    public function is_should_throw_an_exception_when_type_is_not_valid(): void
     {
         $this->expectException(InvalidValidatorException::class);
         $this->expectExceptionMessageMatches('/"invalid" is not a valid type of age \(Available: .+\)/');

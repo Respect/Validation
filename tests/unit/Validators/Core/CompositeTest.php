@@ -23,7 +23,7 @@ use Respect\Validation\Test\Validators\Stub;
 final class CompositeTest extends TestCase
 {
     #[Test]
-    public function itShouldReturnItsChildren(): void
+    public function should_return_its_children(): void
     {
         $expected = [Stub::daze(), Stub::daze(), Stub::daze()];
         $sut = new ConcreteLogicalComposite(...$expected);

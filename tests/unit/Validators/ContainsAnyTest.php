@@ -23,7 +23,7 @@ use Respect\Validation\Test\RuleTestCase;
 final class ContainsAnyTest extends RuleTestCase
 {
     #[Test]
-    public function itShouldThrowAnExceptionWhenThereAreNoNeedles(): void
+    public function should_throw_an_exception_when_there_are_no_needles(): void
     {
         $this->expectException(InvalidValidatorException::class);
         $this->expectExceptionMessage('At least one value must be provided');

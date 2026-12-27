@@ -26,7 +26,7 @@ use Respect\Validation\ValidatorBuilder;
 final class KeySetTest extends TestCase
 {
     #[Test]
-    public function nonKeyRelatedRuleShouldNotBeAllowed(): void
+    public function non_key_related_rule_should_not_be_allowed(): void
     {
         $this->expectException(InvalidValidatorException::class);
         $this->expectExceptionMessage('You must provide only key-related rules');
@@ -74,34 +74,34 @@ final class KeySetTest extends TestCase
 
     #[Test]
     #[DataProvider('providerForValidInput')]
-    public function shouldEvaluateShortCircuitValidInput(KeySet $validator, mixed $input): void
+    public function should_evaluate_short_circuit_valid_input(KeySet $validator, mixed $input): void
     {
         self::assertTrue($validator->evaluateShortCircuit($input)->hasPassed);
     }
 
     #[Test]
     #[DataProvider('providerForInvalidInput')]
-    public function shouldNotEvaluateShortCircuitValidInput(KeySet $validator, mixed $input): void
+    public function should_not_evaluate_short_circuit_valid_input(KeySet $validator, mixed $input): void
     {
         self::assertFalse($validator->evaluateShortCircuit($input)->hasPassed);
     }
 
     #[Test]
     #[DataProvider('providerForValidInput')]
-    public function shouldEvaluateValidInput(KeySet $validator, mixed $input): void
+    public function should_evaluate_valid_input(KeySet $validator, mixed $input): void
     {
         self::assertTrue($validator->evaluate($input)->hasPassed);
     }
 
     #[Test]
     #[DataProvider('providerForInvalidInput')]
-    public function shouldNotEvaluateValidInput(KeySet $validator, mixed $input): void
+    public function should_not_evaluate_valid_input(KeySet $validator, mixed $input): void
     {
         self::assertFalse($validator->evaluate($input)->hasPassed);
     }
 
     #[Test]
-    public function shouldExtractKeyRelatedValidatorsFromValidatorBuilder(): void
+    public function should_extract_key_related_validators_from_validator_builder(): void
     {
         $validator = new KeySet(ValidatorBuilder::init(new Key('foo', Stub::pass(2)), new Key('bar', Stub::pass(2))));
 
@@ -110,7 +110,7 @@ final class KeySetTest extends TestCase
     }
 
     #[Test]
-    public function shouldShortCircuitStopEvaluatingAfterFirstFailure(): void
+    public function should_short_circuit_stop_evaluating_after_first_failure(): void
     {
         $stub1 = new Stub(false);
         $stub2 = Stub::daze();

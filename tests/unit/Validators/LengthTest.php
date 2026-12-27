@@ -30,14 +30,14 @@ final class LengthTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForNonStringsNorCountable')]
-    public function itShouldAlwaysInvalidateNonStringsNorCountable(mixed $input): void
+    public function should_always_invalidate_non_strings_nor_countable(mixed $input): void
     {
         self::assertInvalidInput(new Length(Stub::any(1)), $input);
     }
 
     #[Test]
     #[DataProvider('providerForStringTypes')]
-    public function itShouldValidateStringTypes(string $input): void
+    public function should_validate_string_types(string $input): void
     {
         $wrapped = Stub::pass(1);
         $validator = new Length($wrapped);
@@ -48,7 +48,7 @@ final class LengthTest extends TestCase
 
     #[Test]
     #[DataProvider('providerForCountable')]
-    public function itShouldValidateCountable(mixed $input): void
+    public function should_validate_countable(mixed $input): void
     {
         $wrapped = Stub::pass(1);
         $validator = new Length($wrapped);

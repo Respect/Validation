@@ -26,14 +26,14 @@ final class ShortCircuitTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForAnyValues')]
-    public function itShouldValidateInputWhenAllValidatorsValidatesTheInput(mixed $input): void
+    public function should_validate_input_when_all_validators_validates_the_input(mixed $input): void
     {
         self::assertValidInput(new ShortCircuit(Stub::pass(1), Stub::pass(1)), $input);
     }
 
     #[Test]
     #[DataProvider('providerForFailingValidators')]
-    public function itShouldExecuteValidatorsInSequenceUntilOneFails(Stub ...$stub): void
+    public function should_execute_validators_in_sequence_until_one_fails(Stub ...$stub): void
     {
         $validator = new ShortCircuit(...$stub);
 
@@ -41,7 +41,7 @@ final class ShortCircuitTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnTheResultOfTheFailingRule(): void
+    public function should_return_the_result_of_the_failing_rule(): void
     {
         $input = rand();
 

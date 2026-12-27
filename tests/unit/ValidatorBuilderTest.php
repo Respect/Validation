@@ -29,7 +29,7 @@ use function uniqid;
 final class ValidatorBuilderTest extends TestCase
 {
     #[Test]
-    public function invalidRuleClassShouldThrowComponentException(): void
+    public function invalid_rule_class_should_throw_component_exception(): void
     {
         $this->expectException(ComponentException::class);
 
@@ -38,7 +38,7 @@ final class ValidatorBuilderTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnValidatorInstanceWhenTheNotRuleIsCalledWithArguments(): void
+    public function should_return_validator_instance_when_the_not_rule_is_called_with_arguments(): void
     {
         $validator = ValidatorBuilder::init();
 
@@ -47,7 +47,7 @@ final class ValidatorBuilderTest extends TestCase
     }
 
     #[Test]
-    public function itShouldProxyResultWithTheIsValidMethod(): void
+    public function should_proxy_result_with_the_is_valid_method(): void
     {
         $validator = ValidatorBuilder::init(Stub::fail(1));
 
@@ -56,14 +56,14 @@ final class ValidatorBuilderTest extends TestCase
 
     #[Test]
     #[DoesNotPerformAssertions]
-    public function itShouldAssertAndNotThrowAnExceptionWhenValidatorPasses(): void
+    public function should_assert_and_not_throw_an_exception_when_validator_passes(): void
     {
         $validator = ValidatorBuilder::init(Stub::pass(1));
         $validator->assert('whatever');
     }
 
     #[Test]
-    public function itShouldAssertAndThrowAnExceptionWhenValidatorFails(): void
+    public function should_assert_and_throw_an_exception_when_validator_fails(): void
     {
         $this->expectException(ValidationException::class);
 
@@ -72,7 +72,7 @@ final class ValidatorBuilderTest extends TestCase
     }
 
     #[Test]
-    public function itShouldAssertUsingTheGivingStringTemplate(): void
+    public function should_assert_using_the_giving_string_template(): void
     {
         $template = 'This is my new template';
 
@@ -83,7 +83,7 @@ final class ValidatorBuilderTest extends TestCase
     }
 
     #[Test]
-    public function itShouldValidateAndReturnValidResultQueryWhenValidationPasses(): void
+    public function should_validate_and_return_valid_result_query_when_validation_passes(): void
     {
         $validator = ValidatorBuilder::init(Stub::pass(1));
 
@@ -93,7 +93,7 @@ final class ValidatorBuilderTest extends TestCase
     }
 
     #[Test]
-    public function itShouldValidateAndReturnInvalidResultQueryWhenValidationFails(): void
+    public function should_validate_and_return_invalid_result_query_when_validation_fails(): void
     {
         $validator = ValidatorBuilder::init(Stub::fail(1));
 
@@ -103,7 +103,7 @@ final class ValidatorBuilderTest extends TestCase
     }
 
     #[Test]
-    public function itShouldValidateUsingStringTemplateWhenProvided(): void
+    public function should_validate_using_string_template_when_provided(): void
     {
         $template = uniqid();
 
@@ -115,7 +115,7 @@ final class ValidatorBuilderTest extends TestCase
     }
 
     #[Test]
-    public function itShouldValidateUsingArrayTemplatesWhenProvided(): void
+    public function should_validate_using_array_templates_when_provided(): void
     {
         $template = uniqid();
 
@@ -127,7 +127,7 @@ final class ValidatorBuilderTest extends TestCase
     }
 
     #[Test]
-    public function itShouldEvaluateAndThrowExceptionWhenNoValidatorsAreAdded(): void
+    public function should_evaluate_and_throw_exception_when_no_validators_are_added(): void
     {
         $this->expectException(ComponentException::class);
         $this->expectExceptionMessage('No validators have been added.');
@@ -137,7 +137,7 @@ final class ValidatorBuilderTest extends TestCase
     }
 
     #[Test]
-    public function itShouldEvaluateAndReturnResultWhenOneRuleIsAdded(): void
+    public function should_evaluate_and_return_result_when_one_rule_is_added(): void
     {
         $validator = ValidatorBuilder::init(Stub::pass(1));
 
@@ -147,7 +147,7 @@ final class ValidatorBuilderTest extends TestCase
     }
 
     #[Test]
-    public function itShouldEvaluateAndReturnResultWhenMultipleValidatorsAreAdded(): void
+    public function should_evaluate_and_return_result_when_multiple_validators_are_added(): void
     {
         $validator = ValidatorBuilder::init(Stub::pass(1), Stub::fail(2));
 
@@ -157,7 +157,7 @@ final class ValidatorBuilderTest extends TestCase
     }
 
     #[Test]
-    public function itShouldEvaluateAndReturnResultWhenSingleFailingRuleIsAdded(): void
+    public function should_evaluate_and_return_result_when_single_failing_rule_is_added(): void
     {
         $validator = ValidatorBuilder::init(Stub::fail(1));
 
@@ -167,7 +167,7 @@ final class ValidatorBuilderTest extends TestCase
     }
 
     #[Test]
-    public function itShouldThrowCustomExceptionWhenPassedToAssertMethod(): void
+    public function should_throw_custom_exception_when_passed_to_assert_method(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Custom exception message');
@@ -177,7 +177,7 @@ final class ValidatorBuilderTest extends TestCase
     }
 
     #[Test]
-    public function itShouldThrowCustomExceptionWhenCallableUsedInAssertMethod(): void
+    public function should_throw_custom_exception_when_callable_used_in_assert_method(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Got: "whatever"');

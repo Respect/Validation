@@ -22,14 +22,14 @@ final class FormattedTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForNonStringValues')]
-    public function shouldNotValidateWhenInputIsNotStringValue(mixed $input): void
+    public function should_not_validate_when_input_is_not_string_value(mixed $input): void
     {
         $this->assertInvalidInput(new Formatted(new FormatterStub('any'), Stub::any(1)), $input);
     }
 
     #[Test]
     #[DataProvider('providerForStringValues')]
-    public function shouldFormatTheInputWhenInputIsStringValue(mixed $input): void
+    public function should_format_the_input_when_input_is_string_value(mixed $input): void
     {
         $formattedValue = 'formatted-value';
         $formatter = new FormatterStub($formattedValue);
@@ -47,7 +47,7 @@ final class FormattedTest extends TestCase
     }
 
     #[Test]
-    public function shouldPassValidationWhenInnerValidatorPasses(): void
+    public function should_pass_validation_when_inner_validator_passes(): void
     {
         $formatter = new FormatterStub('formatted');
         $validator = new Formatted($formatter, Stub::pass(1));
@@ -56,7 +56,7 @@ final class FormattedTest extends TestCase
     }
 
     #[Test]
-    public function shouldFailValidationWhenInnerValidatorFails(): void
+    public function should_fail_validation_when_inner_validator_fails(): void
     {
         $formatter = new FormatterStub('formatted');
         $validator = new Formatted($formatter, Stub::fail(1));

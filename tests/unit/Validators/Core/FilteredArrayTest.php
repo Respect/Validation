@@ -25,7 +25,7 @@ final class FilteredArrayTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForNonIterableTypes')]
-    public function itShouldInvalidateNonIterableValues(mixed $input): void
+    public function should_invalidate_non_iterable_values(mixed $input): void
     {
         $sut = new ConcreteFilteredArray(Stub::daze());
 
@@ -35,7 +35,7 @@ final class FilteredArrayTest extends TestCase
     /** @param iterable<mixed> $input */
     #[Test]
     #[DataProvider('providerForEmptyIterableValues')]
-    public function itShouldValidateEmptyIterableValuesAndNoteTheIndeterminate(iterable $input): void
+    public function should_validate_empty_iterable_values_and_note_the_indeterminate(iterable $input): void
     {
         $sut = new ConcreteFilteredArray(Stub::daze());
 
@@ -43,7 +43,7 @@ final class FilteredArrayTest extends TestCase
     }
 
     #[Test]
-    public function itShouldEvaluateNonEmptyIterables(): void
+    public function should_evaluate_non_empty_iterables(): void
     {
         $validator = Stub::pass(1);
 
@@ -56,7 +56,7 @@ final class FilteredArrayTest extends TestCase
     }
 
     #[Test]
-    public function itShouldKeepRuleIdWhenInvalidatingNonIterableValues(): void
+    public function should_keep_rule_id_when_invalidating_non_iterable_values(): void
     {
         $sut = new ConcreteFilteredArray(Stub::daze());
         $result = $sut->evaluate(null);
@@ -65,7 +65,7 @@ final class FilteredArrayTest extends TestCase
     }
 
     #[Test]
-    public function itShouldKeepRuleIdWhenValidatingEmptyIterableValues(): void
+    public function should_keep_rule_id_when_validating_empty_iterable_values(): void
     {
         $sut = new ConcreteFilteredArray(Stub::daze());
         $result = $sut->evaluate([]);

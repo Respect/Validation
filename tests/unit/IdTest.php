@@ -19,7 +19,7 @@ use Respect\Validation\Validators\AlwaysInvalid;
 final class IdTest extends TestCase
 {
     #[Test]
-    public function shouldCreateInstanceWithValue(): void
+    public function should_create_instance_with_value(): void
     {
         $id = new Id('test');
 
@@ -27,7 +27,7 @@ final class IdTest extends TestCase
     }
 
     #[Test]
-    public function shouldCreateIdFromSimpleValidator(): void
+    public function should_create_id_from_simple_validator(): void
     {
         $validator = new AlwaysInvalid();
         $id = Id::fromValidator($validator);
@@ -36,7 +36,7 @@ final class IdTest extends TestCase
     }
 
     #[Test]
-    public function shouldCreateIdFromNestedValidatorBuilder(): void
+    public function should_create_id_from_nested_validator_builder(): void
     {
         $validator = ValidatorBuilder::stringType();
 
@@ -46,7 +46,7 @@ final class IdTest extends TestCase
     }
 
     #[Test]
-    public function shouldCreateIdFromMultipleValidatorsInBuilder(): void
+    public function should_create_id_from_multiple_validators_in_builder(): void
     {
         $validator = ValidatorBuilder::stringType()->intType();
 
@@ -56,7 +56,7 @@ final class IdTest extends TestCase
     }
 
     #[Test]
-    public function shouldAddPrefixToValue(): void
+    public function should_add_prefix_to_value(): void
     {
         $id = new Id('test');
         $prefixed = $id->withPrefix('my');
@@ -66,7 +66,7 @@ final class IdTest extends TestCase
     }
 
     #[Test]
-    public function shouldHandleEmptyValueWithPrefix(): void
+    public function should_handle_empty_value_with_prefix(): void
     {
         $id = new Id('');
         $prefixed = $id->withPrefix('prefix');
@@ -75,7 +75,7 @@ final class IdTest extends TestCase
     }
 
     #[Test]
-    public function shouldHandleMultipleRecursionInFromValidator(): void
+    public function should_handle_multiple_recursion_in_from_validator(): void
     {
         $validator = ValidatorBuilder::init(ValidatorBuilder::stringType());
 

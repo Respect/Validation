@@ -23,7 +23,7 @@ use Respect\Validation\Test\Validators\Stub;
 final class ResultTest extends TestCase
 {
     #[Test]
-    public function itShouldUpdateInputWhenWithInputIsCalled(): void
+    public function should_update_input_when_with_input_is_called(): void
     {
         $originalInput = 'original';
         $newInput = 'updated';
@@ -38,7 +38,7 @@ final class ResultTest extends TestCase
     }
 
     #[Test]
-    public function itShouldUpdateAdjacentInputWhenWithInputIsCalled(): void
+    public function should_update_adjacent_input_when_with_input_is_called(): void
     {
         $originalInput = 'original';
         $newInput = 'updated';
@@ -60,7 +60,7 @@ final class ResultTest extends TestCase
     }
 
     #[Test]
-    public function itShouldUpdateChildrenInputWhenWithInputIsCalledAndChildHasSameInputAndPath(): void
+    public function should_update_children_input_when_with_input_is_called_and_child_has_same_input_and_path(): void
     {
         $originalInput = 'original';
         $newInput = 'updated';
@@ -85,7 +85,7 @@ final class ResultTest extends TestCase
     }
 
     #[Test]
-    public function itShouldUpdateChildrenInputWhenWithInputIsCalledAndBothHaveNullPath(): void
+    public function should_update_children_input_when_with_input_is_called_and_both_have_null_path(): void
     {
         $originalInput = 'original';
         $newInput = 'updated';
@@ -106,7 +106,7 @@ final class ResultTest extends TestCase
     }
 
     #[Test]
-    public function itShouldNotUpdateChildrenInputWhenWithInputIsCalledAndChildHasDifferentInput(): void
+    public function should_not_update_children_input_when_with_input_is_called_and_child_has_different_input(): void
     {
         $originalInput = 'original';
         $newInput = 'updated';
@@ -130,7 +130,7 @@ final class ResultTest extends TestCase
     }
 
     #[Test]
-    public function itShouldUpdateOnlyMatchingChildrenInputWhenWithInputIsCalled(): void
+    public function should_update_only_matching_children_input_when_with_input_is_called(): void
     {
         $originalInput = 'original';
         $newInput = 'updated';
@@ -161,7 +161,7 @@ final class ResultTest extends TestCase
     }
 
     #[Test]
-    public function itShouldNotUpdateChildrenInputWhenWithInputIsCalledAndChildHasDifferentPath(): void
+    public function should_not_update_children_input_when_with_input_is_called_and_child_has_different_path(): void
     {
         $originalInput = 'original';
         $newInput = 'updated';
@@ -184,7 +184,7 @@ final class ResultTest extends TestCase
     }
 
     #[Test]
-    public function itShouldUpdateInputAdjacentAndChildrenWithSameInputWhenWithInputIsCalled(): void
+    public function should_update_input_adjacent_and_children_with_same_input_when_with_input_is_called(): void
     {
         $originalInput = 'original';
         $newInput = 'updated';
@@ -216,7 +216,7 @@ final class ResultTest extends TestCase
     }
 
     #[Test]
-    public function itShouldUpdateNestedChildrenInputWhenWithInputIsCalled(): void
+    public function should_update_nested_children_input_when_with_input_is_called(): void
     {
         $originalInput = 'original';
         $newInput = 'updated';
@@ -247,7 +247,7 @@ final class ResultTest extends TestCase
     }
 
     #[Test]
-    public function itShouldNotUpdateNestedChildrenWhenWithInputIsCalledAndGrandchildHasDifferentPath(): void
+    public function should_not_update_nested_children_when_with_input_is_called_and_grandchild_has_different_path(): void
     {
         $originalInput = 'original';
         $newInput = 'updated';
@@ -278,7 +278,7 @@ final class ResultTest extends TestCase
     }
 
     #[Test]
-    public function itShouldUpdateNestedChildrenWhenWithInputIsCalledAndGrandchildHasSameInputAndPath(): void
+    public function should_update_nested_children_when_with_input_is_called_and_grandchild_has_same_input_and_path(): void
     {
         $originalInput = 'original';
         $newInput = 'updated';
@@ -308,7 +308,7 @@ final class ResultTest extends TestCase
     }
 
     #[Test]
-    public function shouldCreateIndeterminateResult(): void
+    public function should_create_indeterminate_result(): void
     {
         $result = Result::passed('input', Stub::pass(1))->asIndeterminate();
 

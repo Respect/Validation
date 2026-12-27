@@ -23,14 +23,14 @@ final class CanValidateUndefinedTest extends TestCase
 
     #[Test]
     #[DataProvider('providerForUndefined')]
-    public function shouldFindWhenValueIsUndefined(mixed $value): void
+    public function should_find_when_value_is_undefined(mixed $value): void
     {
         self::assertTrue($this->isUndefined($value));
     }
 
     #[Test]
     #[DataProvider('providerForNotUndefined')]
-    public function shouldFindWhenValueIsNotUndefined(mixed $value): void
+    public function should_find_when_value_is_not_undefined(mixed $value): void
     {
         self::assertFalse($this->isUndefined($value));
     }

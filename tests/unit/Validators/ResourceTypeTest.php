@@ -24,14 +24,14 @@ final class ResourceTypeTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForResourceType')]
-    public function shouldValidateValidInput(mixed $input): void
+    public function should_validate_valid_input(mixed $input): void
     {
         self::assertValidInput(new ResourceType(), $input);
     }
 
     #[Test]
     #[DataProvider('providerForNonResourceType')]
-    public function shouldValidateInvalidInput(mixed $input): void
+    public function should_validate_invalid_input(mixed $input): void
     {
         self::assertInvalidInput(new ResourceType(), $input);
     }

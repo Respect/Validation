@@ -4088,23 +4088,27 @@
         },
         {
             "name": "respect/coding-standard",
-            "version": "5.0.1",
+            "version": "5.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Respect/CodingStandard.git",
-                "reference": "dce21b540a158edb5f6bd89bc2703cf2289164a8"
+                "reference": "d7a48ab65c7a6662c1d929db2bd56f4108d533a9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Respect/CodingStandard/zipball/dce21b540a158edb5f6bd89bc2703cf2289164a8",
-                "reference": "dce21b540a158edb5f6bd89bc2703cf2289164a8",
+                "url": "https://api.github.com/repos/Respect/CodingStandard/zipball/d7a48ab65c7a6662c1d929db2bd56f4108d533a9",
+                "reference": "d7a48ab65c7a6662c1d929db2bd56f4108d533a9",
                 "shasum": ""
             },
             "require": {
                 "dealerdirect/phpcodesniffer-composer-installer": "~v1.2",
                 "doctrine/coding-standard": "^14.0",
-                "php": "^8.1",
+                "php": "^8.5",
+                "slevomat/coding-standard": "^8.23",
                 "squizlabs/php_codesniffer": "^4.0"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^10.5"
             },
             "type": "phpcodesniffer-standard",
             "notification-url": "https://packagist.org/downloads/",
@@ -4125,9 +4129,10 @@
             ],
             "support": {
                 "issues": "https://github.com/Respect/CodingStandard/issues",
-                "source": "https://github.com/Respect/CodingStandard/tree/5.0.1"
+                "source": "https://github.com/Respect/CodingStandard/tree/5.1.1"
             },
-            "time": "2026-01-19T10:34:07+00:00"
+            "time": "2026-12-27T16:11:37+00:00",
+            "published-time": "2026-12-27T16:13:27+00:00"
         },
         {
             "name": "respect/fluentgen",

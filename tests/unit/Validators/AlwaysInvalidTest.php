@@ -26,7 +26,7 @@ final class AlwaysInvalidTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForInvalidInput')]
-    public function itShouldAlwaysBeInvalid(mixed $input): void
+    public function should_always_be_invalid(mixed $input): void
     {
         $validator = new AlwaysInvalid();
 

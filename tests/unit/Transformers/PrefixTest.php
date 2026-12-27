@@ -23,7 +23,7 @@ final class PrefixTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForTransformedValidatorSpec')]
-    public function itShouldTransformValidatorSpec(ValidatorSpec $original, ValidatorSpec $expected): void
+    public function should_transform_validator_spec(ValidatorSpec $original, ValidatorSpec $expected): void
     {
         $transformer = new Prefix();
         $transformed = $transformer->transform($original);
@@ -33,7 +33,7 @@ final class PrefixTest extends TestCase
 
     #[Test]
     #[DataProvider('providerForUntransformedRuleNames')]
-    public function itShouldPreventTransformingCanonicalRule(string $ruleName): void
+    public function should_prevent_transforming_canonical_rule(string $ruleName): void
     {
         $validatorSpec = new ValidatorSpec($ruleName);
 

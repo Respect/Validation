@@ -32,7 +32,7 @@ final class NestedArrayFormatterTest extends TestCase
      */
     #[Test]
     #[DataProvider('provideForArray')]
-    public function itShouldFormatArrayMessage(Result $result, array $expected, array $templates = []): void
+    public function should_format_array_message(Result $result, array $expected, array $templates = []): void
     {
         $renderer = new TestingMessageRenderer();
         $formatter = new NestedArrayFormatter();

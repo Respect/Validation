@@ -28,34 +28,34 @@ final class PhoneTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForValidInputWithoutCountryCode')]
-    public function shouldValidateValidInputWithoutCountryCode(mixed $input): void
+    public function should_validate_valid_input_without_country_code(mixed $input): void
     {
         self::assertValidInput(new Phone(), $input);
     }
 
     #[Test]
     #[DataProvider('providerForInvalidInputWithoutCountryCode')]
-    public function shouldValidateInvalidInputWithoutCountryCode(mixed $input): void
+    public function should_validate_invalid_input_without_country_code(mixed $input): void
     {
         self::assertInvalidInput(new Phone(), $input);
     }
 
     #[Test]
     #[DataProvider('providerForValidInputWithCountryCode')]
-    public function shouldValidateValidInputWithCountryCode(string $countryCode, mixed $input): void
+    public function should_validate_valid_input_with_country_code(string $countryCode, mixed $input): void
     {
         self::assertValidInput(new Phone($countryCode), $input);
     }
 
     #[Test]
     #[DataProvider('providerForInvalidInputWithCountryCode')]
-    public function shouldValidateInvalidInputWithCountryCode(string $countryCode, mixed $input): void
+    public function should_validate_invalid_input_with_country_code(string $countryCode, mixed $input): void
     {
         self::assertInvalidInput(new Phone($countryCode), $input);
     }
 
     #[Test]
-    public function itShouldThrowsExceptionWhenCountryCodeIsNotValid(): void
+    public function should_throws_exception_when_country_code_is_not_valid(): void
     {
         $this->expectException(InvalidValidatorException::class);
         $this->expectExceptionMessage('Invalid country code BRR');

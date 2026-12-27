@@ -26,7 +26,7 @@ use stdClass;
 final class SortedTest extends RuleTestCase
 {
     #[Test]
-    public function itShouldNotAcceptWrongSortingDirection(): void
+    public function should_not_accept_wrong_sorting_direction(): void
     {
         $this->expectException(InvalidValidatorException::class);
         $this->expectExceptionMessage('Direction should be either "ASC" or "DESC"');

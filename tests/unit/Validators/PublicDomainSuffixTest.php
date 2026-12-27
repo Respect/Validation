@@ -64,13 +64,13 @@ final class PublicDomainSuffixTest extends RuleTestCase
     }
 
     #[Test]
-    public function shouldRejectInputWithEmptyTld(): void
+    public function should_reject_input_with_empty_tld(): void
     {
         self::assertInvalidInput(new PublicDomainSuffix(), 'co.');
     }
 
     #[Test]
-    public function shouldFallbackToUnicodeWhenAsciiNormalizationFails(): void
+    public function should_fallback_to_unicode_when_ascii_normalization_fails(): void
     {
         $this->setDataLoaderCache([
             'domain/public-suffix/ZZTEST.php' => [
@@ -84,7 +84,7 @@ final class PublicDomainSuffixTest extends RuleTestCase
     }
 
     #[Test]
-    public function shouldValidateUsingUnicodeRuleOnSecondPass(): void
+    public function should_validate_using_unicode_rule_on_second_pass(): void
     {
         $this->setDataLoaderCache([
             'domain/public-suffix/XN--J6W193G.php' => [
@@ -98,7 +98,7 @@ final class PublicDomainSuffixTest extends RuleTestCase
     }
 
     #[Test]
-    public function shouldValidateParentOfExceptionAndIgnoreMalformedExceptionRule(): void
+    public function should_validate_parent_of_exception_and_ignore_malformed_exception_rule(): void
     {
         $this->setDataLoaderCache([
             'domain/public-suffix/ZZTEST.php' => [

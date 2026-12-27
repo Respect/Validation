@@ -26,7 +26,7 @@ final class KeyTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForNonArrayValues')]
-    public function itShouldAlwaysInvalidateNonArrayValues(mixed $input): void
+    public function should_always_invalidate_non_array_values(mixed $input): void
     {
         $validator = new Key(0, Stub::daze());
 
@@ -36,7 +36,7 @@ final class KeyTest extends TestCase
     /** @param array<mixed>|ArrayAccess<int|string, mixed> $input  */
     #[Test]
     #[DataProvider('providerForArrayWithMissingKeys')]
-    public function itShouldInvalidateMissingKeys(int|string $key, array|ArrayAccess $input): void
+    public function should_invalidate_missing_keys(int|string $key, array|ArrayAccess $input): void
     {
         $validator = new Key($key, Stub::daze());
 
@@ -46,7 +46,7 @@ final class KeyTest extends TestCase
     /** @param array<mixed>|ArrayAccess<int|string, mixed> $input  */
     #[Test]
     #[DataProvider('providerForArrayWithExistingKeys')]
-    public function itShouldValidateExistingKeysWithWrappedRule(int|string $key, array|ArrayAccess $input): void
+    public function should_validate_existing_keys_with_wrapped_rule(int|string $key, array|ArrayAccess $input): void
     {
         $wrapped = Stub::pass(1);
 
@@ -57,7 +57,7 @@ final class KeyTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnDefinedKey(): void
+    public function should_return_defined_key(): void
     {
         $key = 'toodaloo';
         $validator = new Key($key, Stub::daze());

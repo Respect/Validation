@@ -38,7 +38,7 @@ final class AfterTest extends RuleTestCase
     }
 
     #[Test]
-    public function shouldLetErrorsEmittedByTheChosenProvidedCallbackToBubbleUp(): void
+    public function should_let_errors_emitted_by_the_chosen_provided_callback_to_bubble_up(): void
     {
         $this->expectException(TypeError::class);
         $this->expectExceptionMessage('strtolower(): Argument #1 ($string) must be of type string, int given');

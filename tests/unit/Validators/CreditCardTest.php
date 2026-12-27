@@ -26,7 +26,7 @@ use Respect\Validation\Test\RuleTestCase;
 final class CreditCardTest extends RuleTestCase
 {
     #[Test]
-    public function itShouldThrowExceptionWhenCreditCardBrandIsNotValid(): void
+    public function should_throw_exception_when_credit_card_brand_is_not_valid(): void
     {
         $this->expectException(InvalidValidatorException::class);
         $this->expectExceptionMessageMatches('/"RespectCard" is not a valid credit card brand \(Available: .+\)/');

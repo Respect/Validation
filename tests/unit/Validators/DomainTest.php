@@ -26,28 +26,28 @@ final class DomainTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForDomainWithoutRealTopLevelDomain')]
-    public function itShouldValidateDomainsWithoutRealTopLevelDomain(string $input): void
+    public function should_validate_domains_without_real_top_level_domain(string $input): void
     {
         self::assertValidInput(new Domain(false), $input);
     }
 
     #[Test]
     #[DataProvider('providerForDomainWithRealTopLevelDomain')]
-    public function itShouldValidateDomainsWithRealTopLevelDomain(string $input): void
+    public function should_validate_domains_with_real_top_level_domain(string $input): void
     {
         self::assertValidInput(new Domain(), $input);
     }
 
     #[Test]
     #[DataProvider('providerForNonStringTypes')]
-    public function itShouldInvalidWhenInputIsNotString(mixed $input): void
+    public function should_invalid_when_input_is_not_string(mixed $input): void
     {
         self::assertInvalidInput(new Domain(), $input);
     }
 
     #[Test]
     #[DataProvider('providerForInvalidDomains')]
-    public function itShouldInvalidInvalidDomains(mixed $input): void
+    public function should_invalid_invalid_domains(mixed $input): void
     {
         self::assertInvalidInput(new Domain(), $input);
     }

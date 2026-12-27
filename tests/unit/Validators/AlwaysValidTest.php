@@ -26,7 +26,7 @@ final class AlwaysValidTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForValidInput')]
-    public function itAlwaysBeValid(mixed $input): void
+    public function it_always_be_valid(mixed $input): void
     {
         $validator = new AlwaysValid();
 

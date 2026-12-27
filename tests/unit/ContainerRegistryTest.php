@@ -21,7 +21,7 @@ use Respect\Validation\Test\TestCase;
 final class ContainerRegistryTest extends TestCase
 {
     #[Test]
-    public function itShouldBeAbleToProvideAnInstanceOfValidator(): void
+    public function should_be_able_to_provide_an_instance_of_validator(): void
     {
         $container = ContainerRegistry::createContainer();
 
@@ -29,7 +29,7 @@ final class ContainerRegistryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldBeAbleToGiveDefinitionsToTheContainer(): void
+    public function should_be_able_to_give_definitions_to_the_container(): void
     {
         $container = ContainerRegistry::createContainer(['foo' => 'bar']);
 
@@ -37,13 +37,13 @@ final class ContainerRegistryTest extends TestCase
     }
 
     #[Test]
-    public function itAlwaysReturnsTheSameInstanceOfTheContainer(): void
+    public function it_always_returns_the_same_instance_of_the_container(): void
     {
         self::assertSame(ContainerRegistry::getContainer(), ContainerRegistry::getContainer());
     }
 
     #[Test]
-    public function itAllowsOverwritingTheContainer(): void
+    public function it_allows_overwriting_the_container(): void
     {
         $newContainer = ContainerRegistry::createContainer();
         ContainerRegistry::setContainer($newContainer);

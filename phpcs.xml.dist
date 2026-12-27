@@ -29,7 +29,7 @@
     </rule>
     <rule ref="Generic.Files.LineLength.TooLong">
         <exclude-pattern>src/Mixins/</exclude-pattern>
-        <exclude-pattern>tests/feature/</exclude-pattern>
+        <exclude-pattern>tests/.+Test.php</exclude-pattern>
     </rule>
     <!-- Generated mixin docblocks carry @template/@param/@return narrowing types whose
          formatting (annotation groups, fully-qualified class names, bare iterable item

@@ -34,7 +34,7 @@ final class TemplateRegistryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnInstanceWhenDefaultTemplateExists(): void
+    public function should_return_instance_when_default_template_exists(): void
     {
         $template = $this->instance->get(Length::class);
 
@@ -43,7 +43,7 @@ final class TemplateRegistryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldReturnInstanceForSpecificTemplateId(): void
+    public function should_return_instance_for_specific_template_id(): void
     {
         $template = $this->instance->get(Phone::class, Phone::TEMPLATE_FOR_COUNTRY);
 
@@ -55,7 +55,7 @@ final class TemplateRegistryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldThrowWhenTemplatesAreFound(): void
+    public function should_throw_when_templates_are_found(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage(
@@ -70,7 +70,7 @@ final class TemplateRegistryTest extends TestCase
     }
 
     #[Test]
-    public function itShouldThrowWhenTemplateIdNotFound(): void
+    public function should_throw_when_template_id_not_found(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage(

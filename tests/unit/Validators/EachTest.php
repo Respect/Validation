@@ -54,7 +54,7 @@ final class EachTest extends RuleTestCase
     }
 
     #[Test]
-    public function shouldShortCircuitOnFirstFailure(): void
+    public function should_short_circuit_on_first_failure(): void
     {
         $stub = new Stub(true, false, true, true, true);
         $validator = new Each($stub);
@@ -66,7 +66,7 @@ final class EachTest extends RuleTestCase
     }
 
     #[Test]
-    public function shouldShortCircuitPassWhenAllItemsPass(): void
+    public function should_short_circuit_pass_when_all_items_pass(): void
     {
         $stub = Stub::pass(5);
         $validator = new Each($stub);
@@ -78,7 +78,7 @@ final class EachTest extends RuleTestCase
     }
 
     #[Test]
-    public function shouldShortCircuitFailForNonIterableInput(): void
+    public function should_short_circuit_fail_for_non_iterable_input(): void
     {
         $stub = Stub::daze();
         $validator = new Each($stub);
@@ -89,7 +89,7 @@ final class EachTest extends RuleTestCase
     }
 
     #[Test]
-    public function shouldShortCircuitReturnPassedForEmptyArray(): void
+    public function should_short_circuit_return_passed_for_empty_array(): void
     {
         $stub = Stub::daze();
         $validator = new Each($stub);
@@ -100,7 +100,7 @@ final class EachTest extends RuleTestCase
     }
 
     #[Test]
-    public function shouldShortCircuitWorkWithIterator(): void
+    public function should_short_circuit_work_with_iterator(): void
     {
         $stub = new Stub(true, false, true, true, true);
         $validator = new Each($stub);
@@ -112,7 +112,7 @@ final class EachTest extends RuleTestCase
     }
 
     #[Test]
-    public function shouldShortCircuitIncludePathOnFailure(): void
+    public function should_short_circuit_include_path_on_failure(): void
     {
         $stub = new Stub(true, false, true, true, true);
         $validator = new Each($stub);
@@ -124,7 +124,7 @@ final class EachTest extends RuleTestCase
     }
 
     #[Test]
-    public function shouldShortCircuitWorkWithNamedKeys(): void
+    public function should_short_circuit_work_with_named_keys(): void
     {
         $stub = new Stub(true, false, true);
         $validator = new Each($stub);

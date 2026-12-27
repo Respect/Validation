@@ -22,7 +22,7 @@ final class KeyExistsTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForNonArrayValues')]
-    public function itShouldAlwaysInvalidateNonArrayValues(mixed $input): void
+    public function should_always_invalidate_non_array_values(mixed $input): void
     {
         $validator = new KeyExists(0);
 
@@ -32,7 +32,7 @@ final class KeyExistsTest extends TestCase
     /** @param array<mixed>|ArrayAccess<int|string, mixed> $input  */
     #[Test]
     #[DataProvider('providerForArrayWithMissingKeys')]
-    public function itShouldInvalidateMissingKeys(int|string $key, array|ArrayAccess $input): void
+    public function should_invalidate_missing_keys(int|string $key, array|ArrayAccess $input): void
     {
         $validator = new KeyExists($key);
 
@@ -42,7 +42,7 @@ final class KeyExistsTest extends TestCase
     /** @param array<mixed>|ArrayAccess<int|string, mixed> $input  */
     #[Test]
     #[DataProvider('providerForArrayWithExistingKeys')]
-    public function itShouldValidateExistingKeys(int|string $key, array|ArrayAccess $input): void
+    public function should_validate_existing_keys(int|string $key, array|ArrayAccess $input): void
     {
         $validator = new KeyExists($key);
 

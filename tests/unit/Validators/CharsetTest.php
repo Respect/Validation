@@ -26,7 +26,7 @@ use function mb_convert_encoding;
 final class CharsetTest extends RuleTestCase
 {
     #[Test]
-    public function itShouldThrowsExceptionWhenCharsetIsNotValid(): void
+    public function should_throws_exception_when_charset_is_not_valid(): void
     {
         $this->expectException(InvalidValidatorException::class);
         $this->expectExceptionMessage('Invalid charset provided: "UTF-9"');

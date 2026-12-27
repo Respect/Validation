@@ -25,7 +25,7 @@ use Respect\Validation\Test\Stubs\CountableStub;
 final class BetweenTest extends RuleTestCase
 {
     #[Test]
-    public function minimumValueShouldNotBeGreaterThanMaximumValue(): void
+    public function minimum_value_should_not_be_greater_than_maximum_value(): void
     {
         $this->expectException(InvalidValidatorException::class);
         $this->expectExceptionMessage('Minimum cannot be less than or equals to maximum');
@@ -34,7 +34,7 @@ final class BetweenTest extends RuleTestCase
     }
 
     #[Test]
-    public function minimumValueShouldNotBeEqualsToMaximumValue(): void
+    public function minimum_value_should_not_be_equals_to_maximum_value(): void
     {
         $this->expectException(InvalidValidatorException::class);
         $this->expectExceptionMessage('Minimum cannot be less than or equals to maximum');

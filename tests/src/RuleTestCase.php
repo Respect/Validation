@@ -42,14 +42,14 @@ abstract class RuleTestCase extends TestCase
 
     #[Test]
     #[DataProvider('providerForValidInput')]
-    public function shouldValidateValidInput(Validator $validator, mixed $input): void
+    public function should_validate_valid_input(Validator $validator, mixed $input): void
     {
         self::assertValidInput($validator, $input);
     }
 
     #[Test]
     #[DataProvider('providerForInvalidInput')]
-    public function shouldValidateInvalidInput(Validator $validator, mixed $input): void
+    public function should_validate_invalid_input(Validator $validator, mixed $input): void
     {
         self::assertInvalidInput($validator, $input);
     }

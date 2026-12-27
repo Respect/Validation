@@ -30,7 +30,7 @@ final class DateTimeTest extends RuleTestCase
 {
     #[Test]
     #[DataProvider('providerForDateTimeWithTimezone')]
-    public function shouldValidateNoMatterTimezone(string $format, string $input, string $timezone): void
+    public function should_validate_no_matter_timezone(string $format, string $input, string $timezone): void
     {
         $currentTimezone = date_default_timezone_get();
 

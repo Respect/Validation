@@ -25,14 +25,14 @@ final class CanValidateDateTimeTest extends TestCase
 
     #[Test]
     #[DataProvider('providerForValidDateTime')]
-    public function shouldFindWhenValueIsDateTime(string $format, string $value): void
+    public function should_find_when_value_is_date_time(string $format, string $value): void
     {
         self::assertTrue($this->isDateTime($format, $value));
     }
 
     #[Test]
     #[DataProvider('providerForInvalidDateTime')]
-    public function shouldFindWhenValueIsNotDateTime(string $format, string $value): void
+    public function should_find_when_value_is_not_date_time(string $format, string $value): void
     {
         self::assertFalse($this->isDateTime($format, $value));
     }

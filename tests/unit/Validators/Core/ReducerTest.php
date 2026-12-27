@@ -21,7 +21,7 @@ use Respect\Validation\Validators\AllOf;
 final class ReducerTest extends TestCase
 {
     #[Test]
-    public function shouldWrapTheSingleRule(): void
+    public function should_wrap_the_single_rule(): void
     {
         $validator = Stub::any(1);
 
@@ -32,7 +32,7 @@ final class ReducerTest extends TestCase
     }
 
     #[Test]
-    public function shouldWrapWhenThereAreMultipleValidators(): void
+    public function should_wrap_when_there_are_multiple_validators(): void
     {
         $validator1 = Stub::any(1);
         $validator2 = Stub::any(1);

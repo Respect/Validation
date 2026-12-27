@@ -28,7 +28,7 @@ final class ResultHandlerTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForNonSubjectValues')]
-    public function itShouldNotStringifyWhenValueIsNotAnInstanceOfSubject(mixed $value): void
+    public function should_not_stringify_when_value_is_not_an_instance_of_subject(mixed $value): void
     {
         $handler = new ResultHandler(new TestingHandler());
 
@@ -36,7 +36,7 @@ final class ResultHandlerTest extends TestCase
     }
 
     #[Test]
-    public function itShouldStringifyInputWhenPathAndNameAreNull(): void
+    public function should_stringify_input_when_path_and_name_are_null(): void
     {
         $input = ['test' => 'value'];
         $result = (new ResultBuilder())->input($input)->build();
@@ -51,7 +51,7 @@ final class ResultHandlerTest extends TestCase
     }
 
     #[Test]
-    public function itShouldStringifyPathWhenNameIsNull(): void
+    public function should_stringify_path_when_name_is_null(): void
     {
         $path = new Path('field1');
         $result = (new ResultBuilder())->path($path)->build();
@@ -66,7 +66,7 @@ final class ResultHandlerTest extends TestCase
     }
 
     #[Test]
-    public function itShouldStringifyNameWhenPathIsNull(): void
+    public function should_stringify_name_when_path_is_null(): void
     {
         $name = new Name('field_name');
         $result = (new ResultBuilder())->name($name)->build();
@@ -81,7 +81,7 @@ final class ResultHandlerTest extends TestCase
     }
 
     #[Test]
-    public function itShouldStringifyNameWhenNameHasPrecedence(): void
+    public function should_stringify_name_when_name_has_precedence(): void
     {
         $path = new Path('field1');
         $name = new Name('field_name');
@@ -97,7 +97,7 @@ final class ResultHandlerTest extends TestCase
     }
 
     #[Test]
-    public function itShouldStringifyWithPathAndNameWhenNameHasNoPrecedence(): void
+    public function should_stringify_with_path_and_name_when_name_has_no_precedence(): void
     {
         $path = new Path('field1');
         $name = new Name('field_name');
@@ -115,7 +115,7 @@ final class ResultHandlerTest extends TestCase
     }
 
     #[Test]
-    public function itShouldStringifyWithNestedPathWhenNameHasNoPrecedence(): void
+    public function should_stringify_with_nested_path_when_name_has_no_precedence(): void
     {
         $path1 = new Path('field1');
         $path2 = new Path('field2', $path1);

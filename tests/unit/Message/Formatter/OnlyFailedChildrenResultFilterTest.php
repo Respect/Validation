@@ -25,7 +25,7 @@ use function array_map;
 final class OnlyFailedChildrenResultFilterTest extends TestCase
 {
     #[Test]
-    public function itReturnsSameWhenNoChildren(): void
+    public function it_returns_same_when_no_children(): void
     {
         $parent = (new ResultBuilder())->hasPassed(true)->build(); // no children
 
@@ -36,7 +36,7 @@ final class OnlyFailedChildrenResultFilterTest extends TestCase
     }
 
     #[Test]
-    public function itReturnsSameWhenAllChildrenPassed(): void
+    public function it_returns_same_when_all_children_passed(): void
     {
         $child1 = (new ResultBuilder())->id('c1')->hasPassed(true)->build();
         $child2 = (new ResultBuilder())->id('c2')->hasPassed(true)->build();
@@ -53,7 +53,7 @@ final class OnlyFailedChildrenResultFilterTest extends TestCase
     }
 
     #[Test]
-    public function itKeepsChildrenWithNonNullPathUnchanged(): void
+    public function it_keeps_children_with_non_null_path_unchanged(): void
     {
         $child1 = (new ResultBuilder())->id('a')->hasPassed(false)->build(); // path null
         $child2 = (new ResultBuilder())->id('b')->hasPassed(false)->path(new Path(0))->build(); // non‑null path
@@ -73,7 +73,7 @@ final class OnlyFailedChildrenResultFilterTest extends TestCase
     }
 
     #[Test]
-    public function itFiltersRecursivelyNestedChildren(): void
+    public function it_filters_recursively_nested_children(): void
     {
         $grandChildFail = (new ResultBuilder())->id('gcFail')->hasPassed(false)->build();
         $grandChildPass = (new ResultBuilder())->id('gcPass')->hasPassed(true)->build();

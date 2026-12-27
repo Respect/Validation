@@ -21,21 +21,21 @@ final class PropertyExistsTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForScalarValues')]
-    public function itShouldAlwaysInvalidateNonObjectValues(mixed $input): void
+    public function should_always_invalidate_non_object_values(mixed $input): void
     {
         self::assertInvalidInput(new PropertyExists('foo'), $input);
     }
 
     #[Test]
     #[DataProvider('providerForObjectsWithExistingProperties')]
-    public function itShouldValidateExistingProperties(string $propertyName, object $object): void
+    public function should_validate_existing_properties(string $propertyName, object $object): void
     {
         self::assertValidInput(new PropertyExists($propertyName), $object);
     }
 
     #[Test]
     #[DataProvider('providerForObjectsWithMissingProperties')]
-    public function itShouldInvalidateMissingProperties(string $propertyName, object $object): void
+    public function should_invalidate_missing_properties(string $propertyName, object $object): void
     {
         self::assertInvalidInput(new PropertyExists($propertyName), $object);
     }

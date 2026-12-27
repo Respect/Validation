@@ -27,7 +27,7 @@ final class DataLoaderTest extends TestCase
     }
 
     #[Test]
-    public function shouldLoadDataWhenExistingFileIsProvided(): void
+    public function should_load_data_when_existing_file_is_provided(): void
     {
         $data = DataLoader::load('postal-code.php');
 
@@ -35,7 +35,7 @@ final class DataLoaderTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnEmptyArrayWhenNonExistingFileIsProvided(): void
+    public function should_return_empty_array_when_non_existing_file_is_provided(): void
     {
         $data = DataLoader::load('non-existing-file.php');
 
@@ -43,7 +43,7 @@ final class DataLoaderTest extends TestCase
     }
 
     #[Test]
-    public function shouldLoadDataWhenSubdirectoryPathIsProvided(): void
+    public function should_load_data_when_subdirectory_path_is_provided(): void
     {
         $data = DataLoader::load('domain/tld.php');
 
@@ -51,7 +51,7 @@ final class DataLoaderTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnDifferentDataWhenDifferentFilesAreLoaded(): void
+    public function should_return_different_data_when_different_files_are_loaded(): void
     {
         $data1 = DataLoader::load('postal-code.php');
         $data2 = DataLoader::load('domain/tld.php');

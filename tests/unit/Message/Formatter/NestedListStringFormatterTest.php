@@ -28,7 +28,7 @@ final class NestedListStringFormatterTest extends TestCase
     /** @param array<string, mixed> $templates */
     #[Test]
     #[DataProvider('provideForFull')]
-    public function itShouldFormatFullMessage(Result $result, string $expected, array $templates = []): void
+    public function should_format_full_message(Result $result, string $expected, array $templates = []): void
     {
         $renderer = new TestingMessageRenderer();
         $formatter = new NestedListStringFormatter();

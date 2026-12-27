@@ -29,7 +29,7 @@ final class FirstResultStringFormatterTest extends TestCase
     /** @param array<string, mixed> $templates */
     #[Test]
     #[DataProvider('provideForMain')]
-    public function itShouldFormatMainMessage(Result $result, string $expected, array $templates = []): void
+    public function should_format_main_message(Result $result, string $expected, array $templates = []): void
     {
         $renderer = new TestingMessageRenderer();
         $formatter = new FirstResultStringFormatter();
