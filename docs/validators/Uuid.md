@@ -17,15 +17,29 @@ SPDX-FileContributor: steven.lewis <stevenlewis@gowebprint.com>
 Validates whether the input is a valid UUID. It also supports validation of
 specific versions 1 to 8.
 
+Strings are accepted in the hyphenated and unhyphenated forms,
+case-insensitively. UUIDs wrapped in braces or with a `urn:uuid:` prefix are
+rejected, even though `ramsey/uuid` can parse them. Instances of
+`Ramsey\Uuid\UuidInterface` are accepted as given.
+
 ```php
 v::uuid()->assert('eb3115e5-bd16-4939-ab12-2b95745a30f3');
+// Validation passes successfully
+
+v::uuid()->assert('EB3115E5-BD16-4939-AB12-2B95745A30F3');
+// Validation passes successfully
+
+v::uuid()->assert('eb3115e5bd164939ab122b95745a30f3');
 // Validation passes successfully
 
 v::uuid()->assert('Hello World!');
 // → "Hello World!" must be a UUID
 
-v::uuid()->assert('eb3115e5bd164939ab122b95745a30f3');
-// Validation passes successfully
+v::uuid()->assert('{eb3115e5-bd16-4939-ab12-2b95745a30f3}');
+// → "{eb3115e5-bd16-4939-ab12-2b95745a30f3}" must be a UUID
+
+v::uuid()->assert('urn:uuid:eb3115e5-bd16-4939-ab12-2b95745a30f3');
+// → "urn:uuid:eb3115e5-bd16-4939-ab12-2b95745a30f3" must be a UUID
 
 v::uuid(1)->assert('eb3115e5-bd16-4939-ab12-2b95745a30f3');
 // → "eb3115e5-bd16-4939-ab12-2b95745a30f3" must be a UUID v1
@@ -69,11 +83,12 @@ v::uuid(4)->assert(\Ramsey\Uuid\Uuid::fromString('eb3115e5-bd16-4939-ab12-2b9574
 
 ## Changelog
 
-| Version | Description            |
-| ------: | :--------------------- |
-|   3.0.0 | Templates changed      |
-|   3.0.0 | Requires `ramsey/uuid` |
-|   2.0.0 | Created                |
+| Version | Description                                         |
+| ------: | :-------------------------------------------------- |
+|   3.1.3 | Rejects UUIDs in braces and with `urn:uuid:` prefix |
+|   3.0.0 | Templates changed                                   |
+|   3.0.0 | Requires `ramsey/uuid`                              |
+|   2.0.0 | Created                                             |
 
 ## See Also
 

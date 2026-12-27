@@ -26,6 +26,7 @@ use function array_keys;
 use function random_int;
 use function sprintf;
 use function str_replace;
+use function strtoupper;
 
 use const PHP_INT_MAX;
 use const PHP_INT_MIN;
@@ -72,6 +73,11 @@ final class UuidTest extends RuleTestCase
     {
         foreach (self::ALL_VERSIONS as $version => $string) {
             yield sprintf('default with UUID version %d string', $version) => [new Uuid(), $string];
+            yield sprintf('default with uppercase UUID version %d string', $version) => [
+                new Uuid(),
+                strtoupper($string),
+            ];
+
             yield sprintf('default with unformatted UUID version %d string', $version) => [
                 new Uuid(),
                 str_replace('-', '', $string),
@@ -85,6 +91,11 @@ final class UuidTest extends RuleTestCase
             yield sprintf('expected version %1$d with UUID v%1$d string', $version) => [
                 new Uuid($version),
                 $string,
+            ];
+
+            yield sprintf('expected version %1$d with uppercase UUID v%1$d string', $version) => [
+                new Uuid($version),
+                strtoupper($string),
             ];
 
             yield sprintf('expected version %1$d with unformatted UUID v%1$d string', $version) => [
@@ -106,10 +117,30 @@ final class UuidTest extends RuleTestCase
         yield 'nil/empty' => [new Uuid(), '00000000-0000-0000-0000-000000000000'];
         yield 'not UUID' => [new Uuid(), 'Not an UUID'];
         yield 'invalid UUID' => [new Uuid(), 'g71a18f4-3a13-11e7-a919-92ebcb67fe33'];
+        yield 'UUID wrapped in braces' => [new Uuid(), '{e4eaaaf2-d142-11e1-b3e4-080027620cdd}'];
+        yield 'UUID with URN prefix' => [new Uuid(), 'urn:uuid:e4eaaaf2-d142-11e1-b3e4-080027620cdd'];
+        yield 'UUID with URN prefix wrapped in braces' => [
+            new Uuid(),
+            '{urn:uuid:e4eaaaf2-d142-11e1-b3e4-080027620cdd}',
+        ];
+
+        yield 'UUID with trailing new line' => [new Uuid(), "e4eaaaf2-d142-11e1-b3e4-080027620cdd\n"];
         yield 'array' => [new Uuid(), []];
         yield 'boolean true' => [new Uuid(), true];
         yield 'boolean false' => [new Uuid(), false];
         yield 'object' => [new Uuid(), new stdClass()];
+
+        foreach (self::ALL_VERSIONS as $version => $string) {
+            yield sprintf('expected version %1$d with UUID v%1$d string wrapped in braces', $version) => [
+                new Uuid($version),
+                '{' . $string . '}',
+            ];
+
+            yield sprintf('expected version %1$d with UUID v%1$d string with URN prefix', $version) => [
+                new Uuid($version),
+                'urn:uuid:' . $string,
+            ];
+        }
 
         foreach (self::ALL_VERSIONS as $versionA => $string) {
             foreach (array_keys(self::ALL_VERSIONS) as $versionB) {

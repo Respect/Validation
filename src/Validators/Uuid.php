@@ -32,6 +32,7 @@ use Throwable;
 
 use function class_exists;
 use function is_string;
+use function preg_match;
 
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::IS_REPEATABLE)]
 #[Template(
@@ -48,6 +49,8 @@ use function is_string;
 final class Uuid implements Validator
 {
     public const string TEMPLATE_VERSION = '__version__';
+
+    private const string PLAIN_PATTERN = '/\A(?:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|[0-9a-f]{32})\z/i';
 
     private readonly UuidFactory $uuidFactory;
 
@@ -78,6 +81,10 @@ final class Uuid implements Validator
         $parameters = ['version' => $this->version];
 
         if (!is_string($input) && !($input instanceof UuidInterface)) {
+            return Result::failed($input, $this, $parameters, $template);
+        }
+
+        if (is_string($input) && preg_match(self::PLAIN_PATTERN, $input) !== 1) {
             return Result::failed($input, $this, $parameters, $template);
         }
 
