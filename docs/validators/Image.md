@@ -23,10 +23,13 @@ v::image()->assert('/path/to/image.png');
 // Validation passes successfully
 ```
 
-All the validations above must return `false` if the input is not a valid file
-or of the MIME doesn't match with the file extension.
-
 This validator relies on [fileinfo](http://php.net/fileinfo) PHP extension.
+
+## Security
+
+Like [fileinfo](http://php.net/fileinfo), this validator reads the first bytes of the file and matches them against known image signatures, the "magic numbers". That tells a GIF from a PNG. It does not tell an image from a GIF header with PHP code after it.
+
+**Passing this rule does not make a file safe to store under a name like `photo.php`.** If you accept files from users, store them under an extension you control, never under the uploaded name, and serve them from a directory where nothing executes. Re-encode them with GD or Imagick before saving: re-encoding throws away trailing bytes and metadata blocks.
 
 ## Templates
 
