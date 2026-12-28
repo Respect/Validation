@@ -28,7 +28,7 @@ final readonly class ResultQuery implements Stringable
 {
     /** @param array<string|int, mixed> $templates */
     public function __construct(
-        private Result $result,
+        public Result $result,
         private Renderer $renderer,
         private StringFormatter $messageFormatter,
         private StringFormatter $fullMessageFormatter,

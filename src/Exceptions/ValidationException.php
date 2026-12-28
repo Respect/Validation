@@ -22,7 +22,7 @@ final class ValidationException extends InvalidArgumentException implements Exce
 {
     public function __construct(
         string $message,
-        private readonly ResultQuery $resultQuery,
+        public readonly ResultQuery $resultQuery,
         string ...$ignoredBacktracePaths,
     ) {
         $this->overwriteFileAndLine($ignoredBacktracePaths);

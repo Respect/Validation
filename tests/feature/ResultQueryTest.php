@@ -11,8 +11,13 @@ declare(strict_types=1);
 namespace Respect\Validation\Feature;
 
 use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Result;
+use Respect\Validation\Test\Stubs\NestedAddress;
+use Respect\Validation\Test\Stubs\WithNestedAttributes;
 use Respect\Validation\Test\TestCase;
 use Respect\Validation\ValidatorBuilder as v;
+
+use function array_map;
 
 final class ResultQueryTest extends TestCase
 {
@@ -165,5 +170,19 @@ final class ResultQueryTest extends TestCase
         $result = v::key('user', v::email())->validate(['user' => 'bad']);
 
         self::assertNull($result->findByPath('nonexistent.*'));
+    }
+
+    #[Test]
+    public function should_expose_the_result_through_the_validation_exception(): void
+    {
+        $input = new WithNestedAttributes('', new NestedAddress('', 'City'));
+
+        $exception = self::catch(static fn() => v::attributes()->assert($input));
+
+        $result = $exception->resultQuery->result;
+        $paths = array_map(static fn(Result $child) => $child->path?->value, $result->children);
+
+        self::assertSame($input, $result->input);
+        self::assertSame(['name', 'address'], $paths);
     }
 }
