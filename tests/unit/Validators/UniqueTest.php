@@ -14,44 +14,56 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(Unique::class)]
-final class UniqueTest extends RuleTestCase
+final class UniqueTest extends TestCase
 {
-    /** @return iterable<array{Unique, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Unique(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Unique(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Unique();
-
         return [
-            [$validator, []],
-            [$validator, [1, 2, 3]],
-            [$validator, [true, false]],
-            [$validator, ['alpha', 'beta', 'gamma', 'delta']],
-            [$validator, [0, 2.71, 3.14]],
-            [$validator, [[], ['str'], [1]]],
-            [$validator, [(object) ['key' => 'value'], (object) ['other_key' => 'value']]],
+            [[]],
+            [[1, 2, 3]],
+            [[true, false]],
+            [['alpha', 'beta', 'gamma', 'delta']],
+            [[0, 2.71, 3.14]],
+            [[[], ['str'], [1]]],
+            [[(object) ['key' => 'value'], (object) ['other_key' => 'value']]],
         ];
     }
 
-    /** @return iterable<array{Unique, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Unique();
-
         return [
-            [$validator, 'test'],
-            [$validator, [1, 2, 2, 3]],
-            [$validator, [1, 2, 3, 1]],
-            [$validator, [true, false, false]],
-            [$validator, ['alpha', 'beta', 'gamma', 'delta', 'beta']],
-            [$validator, [0, 3.14, 2.71, 3.14]],
-            [$validator, [[], [1], [1]]],
-            [$validator, [(object) ['key' => 'value'], (object) ['key' => 'value']]],
-            [$validator, [1, true, 'test']], // PHP's array_unique treats 1 and true as equal
+            ['test'],
+            [[1, 2, 2, 3]],
+            [[1, 2, 3, 1]],
+            [[true, false, false]],
+            [['alpha', 'beta', 'gamma', 'delta', 'beta']],
+            [[0, 3.14, 2.71, 3.14]],
+            [[[], [1], [1]]],
+            [[(object) ['key' => 'value'], (object) ['key' => 'value']]],
+            [[1, true, 'test']], // PHP's array_unique treats 1 and true as equal
         ];
     }
 }

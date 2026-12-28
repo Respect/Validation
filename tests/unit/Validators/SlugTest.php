@@ -15,51 +15,63 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Slug::class)]
-final class SlugTest extends RuleTestCase
+final class SlugTest extends TestCase
 {
-    /** @return iterable<array{Slug, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Slug(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Slug(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $sut = new Slug();
-
         return [
-            [$sut, 'o-rato-roeu-o-rei-de-roma'],
-            [$sut, 'o-alganet-e-um-feio'],
-            [$sut, 'a-e-i-o-u'],
-            [$sut, 'anticonstitucionalissimamente'],
+            ['o-rato-roeu-o-rei-de-roma'],
+            ['o-alganet-e-um-feio'],
+            ['a-e-i-o-u'],
+            ['anticonstitucionalissimamente'],
         ];
     }
 
-    /** @return iterable<array{Slug, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $sut = new Slug();
-
         return [
-            [$sut, ''],
-            [$sut, 'o-alganet-é-um-feio'],
-            [$sut, 'á-é-í-ó-ú'],
-            [$sut, '-assim-nao-pode'],
-            [$sut, 'assim-tambem-nao-'],
-            [$sut, 'nem--assim'],
-            [$sut, '--nem-assim'],
-            [$sut, 'Nem mesmo Assim'],
-            [$sut, 'Ou-ate-assim'],
-            [$sut, '-Se juntar-tudo-Então-'],
-            [$sut, 'eAssim-vai'],
-            [$sut, '@-!teste-teste'],
-            [$sut, '*teste-teste'],
-            [$sut, "o-rato-roeu-o-rei-de-roma\n"],
-            [$sut, 123],
-            [$sut, []],
-            [$sut, 123.321],
-            [$sut, new stdClass()],
+            [''],
+            ['o-alganet-é-um-feio'],
+            ['á-é-í-ó-ú'],
+            ['-assim-nao-pode'],
+            ['assim-tambem-nao-'],
+            ['nem--assim'],
+            ['--nem-assim'],
+            ['Nem mesmo Assim'],
+            ['Ou-ate-assim'],
+            ['-Se juntar-tudo-Então-'],
+            ['eAssim-vai'],
+            ['@-!teste-teste'],
+            ['*teste-teste'],
+            ["o-rato-roeu-o-rei-de-roma\n"],
+            [123],
+            [[]],
+            [123.321],
+            [new stdClass()],
         ];
     }
 }

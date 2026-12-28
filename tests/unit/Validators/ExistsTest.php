@@ -14,35 +14,47 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use SplFileInfo;
 use SplFileObject;
 
 #[Group('validator')]
 #[CoversClass(Exists::class)]
-final class ExistsTest extends RuleTestCase
+final class ExistsTest extends TestCase
 {
-    /** @return iterable<array{Exists, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Exists(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Exists(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Exists();
-
         return [
-            [$validator, __FILE__],
-            [$validator, new SplFileInfo(__FILE__)],
-            [$validator, new SplFileObject(__FILE__)],
+            [__FILE__],
+            [new SplFileInfo(__FILE__)],
+            [new SplFileObject(__FILE__)],
         ];
     }
 
-    /** @return iterable<array{Exists, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Exists();
-
         return [
-            [$validator, 'path/of/a/non-existent/file'],
-            [$validator, new SplFileInfo('path/of/a/non-existent/file')],
+            ['path/of/a/non-existent/file'],
+            [new SplFileInfo('path/of/a/non-existent/file')],
         ];
     }
 }

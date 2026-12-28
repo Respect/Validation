@@ -15,40 +15,52 @@ namespace Respect\Validation\Validators;
 
 use ArrayObject;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use SimpleXMLElement;
 use stdClass;
 
 #[Group(' rule')]
 #[CoversClass(ArrayVal::class)]
-final class ArrayValTest extends RuleTestCase
+final class ArrayValTest extends TestCase
 {
-    /** @return iterable<array{ArrayVal, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new ArrayVal(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new ArrayVal(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new ArrayVal();
-
         return [
-            [$validator, []],
-            [$validator, [1, 2, 3]],
-            [$validator, new ArrayObject()],
-            [$validator, new SimpleXMLElement('<foo></foo>')],
+            [[]],
+            [[1, 2, 3]],
+            [new ArrayObject()],
+            [new SimpleXMLElement('<foo></foo>')],
         ];
     }
 
-    /** @return iterable<array{ArrayVal, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new ArrayVal();
-
         return [
-            [$validator, ''],
-            [$validator, null],
-            [$validator, 121],
-            [$validator, new stdClass()],
-            [$validator, false],
-            [$validator, 'aaa'],
+            [''],
+            [null],
+            [121],
+            [new stdClass()],
+            [false],
+            ['aaa'],
         ];
     }
 }

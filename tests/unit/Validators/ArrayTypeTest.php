@@ -16,36 +16,48 @@ namespace Respect\Validation\Validators;
 use ArrayIterator;
 use ArrayObject;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group(' rule')]
 #[CoversClass(ArrayType::class)]
-final class ArrayTypeTest extends RuleTestCase
+final class ArrayTypeTest extends TestCase
 {
-    /** @return iterable<array{ArrayType, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new ArrayType(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new ArrayType(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new ArrayType();
-
         return [
-            [$validator, []],
-            [$validator, [1, 2, 3]],
+            [[]],
+            [[1, 2, 3]],
         ];
     }
 
-    /** @return iterable<array{ArrayType, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new ArrayType();
-
         return [
-            [$validator, 'test'],
-            [$validator, 1],
-            [$validator, 1.0],
-            [$validator, true],
-            [$validator, new ArrayObject()],
-            [$validator, new ArrayIterator()],
+            ['test'],
+            [1],
+            [1.0],
+            [true],
+            [new ArrayObject()],
+            [new ArrayIterator()],
         ];
     }
 }

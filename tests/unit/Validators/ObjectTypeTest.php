@@ -14,37 +14,49 @@ namespace Respect\Validation\Validators;
 
 use ArrayObject;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(ObjectType::class)]
-final class ObjectTypeTest extends RuleTestCase
+final class ObjectTypeTest extends TestCase
 {
-    /** @return iterable<array{ObjectType, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new ObjectType(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new ObjectType(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new ObjectType();
-
         return [
-            [$validator, new stdClass()],
-            [$validator, new ArrayObject()],
+            [new stdClass()],
+            [new ArrayObject()],
         ];
     }
 
-    /** @return iterable<array{ObjectType, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new ObjectType();
-
         return [
-            [$validator, ''],
-            [$validator, null],
-            [$validator, 121],
-            [$validator, []],
-            [$validator, 'Foo'],
-            [$validator, false],
+            [''],
+            [null],
+            [121],
+            [[]],
+            ['Foo'],
+            [false],
         ];
     }
 }

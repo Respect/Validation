@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  * SPDX-FileCopyrightText: (c) Respect Project Contributors
  * SPDX-FileContributor: Alexandre Gomes Gaigalas <alganet@gmail.com>
- * SPDX-FileContributor: Caio César Tavares <caiotava@gmail.com>
+ * SPDX-FileContributor: Caio César Tavares <caiotava@gmail.com>
  * SPDX-FileContributor: Henrique Moody <henriquemoody@gmail.com>
  */
 
@@ -13,15 +13,17 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Respect\Validation\Id;
-use Respect\Validation\Test\RuleTestCase;
+use Respect\Validation\Test\TestCase;
 use Respect\Validation\Test\Validators\Stub;
+use Respect\Validation\Validator;
 
 #[Group('validator')]
 #[CoversClass(Not::class)]
-final class NotTest extends RuleTestCase
+final class NotTest extends TestCase
 {
     #[Test]
     public function should_invert_the_result_of_wrapped_rule(): void
@@ -44,17 +46,31 @@ final class NotTest extends RuleTestCase
         self::assertTrue($validator->evaluate([])->hasPassed);
     }
 
-    /** @return iterable<string, array{Not, mixed}> */
-    public static function providerForValidInput(): iterable
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(Validator $wrapped, mixed $input): void
     {
-        yield 'invert fail' => [new Not(Stub::fail(1)), []];
-        yield 'invert success x2' => [new Not(new Not(Stub::pass(1))), []];
+        self::assertValidInput(new Not($wrapped), $input);
     }
 
-    /** @return iterable<string, array{Not, mixed}> */
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(Validator $wrapped, mixed $input): void
+    {
+        self::assertInvalidInput(new Not($wrapped), $input);
+    }
+
+    /** @return iterable<string, array{Validator, mixed}> */
+    public static function providerForValidInput(): iterable
+    {
+        yield 'invert fail' => [Stub::fail(1), []];
+        yield 'invert success x2' => [new Not(Stub::pass(1)), []];
+    }
+
+    /** @return iterable<string, array{Validator, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        yield 'invert pass' => [new Not(Stub::pass(1)), []];
-        yield 'invert fail x2' => [new Not(new Not(Stub::fail(1))), []];
+        yield 'invert pass' => [Stub::pass(1), []];
+        yield 'invert fail x2' => [new Not(Stub::fail(1)), []];
     }
 }

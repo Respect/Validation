@@ -15,42 +15,54 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Tld::class)]
-final class TldTest extends RuleTestCase
+final class TldTest extends TestCase
 {
-    /** @return iterable<array{Tld, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Tld(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Tld(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Tld();
-
         return [
-            [$validator, 'br'],
-            [$validator, 'cafe'],
-            [$validator, 'com'],
-            [$validator, 'democrat'],
-            [$validator, 'eu'],
-            [$validator, 'gmbh'],
-            [$validator, 'us'],
+            ['br'],
+            ['cafe'],
+            ['com'],
+            ['democrat'],
+            ['eu'],
+            ['gmbh'],
+            ['us'],
         ];
     }
 
-    /** @return iterable<array{Tld, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Tld();
-
         return [
-            [$validator, '1'],
-            [$validator, 1.0],
-            [$validator, 'wrongtld'],
-            [$validator, []],
-            [$validator, new stdClass()],
-            [$validator, true],
+            ['1'],
+            [1.0],
+            ['wrongtld'],
+            [[]],
+            [new stdClass()],
+            [true],
         ];
     }
 }

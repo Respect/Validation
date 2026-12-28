@@ -14,39 +14,51 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(BoolType::class)]
-final class BoolTypeTest extends RuleTestCase
+final class BoolTypeTest extends TestCase
 {
-    /** @return iterable<array{BoolType, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new BoolType(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new BoolType(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new BoolType();
-
         return [
-            [$validator, true],
-            [$validator, false],
+            [true],
+            [false],
         ];
     }
 
-    /** @return iterable<array{BoolType, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new BoolType();
-
         return [
-            [$validator, ''],
-            [$validator, 'foo'],
-            [$validator, 123123],
-            [$validator, new stdClass()],
-            [$validator, []],
-            [$validator, 1],
-            [$validator, 0],
-            [$validator, null],
+            [''],
+            ['foo'],
+            [123123],
+            [new stdClass()],
+            [[]],
+            [1],
+            [0],
+            [null],
         ];
     }
 }

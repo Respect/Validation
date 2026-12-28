@@ -18,16 +18,17 @@ namespace Respect\Validation\Validators;
 use Egulias\EmailValidator\EmailValidator;
 use Egulias\EmailValidator\Validation\RFCValidation;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
-use Respect\Validation\Test\RuleTestCase;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 use function tmpfile;
 
 #[Group(' rule')]
 #[CoversClass(Email::class)]
-final class EmailTest extends RuleTestCase
+final class EmailTest extends TestCase
 {
     #[Test]
     public function should_use_email_validator_to_validate(): void
@@ -48,39 +49,49 @@ final class EmailTest extends RuleTestCase
         self::assertValidInput($sut, $input);
     }
 
-    /** @return iterable<array{Email, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Email(null), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Email(null), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $sut = new Email(null);
-
         return [
-            [$sut, 'test@test.com'],
-            [$sut, 'mail+mail@gmail.com'],
-            [$sut, 'mail.email@e.test.com'],
-            [$sut, 'a@a.a'],
+            ['test@test.com'],
+            ['mail+mail@gmail.com'],
+            ['mail.email@e.test.com'],
+            ['a@a.a'],
         ];
     }
 
-    /** @return iterable<array{Email, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $sut = new Email(null);
-
         return [
-            [$sut, ''],
-            [$sut, 'test'],
-            [$sut, '@test.com'],
-            [$sut, 'mail@test@test.com'],
-            [$sut, 'test.test@'],
-            [$sut, 'test.@test.com'],
-            [$sut, 'test@.test.com'],
-            [$sut, 'test@test..com'],
-            [$sut, 'test@test.com.'],
-            [$sut, '.test@test.com'],
-            [$sut, []],
-            [$sut, new stdClass()],
-            [$sut, null],
-            [$sut, tmpfile()],
+            [''],
+            ['test'],
+            ['@test.com'],
+            ['mail@test@test.com'],
+            ['test.test@'],
+            ['test.@test.com'],
+            ['test@.test.com'],
+            ['test@test..com'],
+            ['test@test.com.'],
+            ['.test@test.com'],
+            [[]],
+            [new stdClass()],
+            [null],
+            [tmpfile()],
         ];
     }
 }

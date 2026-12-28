@@ -13,8 +13,10 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 use function acos;
@@ -24,46 +26,60 @@ use const NAN;
 
 #[Group('validator')]
 #[CoversClass(Decimal::class)]
-final class DecimalTest extends RuleTestCase
+final class DecimalTest extends TestCase
 {
-    /** @return iterable<array{Decimal, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(int $decimals, mixed $input): void
+    {
+        self::assertValidInput(new Decimal($decimals), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(int $decimals, mixed $input): void
+    {
+        self::assertInvalidInput(new Decimal($decimals), $input);
+    }
+
+    /** @return iterable<array{int, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new Decimal(0), 1],
-            [new Decimal(1), 1.0],
-            [new Decimal(2), 1.00],
-            [new Decimal(3), 1.000],
-            [new Decimal(2), 1.000],
-            [new Decimal(1), 1.000],
-            [new Decimal(2), '27990.50'],
-            [new Decimal(1), 1.1],
-            [new Decimal(1), '1.3'],
-            [new Decimal(1), 1.50],
-            [new Decimal(1), 10.0],
-            [new Decimal(2), 10.00],
-            [new Decimal(1), 10.50],
-            [new Decimal(2), 10.50],
-            [new Decimal(3), '1.000'],
-            [new Decimal(3), 123456789.001],
+            [0, 1],
+            [1, 1.0],
+            [2, 1.00],
+            [3, 1.000],
+            [2, 1.000],
+            [1, 1.000],
+            [2, '27990.50'],
+            [1, 1.1],
+            [1, '1.3'],
+            [1, 1.50],
+            [1, 10.0],
+            [2, 10.00],
+            [1, 10.50],
+            [2, 10.50],
+            [3, '1.000'],
+            [3, 123456789.001],
         ];
     }
 
-    /** @return iterable<array{Decimal, mixed}> */
+    /** @return iterable<array{int, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new Decimal(1), '1.50'],
-            [new Decimal(1), '27990.50'],
-            [new Decimal(0), 2.0],
-            [new Decimal(0), acos(1.01)],
-            [new Decimal(0), sqrt(-1)],
-            [new Decimal(0), NAN],
-            [new Decimal(0), -NAN],
-            [new Decimal(0), false],
-            [new Decimal(0), true],
-            [new Decimal(0), []],
-            [new Decimal(0), new stdClass()],
+            [1, '1.50'],
+            [1, '27990.50'],
+            [0, 2.0],
+            [0, acos(1.01)],
+            [0, sqrt(-1)],
+            [0, NAN],
+            [0, -NAN],
+            [0, false],
+            [0, true],
+            [0, []],
+            [0, new stdClass()],
         ];
     }
 }

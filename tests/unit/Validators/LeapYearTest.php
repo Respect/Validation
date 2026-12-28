@@ -15,39 +15,51 @@ namespace Respect\Validation\Validators;
 
 use DateTime;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(LeapYear::class)]
-final class LeapYearTest extends RuleTestCase
+final class LeapYearTest extends TestCase
 {
-    /** @return iterable<array{LeapYear, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new LeapYear(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new LeapYear(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new LeapYear();
-
         return [
-            [$validator, '2008'],
-            [$validator, '2008-02-29'],
-            [$validator, 2008],
-            [$validator, 2008],
-            [$validator, new DateTime('2008-02-29')],
+            ['2008'],
+            ['2008-02-29'],
+            [2008],
+            [2008],
+            [new DateTime('2008-02-29')],
         ];
     }
 
-    /** @return iterable<array{LeapYear, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new LeapYear();
-
         return [
-            [$validator, ''],
-            [$validator, '2009'],
-            [$validator, '2009-02-29'],
-            [$validator, 2009],
-            [$validator, new DateTime('2009-02-29')],
-            [$validator, []],
+            [''],
+            ['2009'],
+            ['2009-02-29'],
+            [2009],
+            [new DateTime('2009-02-29')],
+            [[]],
         ];
     }
 }

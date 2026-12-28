@@ -7,8 +7,6 @@
  * SPDX-FileContributor: Danilo Correa <danilosilva87@gmail.com>
  * SPDX-FileContributor: Gabriel Caruso <carusogabriel34@gmail.com>
  * SPDX-FileContributor: Henrique Moody <henriquemoody@gmail.com>
- * SPDX-FileContributor: Kleber Hamada Sato <kleberhs007@yahoo.com>
- * SPDX-FileContributor: Nick Lombard <github@jigsoft.co.za>
  */
 
 declare(strict_types=1);
@@ -16,50 +14,62 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(Vowel::class)]
-final class VowelTest extends RuleTestCase
+final class VowelTest extends TestCase
 {
-    /** @return iterable<array{Vowel, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(string $additionalChars, mixed $input): void
+    {
+        self::assertValidInput(new Vowel($additionalChars), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(string $additionalChars, mixed $input): void
+    {
+        self::assertInvalidInput(new Vowel($additionalChars), $input);
+    }
+
+    /** @return iterable<array{string, mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $sut = new Vowel();
-
         return [
-            [$sut, 'a'],
-            [$sut, 'e'],
-            [$sut, 'i'],
-            [$sut, 'o'],
-            [$sut, 'u'],
-            [$sut, 'aeiou'],
-            [$sut, 'uoiea'],
-            [new Vowel('!@#$%^&*(){}'), '!@#$%^&*(){}aeoiu'],
-            [new Vowel('[]?+=/\\-_|"\',<>.'), '[]?+=/\\-_|"\',<>.aeoiu'],
+            ['', 'a'],
+            ['', 'e'],
+            ['', 'i'],
+            ['', 'o'],
+            ['', 'u'],
+            ['', 'aeiou'],
+            ['', 'uoiea'],
+            ['!@#$%^&*(){}', '!@#$%^&*(){}aeoiu'],
+            ['[]?+=/\\-_|"\',<>.', '[]?+=/\\-_|"\',<>.aeoiu'],
         ];
     }
 
-    /** @return iterable<array{Vowel, mixed}> */
+    /** @return iterable<array{string, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $sut = new Vowel();
-
         return [
-            [$sut, ''],
-            [$sut, ' '],
-            [$sut, "\n"],
-            [$sut, "\t"],
-            [$sut, "\r"],
-            [$sut, null],
-            [$sut, '16'],
-            [$sut, 'F'],
-            [$sut, 'g'],
-            [$sut, 'Foo'],
-            [$sut, -50],
-            [$sut, 'basic'],
-            [$sut, "a\n"],
+            ['', ''],
+            ['', ' '],
+            ['', "\n"],
+            ['', "\t"],
+            ['', "\r"],
+            ['', null],
+            ['', '16'],
+            ['', 'F'],
+            ['', 'g'],
+            ['', 'Foo'],
+            ['', -50],
+            ['', 'basic'],
+            ['', "a\n"],
         ];
     }
 }

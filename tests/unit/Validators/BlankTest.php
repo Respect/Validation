@@ -13,53 +13,65 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Blank::class)]
-final class BlankTest extends RuleTestCase
+final class BlankTest extends TestCase
 {
-    /** @return iterable<array{Blank, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Blank(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Blank(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
+    public static function providerForValidInput(): iterable
+    {
+        return [
+            [null],
+            [''],
+            [[]],
+            [' '],
+            [0],
+            ['0'],
+            [0],
+            ['0.0'],
+            [false],
+            [['']],
+            [[' ']],
+            [[0]],
+            [['0']],
+            [[false]],
+            [[[''], [0]]],
+            [new stdClass()],
+        ];
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         $object = new stdClass();
         $object->foo = true;
 
-        $validator = new Blank();
-
         return [
-            [$validator, 1],
-            [$validator, ' oi'],
-            [$validator, [5]],
-            [$validator, [1]],
-            [$validator, $object],
-        ];
-    }
-
-    /** @return iterable<array{Blank, mixed}> */
-    public static function providerForValidInput(): iterable
-    {
-        $validator = new Blank();
-
-        return [
-            [$validator, null],
-            [$validator, ''],
-            [$validator, []],
-            [$validator, ' '],
-            [$validator, 0],
-            [$validator, '0'],
-            [$validator, 0],
-            [$validator, '0.0'],
-            [$validator, false],
-            [$validator, ['']],
-            [$validator, [' ']],
-            [$validator, [0]],
-            [$validator, ['0']],
-            [$validator, [false]],
-            [$validator, [[''], [0]]],
-            [$validator, new stdClass()],
+            [1],
+            [' oi'],
+            [[5]],
+            [[1]],
+            [$object],
         ];
     }
 }

@@ -13,9 +13,11 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
 use Respect\Validation\Test\Stubs\StreamStub;
+use Respect\Validation\Test\TestCase;
 use SplFileInfo;
 use SplFileObject;
 use stdClass;
@@ -24,12 +26,25 @@ use function chmod;
 
 #[Group('validator')]
 #[CoversClass(Writable::class)]
-final class WritableTest extends RuleTestCase
+final class WritableTest extends TestCase
 {
-    /** @return iterable<array{Writable, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Writable(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Writable(), $input);
+    }
+
+    /** @return iterable<string, array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $sut = new Writable();
         $filename = self::fixture('valid-image.png');
         $directory = self::fixture();
 
@@ -37,35 +52,34 @@ final class WritableTest extends RuleTestCase
         chmod($directory, 0755);
 
         return [
-            'writable file' => [$sut, $filename],
-            'writable directory' => [$sut, $directory],
-            'writable SplFileInfo file' => [$sut, new SplFileInfo($filename)],
-            'writable SplFileObject file' => [$sut, new SplFileObject($filename)],
-            'writable PSR-7 stream' => [$sut, StreamStub::create()],
+            'writable file' => [$filename],
+            'writable directory' => [$directory],
+            'writable SplFileInfo file' => [new SplFileInfo($filename)],
+            'writable SplFileObject file' => [new SplFileObject($filename)],
+            'writable PSR-7 stream' => [StreamStub::create()],
         ];
     }
 
-    /** @return iterable<array{Writable, mixed}> */
+    /** @return iterable<string, array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Writable();
         $filename = self::fixture('non-writable');
 
         chmod($filename, 0555);
 
         return [
-            'unwritable PSR-7 stream' => [$validator, StreamStub::createUnwritable()],
-            'unwritable filename' => [$validator, $filename],
-            'unwritable SplFileInfo file' => [$validator, new SplFileInfo($filename)],
-            'unwritable SplFileObject file' => [$validator, new SplFileObject($filename)],
-            'invalid filename' => [$validator, '/path/of/a/valid/writable/file.txt'],
-            'empty string' => [$validator, ''],
-            'boolean true' => [$validator, true],
-            'boolean false' => [$validator, false],
-            'integer' => [$validator, 123456],
-            'float' => [$validator, 1.1111],
-            'instance of stdClass' => [$validator, new stdClass()],
-            'array' => [$validator, []],
+            'unwritable PSR-7 stream' => [StreamStub::createUnwritable()],
+            'unwritable filename' => [$filename],
+            'unwritable SplFileInfo file' => [new SplFileInfo($filename)],
+            'unwritable SplFileObject file' => [new SplFileObject($filename)],
+            'invalid filename' => ['/path/of/a/valid/writable/file.txt'],
+            'empty string' => [''],
+            'boolean true' => [true],
+            'boolean false' => [false],
+            'integer' => [123456],
+            'float' => [1.1111],
+            'instance of stdClass' => [new stdClass()],
+            'array' => [[]],
         ];
     }
 }

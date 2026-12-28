@@ -14,8 +14,10 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 use function acos;
@@ -25,39 +27,49 @@ use const PHP_INT_MAX;
 
 #[Group('validator')]
 #[CoversClass(Finite::class)]
-final class FiniteTest extends RuleTestCase
+final class FiniteTest extends TestCase
 {
-    /** @return iterable<array{Finite, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Finite(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Finite(), $input);
+    }
+
+    /** @return iterable<string, array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $sut = new Finite();
-
         return [
-            'integer-string' => [$sut, '123456'],
-            'float-string' => [$sut, '123.456'],
-            'zero' => [$sut, 0],
-            'negative integer' => [$sut, PHP_INT_MAX * -1],
-            'positive integer' => [$sut, PHP_INT_MAX],
-            'positive float' => [$sut, 1.3e100],
-            'negative float' => [$sut, 1.3e100 * -1],
+            'integer-string' => ['123456'],
+            'float-string' => ['123.456'],
+            'zero' => [0],
+            'negative integer' => [PHP_INT_MAX * -1],
+            'positive integer' => [PHP_INT_MAX],
+            'positive float' => [1.3e100],
+            'negative float' => [1.3e100 * -1],
         ];
     }
 
-    /** @return iterable<array{Finite, mixed}> */
+    /** @return iterable<string, array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $sut = new Finite();
-
         return [
-            'empty' => [$sut, ''],
-            'not a number' => [$sut, acos(1.01)],
-            'infinite' => [$sut, INF],
-            'negative infinite' => [$sut, INF * -1],
-            'array' => [$sut, []],
-            'object' => [$sut, new stdClass()],
-            'null' => [$sut, null],
-            'boolean false' => [$sut, false],
-            'boolean true' => [$sut, true],
+            'empty' => [''],
+            'not a number' => [acos(1.01)],
+            'infinite' => [INF],
+            'negative infinite' => [INF * -1],
+            'array' => [[]],
+            'object' => [new stdClass()],
+            'null' => [null],
+            'boolean false' => [false],
+            'boolean true' => [true],
         ];
     }
 }

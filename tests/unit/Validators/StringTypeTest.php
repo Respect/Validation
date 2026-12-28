@@ -14,35 +14,47 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(StringType::class)]
-final class StringTypeTest extends RuleTestCase
+final class StringTypeTest extends TestCase
 {
-    /** @return iterable<array{StringType, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new StringType(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new StringType(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new StringType();
-
         return [
-            [$validator, ''],
-            [$validator, '165.7'],
+            [''],
+            ['165.7'],
         ];
     }
 
-    /** @return iterable<array{StringType, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new StringType();
-
         return [
-            [$validator, null],
-            [$validator, []],
-            [$validator, new stdClass()],
-            [$validator, 150],
+            [null],
+            [[]],
+            [new stdClass()],
+            [150],
         ];
     }
 }

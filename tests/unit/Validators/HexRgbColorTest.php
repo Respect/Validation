@@ -14,55 +14,67 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(HexRgbColor::class)]
-final class HexRgbColorTest extends RuleTestCase
+final class HexRgbColorTest extends TestCase
 {
-    /** @return iterable<array{HexRgbColor, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new HexRgbColor(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new HexRgbColor(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $sut = new HexRgbColor();
-
         return [
-            [$sut, '#000'],
-            [$sut, '#00000F'],
-            [$sut, '#00000f'],
-            [$sut, '#123'],
-            [$sut, '#123456'],
-            [$sut, '#FFFFFF'],
-            [$sut, '#ffffff'],
-            [$sut, '123123'],
-            [$sut, 'FFFFFF'],
-            [$sut, 'ffffff'],
-            [$sut, 443],
+            ['#000'],
+            ['#00000F'],
+            ['#00000f'],
+            ['#123'],
+            ['#123456'],
+            ['#FFFFFF'],
+            ['#ffffff'],
+            ['123123'],
+            ['FFFFFF'],
+            ['ffffff'],
+            [443],
         ];
     }
 
-    /** @return iterable<array{HexRgbColor, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $sut = new HexRgbColor();
-
         return [
-            [$sut, '#0'],
-            [$sut, '#0000G0'],
-            [$sut, '#0FG'],
-            [$sut, '#1234'],
-            [$sut, '#AAAAAA1'],
-            [$sut, '#S'],
-            [$sut, '1234'],
-            [$sut, 'foo'],
-            [$sut, 05],
-            [$sut, 1],
-            [$sut, []],
-            [$sut, new stdClass()],
-            [$sut, null],
-            [$sut, "#000\n"],
-            [$sut, "#FFFFFF\n"],
+            ['#0'],
+            ['#0000G0'],
+            ['#0FG'],
+            ['#1234'],
+            ['#AAAAAA1'],
+            ['#S'],
+            ['1234'],
+            ['foo'],
+            [05],
+            [1],
+            [[]],
+            [new stdClass()],
+            [null],
+            ["#000\n"],
+            ["#FFFFFF\n"],
         ];
     }
 }

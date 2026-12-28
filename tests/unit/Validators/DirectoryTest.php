@@ -14,8 +14,10 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use SplFileInfo;
 use SplFileObject;
 use stdClass;
@@ -24,32 +26,42 @@ use function dir;
 
 #[Group('validator')]
 #[CoversClass(Directory::class)]
-final class DirectoryTest extends RuleTestCase
+final class DirectoryTest extends TestCase
 {
-    /** @return iterable<array{Directory, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Directory(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Directory(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Directory();
-
         return [
-            [$validator, __DIR__],
-            [$validator, new SplFileInfo(__DIR__)],
-            [$validator, dir(__DIR__)],
+            [__DIR__],
+            [new SplFileInfo(__DIR__)],
+            [dir(__DIR__)],
         ];
     }
 
-    /** @return iterable<array{Directory, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Directory();
-
         return [
-            [$validator, new SplFileInfo(__FILE__)],
-            [$validator, new SplFileObject(__FILE__)],
-            [$validator, ''],
-            [$validator, __FILE__],
-            [$validator, new stdClass()],
-            [$validator, [__DIR__]],
+            [new SplFileInfo(__FILE__)],
+            [new SplFileObject(__FILE__)],
+            [''],
+            [__FILE__],
+            [new stdClass()],
+            [[__DIR__]],
         ];
     }
 }

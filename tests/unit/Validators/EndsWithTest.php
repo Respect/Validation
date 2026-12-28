@@ -14,45 +14,63 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(EndsWith::class)]
-final class EndsWithTest extends RuleTestCase
+final class EndsWithTest extends TestCase
 {
-    /** @return iterable<array{EndsWith, mixed}> */
+    /** @param array<mixed> $endValues */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $endValue, array $endValues, mixed $input): void
+    {
+        self::assertValidInput(new EndsWith($endValue, ...$endValues), $input);
+    }
+
+    /** @param array<mixed> $endValues */
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $endValue, array $endValues, mixed $input): void
+    {
+        self::assertInvalidInput(new EndsWith($endValue, ...$endValues), $input);
+    }
+
+    /** @return iterable<array{mixed, array<mixed>, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new EndsWith('foo'), ['bar', 'foo']],
-            [new EndsWith('foo'), 'barbazfoo'],
-            [new EndsWith('foo'), 'foobazfoo'],
-            [new EndsWith('foo', 'bar'), 'bazbar'],
-            [new EndsWith('foo', 'bar'), ['baz', 'bar']],
-            [new EndsWith(1), [2, 3, 1]],
-            [new EndsWith('1'), [2, 3, '1']],
+            ['foo', [], ['bar', 'foo']],
+            ['foo', [], 'barbazfoo'],
+            ['foo', [], 'foobazfoo'],
+            ['foo', ['bar'], 'bazbar'],
+            ['foo', ['bar'], ['baz', 'bar']],
+            [1, [], [2, 3, 1]],
+            ['1', [], [2, 3, '1']],
         ];
     }
 
-    /** @return iterable<array{EndsWith, mixed}> */
+    /** @return iterable<array{mixed, array<mixed>, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new EndsWith('foo'), ''],
-            [new EndsWith('bat'), ['bar', 'foo']],
-            [new EndsWith('foo'), 'barfaabaz'],
-            [new EndsWith('foo'), 'barbazFOO'],
-            [new EndsWith('foo'), 'faabarbaz'],
-            [new EndsWith('foo'), 'baabazfaa'],
-            [new EndsWith('foo'), 'baafoofaa'],
-            [new EndsWith('foo', 'bar'), 'foobaz'],
-            [new EndsWith('foo', 'bar'), ['foo', 'baz']],
-            [new EndsWith('1'), [1, '1', 3]],
-            [new EndsWith('1'), [2, 3, 1]],
+            ['foo', [], ''],
+            ['bat', [], ['bar', 'foo']],
+            ['foo', [], 'barfaabaz'],
+            ['foo', [], 'barbazFOO'],
+            ['foo', [], 'faabarbaz'],
+            ['foo', [], 'baabazfaa'],
+            ['foo', [], 'baafoofaa'],
+            ['foo', ['bar'], 'foobaz'],
+            ['foo', ['bar'], ['foo', 'baz']],
+            ['1', [], [1, '1', 3]],
+            ['1', [], [2, 3, 1]],
             // non-string inputs/values should not trigger warnings
-            [new EndsWith('foo'), 123],
-            [new EndsWith(123), 'foo'],
+            ['foo', [], 123],
+            [123, [], 'foo'],
         ];
     }
 }

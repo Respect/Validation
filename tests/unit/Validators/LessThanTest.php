@@ -13,37 +13,53 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
 use Respect\Validation\Test\Stubs\CountableStub;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(LessThan::class)]
-final class LessThanTest extends RuleTestCase
+final class LessThanTest extends TestCase
 {
-    /** @return iterable<array{LessThan, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $compareTo, mixed $input): void
+    {
+        self::assertValidInput(new LessThan($compareTo), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $compareTo, mixed $input): void
+    {
+        self::assertInvalidInput(new LessThan($compareTo), $input);
+    }
+
+    /** @return iterable<array{mixed, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new LessThan(10), 9],
-            [new LessThan('2010-01-01'), '2000-01-01'],
-            [new LessThan('today'), '3 days ago'],
-            [new LessThan('b'), 'a'],
-            [new LessThan(new CountableStub(5)), 4],
+            [10, 9],
+            ['2010-01-01', '2000-01-01'],
+            ['today', '3 days ago'],
+            ['b', 'a'],
+            [new CountableStub(5), 4],
         ];
     }
 
-    /** @return iterable<array{LessThan, mixed}> */
+    /** @return iterable<array{mixed, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new LessThan(10), 10],
-            [new LessThan('2010-01-01'), '2020-01-01'],
-            [new LessThan('yesterday'), 'tomorrow'],
-            [new LessThan('a'), 'z'],
-            [new LessThan(new CountableStub(5)), 6],
-            [new LessThan(1900), '2018-01-25'],
-            [new LessThan(10.5), '2018-01-25'],
+            [10, 10],
+            ['2010-01-01', '2020-01-01'],
+            ['yesterday', 'tomorrow'],
+            ['a', 'z'],
+            [new CountableStub(5), 6],
+            [1900, '2018-01-25'],
+            [10.5, '2018-01-25'],
         ];
     }
 }

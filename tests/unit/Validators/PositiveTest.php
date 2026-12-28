@@ -14,45 +14,57 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Positive::class)]
-final class PositiveTest extends RuleTestCase
+final class PositiveTest extends TestCase
 {
-    /** @return iterable<array{Positive, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Positive(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Positive(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Positive();
-
         return [
-            [$validator, 16],
-            [$validator, '165'],
-            [$validator, 123456],
-            [$validator, 1e10],
+            [16],
+            ['165'],
+            [123456],
+            [1e10],
         ];
     }
 
-    /** @return iterable<array{Positive, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Positive();
-
         return [
-            [$validator, ''],
-            [$validator, []],
-            [$validator, new stdClass()],
-            [$validator, null],
-            [$validator, 'a'],
-            [$validator, ' '],
-            [$validator, 'Foo'],
-            [$validator, '-1.44'],
-            [$validator, -1e-5],
-            [$validator, 0],
-            [$validator, -0],
-            [$validator, -10],
+            [''],
+            [[]],
+            [new stdClass()],
+            [null],
+            ['a'],
+            [' '],
+            ['Foo'],
+            ['-1.44'],
+            [-1e-5],
+            [0],
+            [-0],
+            [-10],
         ];
     }
 }

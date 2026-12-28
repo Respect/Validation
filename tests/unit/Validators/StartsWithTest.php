@@ -14,42 +14,60 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(StartsWith::class)]
-final class StartsWithTest extends RuleTestCase
+final class StartsWithTest extends TestCase
 {
-    /** @return iterable<array{StartsWith, mixed}> */
+    /** @param array<mixed> $startValues */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $startValue, array $startValues, mixed $input): void
+    {
+        self::assertValidInput(new StartsWith($startValue, ...$startValues), $input);
+    }
+
+    /** @param array<mixed> $startValues */
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $startValue, array $startValues, mixed $input): void
+    {
+        self::assertInvalidInput(new StartsWith($startValue, ...$startValues), $input);
+    }
+
+    /** @return iterable<array{mixed, array<mixed>, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new StartsWith('foo'), ['foo', 'bar']],
-            [new StartsWith('foo'), 'foobarbaz'],
-            [new StartsWith('foo'), 'foobazfoo'],
-            [new StartsWith('foo', 'bar'), 'barbaz'],
-            [new StartsWith('foo', 'bar'), ['bar', 'baz']],
-            [new StartsWith('1'), ['1', 2, 3]],
+            ['foo', [], ['foo', 'bar']],
+            ['foo', [], 'foobarbaz'],
+            ['foo', [], 'foobazfoo'],
+            ['foo', ['bar'], 'barbaz'],
+            ['foo', ['bar'], ['bar', 'baz']],
+            ['1', [], ['1', 2, 3]],
         ];
     }
 
-    /** @return iterable<array{StartsWith, mixed}> */
+    /** @return iterable<array{mixed, array<mixed>, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new StartsWith(123), 123],
-            [new StartsWith('foo'), ''],
-            [new StartsWith('bat'), ['foo', 'bar']],
-            [new StartsWith('foo'), 'barfaabaz'],
-            [new StartsWith('foo'), 'FOObarbaz'],
-            [new StartsWith('foo'), 'faabarbaz'],
-            [new StartsWith('foo'), 'baabazfaa'],
-            [new StartsWith('foo'), 'baafoofaa'],
-            [new StartsWith('foo', 'bar'), 'bazfoo'],
-            [new StartsWith('foo', 'bar'), ['baz', 'foo']],
-            [new StartsWith('1'), [1, '1', 3]],
-            [new StartsWith('1'), [1, 2, 3]],
+            [123, [], 123],
+            ['foo', [], ''],
+            ['bat', [], ['foo', 'bar']],
+            ['foo', [], 'barfaabaz'],
+            ['foo', [], 'FOObarbaz'],
+            ['foo', [], 'faabarbaz'],
+            ['foo', [], 'baabazfaa'],
+            ['foo', [], 'baafoofaa'],
+            ['foo', ['bar'], 'bazfoo'],
+            ['foo', ['bar'], ['baz', 'foo']],
+            ['1', [], [1, '1', 3]],
+            ['1', [], [1, 2, 3]],
         ];
     }
 }

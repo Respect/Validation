@@ -14,38 +14,54 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(Xdigit::class)]
-final class XdigitTest extends RuleTestCase
+final class XdigitTest extends TestCase
 {
-    /** @return iterable<array{Xdigit, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(string $additionalChars, mixed $input): void
+    {
+        self::assertValidInput(new Xdigit($additionalChars), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(string $additionalChars, mixed $input): void
+    {
+        self::assertInvalidInput(new Xdigit($additionalChars), $input);
+    }
+
+    /** @return iterable<array{string, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new Xdigit(), 'FFF'],
-            [new Xdigit(), '15'],
-            [new Xdigit(), 'DE12FA'],
-            [new Xdigit(), '1234567890abcdef'],
-            [new Xdigit(), 443],
-            [new Xdigit(), 0x123],
-            [new Xdigit('!@#$%^&*(){} '), '!@#$%^&*(){} abc 123'],
-            [new Xdigit("[]?+=/\\-_|\"',<>. \t\n"), "[]?+=/\\-_|\"',<>. \t \n abc 123"],
+            ['', 'FFF'],
+            ['', '15'],
+            ['', 'DE12FA'],
+            ['', '1234567890abcdef'],
+            ['', 443],
+            ['', 0x123],
+            ['!@#$%^&*(){} ', '!@#$%^&*(){} abc 123'],
+            ["[]?+=/\\-_|\"',<>. \t\n", "[]?+=/\\-_|\"',<>. \t \n abc 123"],
         ];
     }
 
-    /** @return iterable<array{Xdigit, mixed}> */
+    /** @return iterable<array{string, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new Xdigit(), ''],
-            [new Xdigit(), null],
-            [new Xdigit(), 'j'],
-            [new Xdigit(), ' '],
-            [new Xdigit(), 'Foo'],
-            [new Xdigit(), '1.5'],
+            ['', ''],
+            ['', null],
+            ['', 'j'],
+            ['', ' '],
+            ['', 'Foo'],
+            ['', '1.5'],
         ];
     }
 }

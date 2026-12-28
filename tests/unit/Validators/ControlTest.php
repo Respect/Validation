@@ -16,46 +16,58 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Control::class)]
-final class ControlTest extends RuleTestCase
+final class ControlTest extends TestCase
 {
-    /** @return iterable<array{Control, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(string $additionalChars, mixed $input): void
+    {
+        self::assertValidInput(new Control($additionalChars), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(string $additionalChars, mixed $input): void
+    {
+        self::assertInvalidInput(new Control($additionalChars), $input);
+    }
+
+    /** @return iterable<string, array{string, mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $sut = new Control();
-
         return [
-            '\n' => [$sut, "\n"],
-            '\r' => [$sut, "\r"],
-            '\t' => [$sut, "\t"],
-            '\n\r\t' => [$sut, "\n\r\t"],
-            'Ignoring all characters' => [new Control('!@#$%^&*(){} '), '!@#$%^&*(){} '],
-            'Ignoring some characters' => [new Control('[]?+=/\\-_|"\',<>. '), "[]?+=/\\-_|\"',<>. \t \n"],
+            '\n' => ['', "\n"],
+            '\r' => ['', "\r"],
+            '\t' => ['', "\t"],
+            '\n\r\t' => ['', "\n\r\t"],
+            'Ignoring all characters' => ['!@#$%^&*(){} ', '!@#$%^&*(){} '],
+            'Ignoring some characters' => ['[]?+=/\\-_|"\',<>. ', "[]?+=/\\-_|\"',<>. \t \n"],
         ];
     }
 
-    /** @return iterable<array{Control, mixed}> */
+    /** @return iterable<array-key, array{string, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $sut = new Control();
-
         return [
-            'empty parameter' => [$sut, ''],
-            '16-50' => [$sut, '16-50'],
-            'a' => [$sut, 'a'],
-            'white space' => [$sut, ' '],
-            'Foo' => [$sut, 'Foo'],
-            '12.1' => [$sut, '12.1'],
-            '"-12"' => [$sut, '-12'],
-            '-12' => [$sut, -12],
-            'alganet' => [$sut, 'alganet'],
-            'empty array parameter' => [$sut, []],
-            'object' => [$sut, new stdClass()],
+            'empty parameter' => ['', ''],
+            '16-50' => ['', '16-50'],
+            'a' => ['', 'a'],
+            'white space' => ['', ' '],
+            'Foo' => ['', 'Foo'],
+            '12.1' => ['', '12.1'],
+            '"-12"' => ['', '-12'],
+            '-12' => ['', -12],
+            'alganet' => ['', 'alganet'],
+            'empty array parameter' => ['', []],
+            'object' => ['', new stdClass()],
         ];
     }
 }

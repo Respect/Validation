@@ -13,43 +13,55 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 use function chr;
 
 #[Group('validator')]
 #[CoversClass(Printable::class)]
-final class PrintableTest extends RuleTestCase
+final class PrintableTest extends TestCase
 {
-    /** @return iterable<array{Printable, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(string $additionalChars, mixed $input): void
+    {
+        self::assertValidInput(new Printable($additionalChars), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(string $additionalChars, mixed $input): void
+    {
+        self::assertInvalidInput(new Printable($additionalChars), $input);
+    }
+
+    /** @return iterable<array{string, mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Printable();
-
         return [
-            [$validator, ' '],
-            [$validator, 'LKA#@%.54'],
-            [$validator, 'foobar'],
-            [$validator, '16-50'],
-            [$validator, '123'],
-            [$validator, 'foo bar'],
-            [$validator, '#$%&*_'],
-            [new Printable("\t\n"), "\t\n "],
-            [new Printable("\v\r"), "\v\r "],
+            ['', ' '],
+            ['', 'LKA#@%.54'],
+            ['', 'foobar'],
+            ['', '16-50'],
+            ['', '123'],
+            ['', 'foo bar'],
+            ['', '#$%&*_'],
+            ["\t\n", "\t\n "],
+            ["\v\r", "\v\r "],
         ];
     }
 
-    /** @return iterable<array{Printable, mixed}> */
+    /** @return iterable<array{string, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Printable();
-
         return [
-            [$validator, ''],
-            [$validator, null],
-            [$validator, 'foo' . chr(7) . 'bar'],
-            [$validator, 'foo' . chr(10) . 'bar'],
+            ['', ''],
+            ['', null],
+            ['', 'foo' . chr(7) . 'bar'],
+            ['', 'foo' . chr(10) . 'bar'],
         ];
     }
 }

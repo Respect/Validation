@@ -15,37 +15,53 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 use const INF;
 
 #[Group('validator')]
 #[CoversClass(Even::class)]
-final class EvenTest extends RuleTestCase
+final class EvenTest extends TestCase
 {
-    /** @return iterable<array{Even, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Even(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Even(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new Even(), 2],
-            [new Even(), -2],
-            [new Even(), 0],
-            [new Even(), 32],
+            [2],
+            [-2],
+            [0],
+            [32],
         ];
     }
 
-    /** @return iterable<array{Even, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new Even(), ''],
-            [new Even(), INF],
-            [new Even(), 2.2],
-            [new Even(), -5],
-            [new Even(), -1],
-            [new Even(), 1],
-            [new Even(), 13],
+            [''],
+            [INF],
+            [2.2],
+            [-5],
+            [-1],
+            [1],
+            [13],
         ];
     }
 }

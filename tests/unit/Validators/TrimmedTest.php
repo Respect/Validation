@@ -11,38 +11,56 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(Trimmed::class)]
-final class TrimmedTest extends RuleTestCase
+final class TrimmedTest extends TestCase
 {
-    /** @return iterable<array{Trimmed, mixed}> */
+    /** @param array<string> $trimValues */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(array $trimValues, mixed $input): void
+    {
+        self::assertValidInput(new Trimmed(...$trimValues), $input);
+    }
+
+    /** @param array<string> $trimValues */
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(array $trimValues, mixed $input): void
+    {
+        self::assertInvalidInput(new Trimmed(...$trimValues), $input);
+    }
+
+    /** @return iterable<array{array<string>, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new Trimmed(), 'foo'],
-            [new Trimmed(), 'foo bar'],
-            [new Trimmed(), "foo\tbar"],
-            [new Trimmed(), ''],
-            [new Trimmed('foo', 'bar'), 'bazqux'],
-            [new Trimmed('foo', 'bar'), 'oofbarf'],
+            [[], 'foo'],
+            [[], 'foo bar'],
+            [[], "foo\tbar"],
+            [[], ''],
+            [['foo', 'bar'], 'bazqux'],
+            [['foo', 'bar'], 'oofbarf'],
         ];
     }
 
-    /** @return iterable<array{Trimmed, mixed}> */
+    /** @return iterable<array{array<string>, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new Trimmed(), ' foo'],
-            [new Trimmed(), "foo\t"],
-            [new Trimmed(), "\u{200B}foo"],
-            [new Trimmed(), "foo\u{FEFF}"],
-            [new Trimmed(), 123],
-            [new Trimmed('foo', 'bar'), 'foobaz'],
-            [new Trimmed('foo', 'bar'), 'bazbar'],
-            [new Trimmed('foo', 'bar'), 'barbazfoo'],
+            [[], ' foo'],
+            [[], "foo\t"],
+            [[], "\u{200B}foo"],
+            [[], "foo\u{FEFF}"],
+            [[], 123],
+            [['foo', 'bar'], 'foobaz'],
+            [['foo', 'bar'], 'bazbar'],
+            [['foo', 'bar'], 'barbazfoo'],
         ];
     }
 }

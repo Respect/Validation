@@ -16,43 +16,55 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(Space::class)]
-final class SpaceTest extends RuleTestCase
+final class SpaceTest extends TestCase
 {
-    /** @return iterable<array{Space, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(string $additionalChars, mixed $input): void
+    {
+        self::assertValidInput(new Space($additionalChars), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(string $additionalChars, mixed $input): void
+    {
+        self::assertInvalidInput(new Space($additionalChars), $input);
+    }
+
+    /** @return iterable<string, array{string, mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $sut = new Space();
-
         return [
-            'new line' => [$sut, "\n"],
-            '1 space' => [$sut, ' '],
-            '4 spaces' => [$sut, '    '],
-            'tab' => [$sut, "\t"],
-            '2 spaces' => [$sut, '  '],
-            'characters "!@#$%^&*(){} "' => [new Space('!@#$%^&*(){}'), '!@#$%^&*(){} '],
-            'characters "[]?+=/\\-_|\"\',<>. \t \n "' => [new Space('[]?+=/\\-_|"\',<>.'), "[]?+=/\\-_|\"',<>. \t \n "],
+            'new line' => ['', "\n"],
+            '1 space' => ['', ' '],
+            '4 spaces' => ['', '    '],
+            'tab' => ['', "\t"],
+            '2 spaces' => ['', '  '],
+            'characters "!@#$%^&*(){} "' => ['!@#$%^&*(){}', '!@#$%^&*(){} '],
+            'characters "[]?+=/\\-_|\"\',<>. \t \n "' => ['[]?+=/\\-_|"\',<>.', "[]?+=/\\-_|\"',<>. \t \n "],
         ];
     }
 
-    /** @return iterable<array{Space, mixed}> */
+    /** @return iterable<string, array{string, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $sut = new Space();
-
         return [
-            'string empty' => [$sut, ''],
-            'string 16-56' => [$sut, '16-50'],
-            'string a' => [$sut, 'a'],
-            'string Foo' => [$sut, 'Foo'],
-            'string negative float' => [$sut, '12.1'],
-            'string negative number' => [$sut, '-12'],
-            'negative number ' => [$sut, -12],
-            'underline' => [$sut, '_'],
+            'string empty' => ['', ''],
+            'string 16-56' => ['', '16-50'],
+            'string a' => ['', 'a'],
+            'string Foo' => ['', 'Foo'],
+            'string negative float' => ['', '12.1'],
+            'string negative number' => ['', '-12'],
+            'negative number ' => ['', -12],
+            'underline' => ['', '_'],
         ];
     }
 }

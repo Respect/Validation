@@ -14,40 +14,52 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Falsy::class)]
-final class FalsyTest extends RuleTestCase
+final class FalsyTest extends TestCase
 {
-    /** @return iterable<array{Falsy, mixed}> */
-    public static function providerForInvalidInput(): iterable
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
     {
-        $validator = new Falsy();
+        self::assertValidInput(new Falsy(), $input);
+    }
 
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Falsy(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
+    public static function providerForValidInput(): iterable
+    {
         return [
-            [$validator, 1],
-            [$validator, ' oi'],
-            [$validator, [5]],
-            [$validator, [0]],
-            [$validator, new stdClass()],
-            [$validator, '    '],
-            [$validator, "\n"],
+            [''],
+            [false],
+            [null],
+            [[]],
         ];
     }
 
-    /** @return iterable<array{Falsy, mixed}> */
-    public static function providerForValidInput(): iterable
+    /** @return iterable<array{mixed}> */
+    public static function providerForInvalidInput(): iterable
     {
-        $validator = new Falsy();
-
         return [
-            [$validator, ''],
-            [$validator, false],
-            [$validator, null],
-            [$validator, []],
+            [1],
+            [' oi'],
+            [[5]],
+            [[0]],
+            [new stdClass()],
+            ['    '],
+            ["\n"],
         ];
     }
 }

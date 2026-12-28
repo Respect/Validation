@@ -14,40 +14,52 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use SplFileInfo;
 use SplFileObject;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Executable::class)]
-final class ExecutableTest extends RuleTestCase
+final class ExecutableTest extends TestCase
 {
-    /** @return iterable<array{Executable, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Executable(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Executable(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Executable();
-
         return [
-            [$validator, 'tests/fixtures/executable'],
-            [$validator, new SplFileInfo('tests/fixtures/executable')],
-            [$validator, new SplFileObject('tests/fixtures/executable')],
+            ['tests/fixtures/executable'],
+            [new SplFileInfo('tests/fixtures/executable')],
+            [new SplFileObject('tests/fixtures/executable')],
         ];
     }
 
-    /** @return iterable<array{Executable, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Executable();
-
         return [
-            [$validator, []],
-            [$validator, new stdClass()],
-            [$validator, null],
-            [$validator, 'tests/fixtures/valid-image.gif'],
-            [$validator, new SplFileInfo('tests/fixtures/valid-image.jpg')],
-            [$validator, new SplFileObject('tests/fixtures/valid-image.png')],
+            [[]],
+            [new stdClass()],
+            [null],
+            ['tests/fixtures/valid-image.gif'],
+            [new SplFileInfo('tests/fixtures/valid-image.jpg')],
+            [new SplFileObject('tests/fixtures/valid-image.png')],
         ];
     }
 }

@@ -13,38 +13,54 @@ namespace Respect\Validation\Validators;
 
 use ArrayObject;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Identical::class)]
-final class IdenticalTest extends RuleTestCase
+final class IdenticalTest extends TestCase
 {
-    /** @return iterable<array{Identical, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $compareTo, mixed $input): void
+    {
+        self::assertValidInput(new Identical($compareTo), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $compareTo, mixed $input): void
+    {
+        self::assertInvalidInput(new Identical($compareTo), $input);
+    }
+
+    /** @return iterable<array{mixed, mixed}> */
     public static function providerForValidInput(): iterable
     {
         $object = new stdClass();
 
         return [
-            [new Identical('foo'), 'foo'],
-            [new Identical([]), []],
-            [new Identical($object), $object],
-            [new Identical(10), 10],
-            [new Identical(10.0), 10.0],
+            ['foo', 'foo'],
+            [[], []],
+            [$object, $object],
+            [10, 10],
+            [10.0, 10.0],
         ];
     }
 
-    /** @return iterable<array{Identical, mixed}> */
+    /** @return iterable<array{mixed, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new Identical(2), new ArrayObject([1, 2])],
-            [new Identical(42), '42'],
-            [new Identical('foo'), 'bar'],
-            [new Identical([1]), []],
-            [new Identical(new stdClass()), new stdClass()],
-            [new Identical(10), 10.0],
+            [2, new ArrayObject([1, 2])],
+            [42, '42'],
+            ['foo', 'bar'],
+            [[1], []],
+            [new stdClass(), new stdClass()],
+            [10, 10.0],
         ];
     }
 }

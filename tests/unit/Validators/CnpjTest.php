@@ -15,66 +15,78 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(Cnpj::class)]
-final class CnpjTest extends RuleTestCase
+final class CnpjTest extends TestCase
 {
-    /** @return iterable<array{Cnpj, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Cnpj(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Cnpj(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Cnpj();
-
         return [
-            [$validator, '32.063.364/0001-07'],
-            [$validator, '24.663.454/0001-00'],
-            [$validator, '57.535.083/0001-30'],
-            [$validator, '24.760.428/0001-09'],
-            [$validator, '27.355.204/0001-00'],
-            [$validator, '36.310.327/0001-07'],
-            [$validator, '12.ABC.345/01DE-35'],
-            [$validator, '12.ABC.345/01DE_35'],
-            [$validator, '38175021000110'],
-            [$validator, '37550610000179'],
-            [$validator, '12774546000189'],
-            [$validator, '77456211000168'],
-            [$validator, '02023077000102'],
-            [$validator, '12ABC34501DE35'],
+            ['32.063.364/0001-07'],
+            ['24.663.454/0001-00'],
+            ['57.535.083/0001-30'],
+            ['24.760.428/0001-09'],
+            ['27.355.204/0001-00'],
+            ['36.310.327/0001-07'],
+            ['12.ABC.345/01DE-35'],
+            ['12.ABC.345/01DE_35'],
+            ['38175021000110'],
+            ['37550610000179'],
+            ['12774546000189'],
+            ['77456211000168'],
+            ['02023077000102'],
+            ['12ABC34501DE35'],
         ];
     }
 
-    /** @return iterable<array{Cnpj, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Cnpj();
-
         return [
-            [$validator, '12.345.678/9012-34'],
-            [$validator, '11.111.111/1111-11'],
-            [$validator, '00000000000000'],
-            [$validator, '11111111111111'],
-            [$validator, '22222222222222'],
-            [$validator, '33333333333333'],
-            [$validator, '44444444444444'],
-            [$validator, '55555555555555'],
-            [$validator, '66666666666666'],
-            [$validator, '77777777777777'],
-            [$validator, '88888888888888'],
-            [$validator, '99999999999999'],
-            [$validator, '12345678900123'],
-            [$validator, '99299929384987'],
-            [$validator, '84434895894444'],
-            [$validator, '44242340000000'],
-            [$validator, '1'],
-            [$validator, '22'],
-            [$validator, '123'],
-            [$validator, '992999999999929384'],
-            [$validator, '99-010-0.'],
-            [$validator, null],
-            [$validator, '12ABC34501DE00'],
-            [$validator, '12ABC34501DEFG'],
+            ['12.345.678/9012-34'],
+            ['11.111.111/1111-11'],
+            ['00000000000000'],
+            ['11111111111111'],
+            ['22222222222222'],
+            ['33333333333333'],
+            ['44444444444444'],
+            ['55555555555555'],
+            ['66666666666666'],
+            ['77777777777777'],
+            ['88888888888888'],
+            ['99999999999999'],
+            ['12345678900123'],
+            ['99299929384987'],
+            ['84434895894444'],
+            ['44242340000000'],
+            ['1'],
+            ['22'],
+            ['123'],
+            ['992999999999929384'],
+            ['99-010-0.'],
+            [null],
+            ['12ABC34501DE00'],
+            ['12ABC34501DEFG'],
         ];
     }
 }

@@ -16,41 +16,53 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Spaced::class)]
-final class SpacedTest extends RuleTestCase
+final class SpacedTest extends TestCase
 {
-    /** @return iterable<array{Spaced, mixed}> */
-    public static function providerForInvalidInput(): iterable
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
     {
-        $validator = new Spaced();
+        self::assertValidInput(new Spaced(), $input);
+    }
 
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Spaced(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
+    public static function providerForValidInput(): iterable
+    {
         return [
-            [$validator, ''],
-            [$validator, null],
-            [$validator, 0],
-            [$validator, 'wpoiur'],
-            [$validator, 'Foo'],
-            [$validator, []],
-            [$validator, new stdClass()],
+            [' '],
+            ['w poiur'],
+            ['      '],
+            ["Foo\nBar"],
+            ["Foo\tBar"],
         ];
     }
 
-    /** @return iterable<array{Spaced, mixed}> */
-    public static function providerForValidInput(): iterable
+    /** @return iterable<array{mixed}> */
+    public static function providerForInvalidInput(): iterable
     {
-        $validator = new Spaced();
-
         return [
-            [$validator, ' '],
-            [$validator, 'w poiur'],
-            [$validator, '      '],
-            [$validator, "Foo\nBar"],
-            [$validator, "Foo\tBar"],
+            [''],
+            [null],
+            [0],
+            ['wpoiur'],
+            ['Foo'],
+            [[]],
+            [new stdClass()],
         ];
     }
 }

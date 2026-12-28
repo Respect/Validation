@@ -13,8 +13,10 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use SplFileInfo;
 use SplFileObject;
 
@@ -22,33 +24,43 @@ use function tmpfile;
 
 #[Group('validator')]
 #[CoversClass(SymbolicLink::class)]
-final class SymbolicLinkTest extends RuleTestCase
+final class SymbolicLinkTest extends TestCase
 {
-    /** @return iterable<array{SymbolicLink, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new SymbolicLink(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new SymbolicLink(), $input);
+    }
+
+    /** @return iterable<string, array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $sut = new SymbolicLink();
-
         return [
-            'filename' => [$sut, 'tests/fixtures/symbolic-link'],
-            'SplFileInfo' => [$sut, new SplFileInfo('tests/fixtures/symbolic-link')],
-            'SplFileObject' => [$sut, new SplFileObject('tests/fixtures/symbolic-link')],
+            'filename' => ['tests/fixtures/symbolic-link'],
+            'SplFileInfo' => [new SplFileInfo('tests/fixtures/symbolic-link')],
+            'SplFileObject' => [new SplFileObject('tests/fixtures/symbolic-link')],
         ];
     }
 
-    /** @return iterable<array{SymbolicLink, mixed}> */
+    /** @return iterable<string, array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $sut = new SymbolicLink();
-
         return [
-            'no existing filename' => [$sut, 'tests/fixtures/non-existing-symbolic-link'],
-            'no existing SplFileInfo' => [$sut, new SplFileInfo('tests/fixtures/non-existing-symbolic-link')],
-            'bool true' => [$sut, true],
-            'bool false' => [$sut, false],
-            'empty string' => [$sut, ''],
-            'array' => [$sut, []],
-            'resource' => [$sut, tmpfile()],
+            'no existing filename' => ['tests/fixtures/non-existing-symbolic-link'],
+            'no existing SplFileInfo' => [new SplFileInfo('tests/fixtures/non-existing-symbolic-link')],
+            'bool true' => [true],
+            'bool false' => [false],
+            'empty string' => [''],
+            'array' => [[]],
+            'resource' => [tmpfile()],
         ];
     }
 }

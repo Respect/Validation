@@ -19,14 +19,14 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
-use Respect\Validation\Test\RuleTestCase;
+use Respect\Validation\Test\TestCase;
 
 use function date_default_timezone_get;
 use function date_default_timezone_set;
 
 #[Group('validator')]
 #[CoversClass(DateTime::class)]
-final class DateTimeTest extends RuleTestCase
+final class DateTimeTest extends TestCase
 {
     #[Test]
     #[DataProvider('providerForDateTimeWithTimezone')]
@@ -58,50 +58,92 @@ final class DateTimeTest extends RuleTestCase
         ];
     }
 
-    /** @return iterable<array{DateTime, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new DateTime(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForValidInputWithFormat')]
+    public function should_validate_valid_input_with_format(string $format, mixed $input): void
+    {
+        self::assertValidInput(new DateTime($format), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new DateTime(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInputWithFormat')]
+    public function should_validate_invalid_input_with_format(string $format, mixed $input): void
+    {
+        self::assertInvalidInput(new DateTime($format), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new DateTime(), 'now'],
-            [new DateTime(), 'today'],
-            [new DateTime(), 'tomorrow'],
-            [new DateTime(), 'yesterday'],
-            [new DateTime(), '+1 day'],
-            [new DateTime(), 'next Thursday'],
-            [new DateTime(), '+1 week 2 days 4 hours 2 seconds'],
-            [new DateTime(), 2018],
-            [new DateTime(), new DateTimeMutable()],
-            [new DateTime(), new DateTimeImmutable()],
-            [new DateTime('Y-m-d'), '2009-09-09'],
-            [new DateTime('d/m/Y'), '23/05/1987'],
-            [new DateTime('c'), '2004-02-12T15:19:21+00:00'],
-            [new DateTime('r'), 'Thu, 29 Dec 2005 01:02:03 +0000'],
-            [new DateTime('U'), 1464658596],
-            [new DateTime('h'), 6],
-            [new DateTime('Ym'), 202305],
-            [new DateTime(DateTimeInterface::RFC3339), '2018-02-23T12:00:00+00:00'],
-            [new DateTime(DateTimeInterface::RFC3339_EXTENDED), '2024-02-04T14:14:47.000+00:00'],
+            ['now'],
+            ['today'],
+            ['tomorrow'],
+            ['yesterday'],
+            ['+1 day'],
+            ['next Thursday'],
+            ['+1 week 2 days 4 hours 2 seconds'],
+            [2018],
+            [new DateTimeMutable()],
+            [new DateTimeImmutable()],
         ];
     }
 
-    /** @return iterable<array{DateTime, mixed}> */
+    /** @return iterable<array{string, mixed}> */
+    public static function providerForValidInputWithFormat(): iterable
+    {
+        return [
+            ['Y-m-d', '2009-09-09'],
+            ['d/m/Y', '23/05/1987'],
+            ['c', '2004-02-12T15:19:21+00:00'],
+            ['r', 'Thu, 29 Dec 2005 01:02:03 +0000'],
+            ['U', 1464658596],
+            ['h', 6],
+            ['Ym', 202305],
+            [DateTimeInterface::RFC3339, '2018-02-23T12:00:00+00:00'],
+            [DateTimeInterface::RFC3339_EXTENDED, '2024-02-04T14:14:47.000+00:00'],
+        ];
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new DateTime(), 'not-a-date'],
-            [new DateTime(), []],
-            [new DateTime(), true],
-            [new DateTime(), false],
-            [new DateTime(), null],
-            [new DateTime(), ''],
-            [new DateTime('Y-m-d'), '2009-12-00'],
-            [new DateTime('Y-m-d'), '2018-02-29'],
-            [new DateTime('h'), 24],
-            [new DateTime('c'), new DateTimeMutable()],
-            [new DateTime('c'), new DateTimeImmutable()],
-            [new DateTime('Y-m-d H:i:s'), '21-3-123:12:01'],
-            [new DateTime(DateTimeInterface::RFC3339_EXTENDED), '2005-12-30T01:02:03Z'],
-            [new DateTime(DateTimeInterface::RFC3339_EXTENDED), '1937-01-01T12:00:27.87+00:20'],
+            ['not-a-date'],
+            [[]],
+            [true],
+            [false],
+            [null],
+            [''],
+        ];
+    }
+
+    /** @return iterable<array{string, mixed}> */
+    public static function providerForInvalidInputWithFormat(): iterable
+    {
+        return [
+            ['Y-m-d', '2009-12-00'],
+            ['Y-m-d', '2018-02-29'],
+            ['h', 24],
+            ['c', new DateTimeMutable()],
+            ['c', new DateTimeImmutable()],
+            ['Y-m-d H:i:s', '21-3-123:12:01'],
+            [DateTimeInterface::RFC3339_EXTENDED, '2005-12-30T01:02:03Z'],
+            [DateTimeInterface::RFC3339_EXTENDED, '1937-01-01T12:00:27.87+00:20'],
         ];
     }
 }

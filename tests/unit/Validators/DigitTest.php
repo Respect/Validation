@@ -13,48 +13,64 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(Digit::class)]
-final class DigitTest extends RuleTestCase
+final class DigitTest extends TestCase
 {
-    /** @return iterable<array{Digit, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(string $additionalChars, mixed $input): void
+    {
+        self::assertValidInput(new Digit($additionalChars), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(string $additionalChars, mixed $input): void
+    {
+        self::assertInvalidInput(new Digit($additionalChars), $input);
+    }
+
+    /** @return iterable<string, array{string, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            'positive integer' => [new Digit(), 165],
-            'positive string-integer' => [new Digit(), '01650'],
-            'positive string-integer with one exception' => [new Digit('-'), '16-50'],
-            'positive string-integer with multiple exceptions' => [new Digit('.-'), '16-5.0'],
-            'only exceptions' => [new Digit('!@#$%^&*(){}'), '!@#$%^&*(){}'],
-            'multiple exceptions' => [new Digit('.', '-'), '012.071.070-69'],
-            'float' => [new Digit(), 1.0],
-            'boolean true' => [new Digit(), true],
-            'octal' => [new Digit(), 01],
-            'string-octal' => [new Digit(), '01'],
+            'positive integer' => ['', 165],
+            'positive string-integer' => ['', '01650'],
+            'positive string-integer with one exception' => ['-', '16-50'],
+            'positive string-integer with multiple exceptions' => ['.-', '16-5.0'],
+            'only exceptions' => ['!@#$%^&*(){}', '!@#$%^&*(){}'],
+            'multiple exceptions' => ['.-', '012.071.070-69'],
+            'float' => ['', 1.0],
+            'boolean true' => ['', true],
+            'octal' => ['', 01],
+            'string-octal' => ['', '01'],
         ];
     }
 
-    /** @return iterable<array{Digit, mixed}> */
+    /** @return iterable<string, array{string, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            'empty' => [new Digit(), ''],
-            'with spaces' => [new Digit(), '16 50'],
-            'with tabs' => [new Digit(), "1\t1"],
-            'with newlines' => [new Digit(), "1\n1"],
-            'null' => [new Digit(), null],
-            'with non-numeric' => [new Digit(), '16-50'],
-            'alphabetic' => [new Digit(), 'a'],
-            'alphanumeric' => [new Digit(), 'a1'],
-            'negative integer' => [new Digit(), -12],
-            'negative string-integer' => [new Digit(), '-12'],
-            'float-string' => [new Digit(), '1.0'],
-            'negative float' => [new Digit(), -1.1],
-            'negative string-float' => [new Digit(), '-1.1'],
-            'boolean false' => [new Digit(), false],
+            'empty' => ['', ''],
+            'with spaces' => ['', '16 50'],
+            'with tabs' => ['', "1\t1"],
+            'with newlines' => ['', "1\n1"],
+            'null' => ['', null],
+            'with non-numeric' => ['', '16-50'],
+            'alphabetic' => ['', 'a'],
+            'alphanumeric' => ['', 'a1'],
+            'negative integer' => ['', -12],
+            'negative string-integer' => ['', '-12'],
+            'float-string' => ['', '1.0'],
+            'negative float' => ['', -1.1],
+            'negative string-float' => ['', '-1.1'],
+            'boolean false' => ['', false],
         ];
     }
 }

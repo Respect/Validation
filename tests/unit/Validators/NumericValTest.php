@@ -15,39 +15,51 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(NumericVal::class)]
-final class NumericValTest extends RuleTestCase
+final class NumericValTest extends TestCase
 {
-    /** @return iterable<array{NumericVal, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new NumericVal(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new NumericVal(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $numericVal = new NumericVal();
-
         return [
-            [$numericVal, 164],
-            [$numericVal, 165.0],
-            [$numericVal, -165],
-            [$numericVal, '165'],
-            [$numericVal, '165.0'],
-            [$numericVal, '+165.0'],
+            [164],
+            [165.0],
+            [-165],
+            ['165'],
+            ['165.0'],
+            ['+165.0'],
         ];
     }
 
-    /** @return iterable<array{NumericVal, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $numericVal = new NumericVal();
-
         return [
-            [$numericVal, ''],
-            [$numericVal, null],
-            [$numericVal, 'a'],
-            [$numericVal, ' '],
-            [$numericVal, 'Foo'],
+            [''],
+            [null],
+            ['a'],
+            [' '],
+            ['Foo'],
         ];
     }
 }

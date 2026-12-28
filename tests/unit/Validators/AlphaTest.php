@@ -13,44 +13,60 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Alpha::class)]
-final class AlphaTest extends RuleTestCase
+final class AlphaTest extends TestCase
 {
-    /** @return iterable<string, array{Alpha, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(string $additionalChars, mixed $input): void
+    {
+        self::assertValidInput(new Alpha($additionalChars), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(string $additionalChars, mixed $input): void
+    {
+        self::assertInvalidInput(new Alpha($additionalChars), $input);
+    }
+
+    /** @return iterable<string, array{string, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            'alphabetic' => [new Alpha(), 'alganet'],
-            'alphabetic with one exception' => [new Alpha('.'), 'google.com'],
-            'alphabetic with multiple exceptions' => [new Alpha('0-9'), '0alg-anet9'],
-            'non-alphabetic with only exceptions' => [new Alpha('!@#$%^&*(){}'), '!@#$%^&*(){}'],
-            'multiple characters to ignore' => [new Alpha('-', ' '), 'a-b c'],
+            'alphabetic' => ['', 'alganet'],
+            'alphabetic with one exception' => ['.', 'google.com'],
+            'alphabetic with multiple exceptions' => ['0-9', '0alg-anet9'],
+            'non-alphabetic with only exceptions' => ['!@#$%^&*(){}', '!@#$%^&*(){}'],
+            'multiple characters to ignore' => ['- ', 'a-b c'],
         ];
     }
 
-    /** @return iterable<string, array{Alpha, mixed}> */
+    /** @return iterable<string, array{string, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            'empty string' => [new Alpha(), ''],
-            'symbols' => [new Alpha(), '@#$'],
-            'underscore' => [new Alpha(), '_'],
-            'non ASCII chars' => [new Alpha(), 'dgç'],
-            'alphanumeric' => [new Alpha(), '122al'],
-            'digits as string' => [new Alpha(), '122'],
-            'integers' => [new Alpha(), 11123],
-            'zero' => [new Alpha(), 0],
-            'null' => [new Alpha(), null],
-            'object' => [new Alpha(), new stdClass()],
-            'array' => [new Alpha(), []],
-            'newline' => [new Alpha(), "\nabc"],
-            'tab' => [new Alpha(), "\tdef"],
-            'alphabetic with spaces' => [new Alpha(), 'alganet alganet'],
+            'empty string' => ['', ''],
+            'symbols' => ['', '@#$'],
+            'underscore' => ['', '_'],
+            'non ASCII chars' => ['', 'dgç'],
+            'alphanumeric' => ['', '122al'],
+            'digits as string' => ['', '122'],
+            'integers' => ['', 11123],
+            'zero' => ['', 0],
+            'null' => ['', null],
+            'object' => ['', new stdClass()],
+            'array' => ['', []],
+            'newline' => ['', "\nabc"],
+            'tab' => ['', "\tdef"],
+            'alphabetic with spaces' => ['', 'alganet alganet'],
         ];
     }
 }

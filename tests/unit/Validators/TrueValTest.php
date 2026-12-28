@@ -14,49 +14,61 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(TrueVal::class)]
-final class TrueValTest extends RuleTestCase
+final class TrueValTest extends TestCase
 {
-    /** @return iterable<array{TrueVal, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new TrueVal(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new TrueVal(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new TrueVal();
-
         return [
-            [$validator, true],
-            [$validator, 1],
-            [$validator, '1'],
-            [$validator, 'true'],
-            [$validator, 'on'],
-            [$validator, 'yes'],
-            [$validator, 'TRUE'],
-            [$validator, 'ON'],
-            [$validator, 'YES'],
-            [$validator, 'True'],
-            [$validator, 'On'],
-            [$validator, 'Yes'],
+            [true],
+            [1],
+            ['1'],
+            ['true'],
+            ['on'],
+            ['yes'],
+            ['TRUE'],
+            ['ON'],
+            ['YES'],
+            ['True'],
+            ['On'],
+            ['Yes'],
         ];
     }
 
-    /** @return iterable<array{TrueVal, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new TrueVal();
-
         return [
-            [$validator, false],
-            [$validator, 0],
-            [$validator, 0.5],
-            [$validator, 2],
-            [$validator, '0'],
-            [$validator, 'false'],
-            [$validator, 'off'],
-            [$validator, 'no'],
-            [$validator, 'truth'],
+            [false],
+            [0],
+            [0.5],
+            [2],
+            ['0'],
+            ['false'],
+            ['off'],
+            ['no'],
+            ['truth'],
         ];
     }
 }

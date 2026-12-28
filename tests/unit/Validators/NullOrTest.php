@@ -12,42 +12,59 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use Respect\Validation\Test\Validators\Stub;
+use Respect\Validation\Validator;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(NullOr::class)]
-final class NullOrTest extends RuleTestCase
+final class NullOrTest extends TestCase
 {
-    /** @return iterable<string, array{NullOr, mixed}> */
-    public static function providerForValidInput(): iterable
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(Validator $wrapped, mixed $input): void
     {
-        yield 'null with passing rule' => [new NullOr(Stub::pass(1)), null];
-        yield 'null with failing rule' => [new NullOr(Stub::fail(1)), null];
-        yield 'not null with passing rule' => [new NullOr(Stub::pass(1)), 42];
+        self::assertValidInput(new NullOr($wrapped), $input);
     }
 
-    /** @return iterable<array{NullOr, mixed}> */
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(Validator $wrapped, mixed $input): void
+    {
+        self::assertInvalidInput(new NullOr($wrapped), $input);
+    }
+
+    /** @return iterable<string, array{Validator, mixed}> */
+    public static function providerForValidInput(): iterable
+    {
+        yield 'null with passing rule' => [Stub::pass(1), null];
+        yield 'null with failing rule' => [Stub::fail(1), null];
+        yield 'not null with passing rule' => [Stub::pass(1), 42];
+    }
+
+    /** @return iterable<array{Validator, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        yield [new NullOr(Stub::fail(1)), ''];
-        yield [new NullOr(Stub::fail(1)), ''];
-        yield [new NullOr(Stub::fail(1)), 1];
-        yield [new NullOr(Stub::fail(1)), []];
-        yield [new NullOr(Stub::fail(1)), ' '];
-        yield [new NullOr(Stub::fail(1)), 0];
-        yield [new NullOr(Stub::fail(1)), '0'];
-        yield [new NullOr(Stub::fail(1)), 0];
-        yield [new NullOr(Stub::fail(1)), '0.0'];
-        yield [new NullOr(Stub::fail(1)), false];
-        yield [new NullOr(Stub::fail(1)), ['']];
-        yield [new NullOr(Stub::fail(1)), [' ']];
-        yield [new NullOr(Stub::fail(1)), [0]];
-        yield [new NullOr(Stub::fail(1)), ['0']];
-        yield [new NullOr(Stub::fail(1)), [false]];
-        yield [new NullOr(Stub::fail(1)), [[''], [0]]];
-        yield [new NullOr(Stub::fail(1)), new stdClass()];
+        yield [Stub::fail(1), ''];
+        yield [Stub::fail(1), ''];
+        yield [Stub::fail(1), 1];
+        yield [Stub::fail(1), []];
+        yield [Stub::fail(1), ' '];
+        yield [Stub::fail(1), 0];
+        yield [Stub::fail(1), '0'];
+        yield [Stub::fail(1), 0];
+        yield [Stub::fail(1), '0.0'];
+        yield [Stub::fail(1), false];
+        yield [Stub::fail(1), ['']];
+        yield [Stub::fail(1), [' ']];
+        yield [Stub::fail(1), [0]];
+        yield [Stub::fail(1), ['0']];
+        yield [Stub::fail(1), [false]];
+        yield [Stub::fail(1), [[''], [0]]];
+        yield [Stub::fail(1), new stdClass()];
     }
 }

@@ -14,45 +14,57 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Negative::class)]
-final class NegativeTest extends RuleTestCase
+final class NegativeTest extends TestCase
 {
-    /** @return iterable<array{Negative, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Negative(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Negative(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Negative();
-
         return [
-            [$validator, '-1.44'],
-            [$validator, -1e-5],
-            [$validator, -10],
+            ['-1.44'],
+            [-1e-5],
+            [-10],
         ];
     }
 
-    /** @return iterable<array{Negative, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Negative();
-
         return [
-            [$validator, ''],
-            [$validator, []],
-            [$validator, new stdClass()],
-            [$validator, 0],
-            [$validator, -0],
-            [$validator, null],
-            [$validator, 'a'],
-            [$validator, ' '],
-            [$validator, 'Foo'],
-            [$validator, 16],
-            [$validator, '165'],
-            [$validator, 123456],
-            [$validator, 1e10],
+            [''],
+            [[]],
+            [new stdClass()],
+            [0],
+            [-0],
+            [null],
+            ['a'],
+            [' '],
+            ['Foo'],
+            [16],
+            ['165'],
+            [123456],
+            [1e10],
         ];
     }
 }

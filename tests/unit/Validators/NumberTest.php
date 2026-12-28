@@ -14,8 +14,10 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 use function acos;
@@ -27,39 +29,49 @@ use const PHP_INT_MAX;
 
 #[Group('validator')]
 #[CoversClass(Number::class)]
-final class NumberTest extends RuleTestCase
+final class NumberTest extends TestCase
 {
-    /** @return iterable<array{Number, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Number(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Number(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Number();
-
         return [
-            [$validator, '42'],
-            [$validator, 123456],
-            [$validator, 0.00000000001],
-            [$validator, '0.5'],
-            [$validator, PHP_INT_MAX],
-            [$validator, -PHP_INT_MAX],
-            [$validator, INF],
-            [$validator, -INF],
+            ['42'],
+            [123456],
+            [0.00000000001],
+            ['0.5'],
+            [PHP_INT_MAX],
+            [-PHP_INT_MAX],
+            [INF],
+            [-INF],
         ];
     }
 
-    /** @return iterable<array{Number, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Number();
-
         return [
-            [$validator, acos(1.01)],
-            [$validator, sqrt(-1)],
-            [$validator, NAN],
-            [$validator, -NAN],
-            [$validator, false],
-            [$validator, true],
-            [$validator, []],
-            [$validator, new stdClass()],
+            [acos(1.01)],
+            [sqrt(-1)],
+            [NAN],
+            [-NAN],
+            [false],
+            [true],
+            [[]],
+            [new stdClass()],
         ];
     }
 }

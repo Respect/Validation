@@ -76,15 +76,19 @@ final readonly class HelloWorld extends Simple
 
 ### Creating unit tests
 
-Finally, we need to test if everything is running smoothly. We have `RuleTestCase`
-that makes it easier to test validators, but feel free to use
-`PHPUnit\Framework\TestCase` if you want or if you need it.
+Finally, we need to test if everything is running smoothly. Extend
+`Respect\Validation\Test\TestCase`, which builds on PHPUnit's
+`PHPUnit\Framework\TestCase` with assertion helpers for validators:
 
-The `RuleTestCase` extends PHPUnit's `PHPUnit\Framework\TestCase` class with
-conventional [data provider][] methods:
+- `self::assertValidInput(Validator $validator, mixed $input)`: asserts that
+  the validator passes on the input
+- `self::assertInvalidInput(Validator $validator, mixed $input)`: asserts that
+  the validator does not pass on the input
 
-- `providerForValidInput`: Will test when `validate()` should return `true`
-- `providerForInvalidInput`: Will test when `validate()` should return `false`
+Each test case is built independently: construct your validator inside the
+test method, and let the [data provider][] feed it with the inputs and the
+constructor arguments. That keeps your tests debuggable from your IDE, and
+the validator configurations visible in the code coverage.
 
 ```php
 <?php
@@ -100,33 +104,58 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(HelloWorld::class)]
-final class HelloWorldTest extends RuleTestCase
+final class HelloWorldTest extends TestCase
 {
-    /** @return array<array{HelloWorld, mixed}> */
-    public static function providerForValidInput(): iterable
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
     {
-        yield [new HelloWorld(), 'Hello World'];
+        self::assertValidInput(new HelloWorld(), $input);
     }
 
-    /** @return array<array{HelloWorld, mixed}> */
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new HelloWorld(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
+    public static function providerForValidInput(): iterable
+    {
+        return [
+            ['Hello World'],
+        ];
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new HelloWorld();
-
-        yield [$validator, 'Not a hello'];
-        yield [$validator, 'Hello darkness, my old friend'];
-        yield [$validator, 'Hello is it me you\'re looking for?'];
+        return [
+            ['Not a hello'],
+            ['Hello darkness, my old friend'],
+            ['Hello is it me you\'re looking for?'],
+        ];
     }
 }
 ```
 
-If the constructor of your validator accepts arguments you may create specific tests
-for it other than what is covered by `RuleTestCase`.
+If the constructor of your validator accepts arguments, pass them through
+the data provider as well, and build the validator inside the test method.
+Do not pass the default values of optional constructor arguments through
+the provider, though: rows that rely on the defaults exercise the default
+construction, so give them their own provider and test (for example,
+`providerForValidInputWithFormat` building `new Date($format)` next to
+`providerForValidInput` building `new Date()`). If your validator needs
+more specific scenarios than a plain pass/fail assertion, write dedicated
+test methods for them.
 
 ### Helping us a little bit more
 

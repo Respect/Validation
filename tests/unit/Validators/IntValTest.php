@@ -15,60 +15,72 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 use const PHP_INT_MAX;
 
 #[Group('validator')]
 #[CoversClass(IntVal::class)]
-final class IntValTest extends RuleTestCase
+final class IntValTest extends TestCase
 {
-    /** @return iterable<array{IntVal, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new IntVal(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new IntVal(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new IntVal();
-
         return [
-            [$validator, 16],
-            [$validator, '165'],
-            [$validator, 123456],
-            [$validator, PHP_INT_MAX],
-            [$validator, '06'],
-            [$validator, '09'],
-            [$validator, '0'],
-            [$validator, '00'],
-            [$validator, 0b101010],
-            [$validator, 0x2a],
-            [$validator, '089'],
-            [$validator, -42],
-            [$validator, '-42'],
-            [$validator, '-042'],
+            [16],
+            ['165'],
+            [123456],
+            [PHP_INT_MAX],
+            ['06'],
+            ['09'],
+            ['0'],
+            ['00'],
+            [0b101010],
+            [0x2a],
+            ['089'],
+            [-42],
+            ['-42'],
+            ['-042'],
         ];
     }
 
-    /** @return iterable<array{IntVal, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new IntVal();
-
         return [
-            [$validator, ''],
-            [$validator, new stdClass()],
-            [$validator, []],
-            [$validator, null],
-            [$validator, 'a'],
-            [$validator, '1.0'],
-            [$validator, 1.0],
-            [$validator, ' '],
-            [$validator, true],
-            [$validator, false],
-            [$validator, 'Foo'],
-            [$validator, '1.44'],
-            [$validator, 1e-5],
-            [$validator, '089ab'],
-            [$validator, "42\n"],
+            [''],
+            [new stdClass()],
+            [[]],
+            [null],
+            ['a'],
+            ['1.0'],
+            [1.0],
+            [' '],
+            [true],
+            [false],
+            ['Foo'],
+            ['1.44'],
+            [1e-5],
+            ['089ab'],
+            ["42\n"],
         ];
     }
 }

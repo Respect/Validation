@@ -13,42 +13,54 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 use const PHP_INT_MAX;
 
 #[Group('validator')]
 #[CoversClass(FloatType::class)]
-final class FloatTypeTest extends RuleTestCase
+final class FloatTypeTest extends TestCase
 {
-    /** @return iterable<array{FloatType, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new FloatType(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new FloatType(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new FloatType();
-
         return [
-            [$validator, 165.23],
-            [$validator, 1.3e3],
-            [$validator, 7E-10],
-            [$validator, 0.0],
-            [$validator, -2.44],
-            [$validator, 10 / 33.33],
-            [$validator, PHP_INT_MAX + 1],
+            [165.23],
+            [1.3e3],
+            [7E-10],
+            [0.0],
+            [-2.44],
+            [10 / 33.33],
+            [PHP_INT_MAX + 1],
         ];
     }
 
-    /** @return iterable<array{FloatType, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new FloatType();
-
         return [
-            [$validator, '1'],
-            [$validator, '1.0'],
-            [$validator, '7E-10'],
-            [$validator, 111111],
-            [$validator, PHP_INT_MAX * -1],
+            ['1'],
+            ['1.0'],
+            ['7E-10'],
+            [111111],
+            [PHP_INT_MAX * -1],
         ];
     }
 }

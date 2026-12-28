@@ -14,34 +14,46 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(NullType::class)]
-final class NullTypeTest extends RuleTestCase
+final class NullTypeTest extends TestCase
 {
-    /** @return iterable<array{NullType, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new NullType(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new NullType(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new NullType();
-
         return [
-            [$validator, null],
+            [null],
         ];
     }
 
-    /** @return iterable<array{NullType, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new NullType();
-
         return [
-            [$validator, ''],
-            [$validator, false],
-            [$validator, []],
-            [$validator, 0],
-            [$validator, 'w poiur'],
+            [''],
+            [false],
+            [[]],
+            [0],
+            ['w poiur'],
         ];
     }
 }

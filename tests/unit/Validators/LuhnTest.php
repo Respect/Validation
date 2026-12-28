@@ -14,40 +14,52 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Luhn::class)]
-final class LuhnTest extends RuleTestCase
+final class LuhnTest extends TestCase
 {
-    /** @return iterable<array{Luhn, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Luhn(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Luhn(), $input);
+    }
+
+    /** @return iterable<string, array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Luhn();
-
         return [
-            '17 digits string' => [$validator, '2222400041240011'],
-            '16 digits string' => [$validator, '340316193809364'],
-            'integer' => [$validator, 6011000990139424],
+            '17 digits string' => ['2222400041240011'],
+            '16 digits string' => ['340316193809364'],
+            'integer' => [6011000990139424],
         ];
     }
 
-    /** @return iterable<array{Luhn, mixed}> */
+    /** @return iterable<string, array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Luhn();
-
         return [
-            'invalid string' => [$validator, '2222400041240021'],
-            'invalid integer' => [$validator, 340316193809334],
-            'float' => [$validator, 222240004124001.1],
-            'boolean true' => [$validator, true],
-            'boolean false' => [$validator, false],
-            'empty' => [$validator, ''],
-            'object' => [$validator, new stdClass()],
-            'array' => [$validator, [2222400041240011]],
+            'invalid string' => ['2222400041240021'],
+            'invalid integer' => [340316193809334],
+            'float' => [222240004124001.1],
+            'boolean true' => [true],
+            'boolean false' => [false],
+            'empty' => [''],
+            'object' => [new stdClass()],
+            'array' => [[2222400041240011]],
         ];
     }
 }

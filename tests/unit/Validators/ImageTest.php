@@ -14,40 +14,52 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use SplFileInfo;
 use SplFileObject;
 
 #[Group('validator')]
 #[CoversClass(Image::class)]
-final class ImageTest extends RuleTestCase
+final class ImageTest extends TestCase
 {
-    /** @return iterable<array{Image, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Image(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Image(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Image();
-
         return [
-            [$validator, self::fixture('valid-image.gif')],
-            [$validator, self::fixture('valid-image.jpg')],
-            [$validator, self::fixture('valid-image.png')],
-            [$validator, new SplFileInfo(self::fixture('valid-image.gif'))],
-            [$validator, new SplFileInfo(self::fixture('valid-image.jpg'))],
-            [$validator, new SplFileObject(self::fixture('valid-image.png'))],
+            [self::fixture('valid-image.gif')],
+            [self::fixture('valid-image.jpg')],
+            [self::fixture('valid-image.png')],
+            [new SplFileInfo(self::fixture('valid-image.gif'))],
+            [new SplFileInfo(self::fixture('valid-image.jpg'))],
+            [new SplFileObject(self::fixture('valid-image.png'))],
         ];
     }
 
-    /** @return iterable<array{Image, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Image();
-
         return [
-            [$validator, self::fixture('invalid-image.png')],
-            [$validator, 'asdf'],
-            [$validator, 1],
-            [$validator, true],
+            [self::fixture('invalid-image.png')],
+            ['asdf'],
+            [1],
+            [true],
         ];
     }
 }

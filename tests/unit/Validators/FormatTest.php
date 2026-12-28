@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  * SPDX-FileCopyrightText: (c) Respect Project Contributors
  * SPDX-FileContributor: Alexandre Gomes Gaigalas <alganet@gmail.com>
+ * SPDX-FileContributor: Henrique Moody <henriquemoody@gmail.com>
  */
 
 declare(strict_types=1);
@@ -11,42 +12,54 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 use Respect\StringFormatter\PatternFormatter;
-use Respect\Validation\Test\RuleTestCase;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Format::class)]
-final class FormatTest extends RuleTestCase
+final class FormatTest extends TestCase
 {
-    /** @return iterable<array{Format, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Format(new PatternFormatter('00-00')), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Format(new PatternFormatter('00-00')), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Format(new PatternFormatter('00-00'));
-
         return [
-            [$validator, '12-34'],
-            [$validator, '56-78'],
-            [$validator, '90-12'],
+            ['12-34'],
+            ['56-78'],
+            ['90-12'],
         ];
     }
 
-    /** @return iterable<array{Format, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Format(new PatternFormatter('00-00'));
-
         return [
-            [$validator, ''],
-            [$validator, '1234'],
-            [$validator, '12-345'],
-            [$validator, '1-23'],
-            [$validator, 'ab-cd'],
-            [$validator, null],
-            [$validator, []],
-            [$validator, new stdClass()],
-            [$validator, 1234],
+            [''],
+            ['1234'],
+            ['12-345'],
+            ['1-23'],
+            ['ab-cd'],
+            [null],
+            [[]],
+            [new stdClass()],
+            [1234],
         ];
     }
 }

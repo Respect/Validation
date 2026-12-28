@@ -14,8 +14,10 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 use function random_int;
@@ -24,46 +26,56 @@ use const PHP_INT_MAX;
 
 #[Group('validator')]
 #[CoversClass(FalseVal::class)]
-final class FalseValTest extends RuleTestCase
+final class FalseValTest extends TestCase
 {
-    /** @return iterable<array{FalseVal, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new FalseVal(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new FalseVal(), $input);
+    }
+
+    /** @return iterable<string|int, array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $sut = new FalseVal();
-
         return [
-            'boolean false' => [$sut, false],
-            'empty string' => [$sut, ''],
-            'integer 0' => [$sut, 0],
-            '0' => [$sut, '0'],
-            'false' => [$sut, 'false'],
-            'FALSE' => [$sut, 'FALSE'],
-            'False' => [$sut, 'False'],
-            'no' => [$sut, 'no'],
-            'NO' => [$sut, 'NO'],
-            'No' => [$sut, 'No'],
-            'off' => [$sut, 'off'],
-            'OFF' => [$sut, 'OFF'],
-            'Off' => [$sut, 'Off'],
+            'boolean false' => [false],
+            'empty string' => [''],
+            'integer 0' => [0],
+            '0' => ['0'],
+            'false' => ['false'],
+            'FALSE' => ['FALSE'],
+            'False' => ['False'],
+            'no' => ['no'],
+            'NO' => ['NO'],
+            'No' => ['No'],
+            'off' => ['off'],
+            'OFF' => ['OFF'],
+            'Off' => ['Off'],
         ];
     }
 
-    /** @return iterable<array{FalseVal, mixed}> */
+    /** @return iterable<string, array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $sut = new FalseVal();
-
         return [
-            'boolean true' => [$sut, true],
-            'integer bigger than 1' => [$sut, random_int(1, PHP_INT_MAX)],
-            'integer-string bigger than 1' => [$sut, (string) random_int(1, PHP_INT_MAX)],
-            'float bigger than 0' => [$sut, 0.5],
-            'true' => [$sut, 'true'],
-            'on' => [$sut, 'on'],
-            'yes' => [$sut, 'yes'],
-            'anything' => [$sut, 'anything'],
-            'empty array' => [$sut, []],
-            'object' => [$sut, new stdClass()],
+            'boolean true' => [true],
+            'integer bigger than 1' => [random_int(1, PHP_INT_MAX)],
+            'integer-string bigger than 1' => [(string) random_int(1, PHP_INT_MAX)],
+            'float bigger than 0' => [0.5],
+            'true' => ['true'],
+            'on' => ['on'],
+            'yes' => ['yes'],
+            'anything' => ['anything'],
+            'empty array' => [[]],
+            'object' => [new stdClass()],
         ];
     }
 }

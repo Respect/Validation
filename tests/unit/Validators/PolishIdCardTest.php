@@ -13,41 +13,53 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(PolishIdCard::class)]
-final class PolishIdCardTest extends RuleTestCase
+final class PolishIdCardTest extends TestCase
 {
-    /** @return iterable<array{PolishIdCard, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new PolishIdCard(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new PolishIdCard(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new PolishIdCard();
-
         return [
-            [$validator, 'APH505567'],
-            [$validator, 'AYE205410'],
-            [$validator, 'AYW036733'],
+            ['APH505567'],
+            ['AYE205410'],
+            ['AYW036733'],
         ];
     }
 
-    /** @return iterable<array{PolishIdCard, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new PolishIdCard();
-
         return [
-            [$validator, null],
-            [$validator, new stdClass()],
-            [$validator, []],
-            [$validator, '999205411'],
-            [$validator, 'AAAAAAAAA'],
-            [$validator, 'APH 505567'],
-            [$validator, 'AYE205411'],
-            [$validator, 'AYW036731'],
-            [$validator, "APH505567\n"],
+            [null],
+            [new stdClass()],
+            [[]],
+            ['999205411'],
+            ['AAAAAAAAA'],
+            ['APH 505567'],
+            ['AYE205411'],
+            ['AYW036731'],
+            ["APH505567\n"],
         ];
     }
 }

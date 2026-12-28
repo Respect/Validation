@@ -14,45 +14,66 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use Respect\Validation\Test\Validators\Stub;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Satisfies::class)]
-final class SatisfiesTest extends RuleTestCase
+final class SatisfiesTest extends TestCase
 {
-    /** @return iterable<array{Satisfies, mixed}> */
+    /** @param array<mixed> $arguments */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(callable $callback, array $arguments, mixed $input): void
+    {
+        self::assertValidInput(new Satisfies($callback, ...$arguments), $input);
+    }
+
+    /** @param array<mixed> $arguments */
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(callable $callback, array $arguments, mixed $input): void
+    {
+        self::assertInvalidInput(new Satisfies($callback, ...$arguments), $input);
+    }
+
+    /** @return iterable<array{callable, array<mixed>, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new Satisfies('is_a', 'stdClass'), new stdClass()],
-            [new Satisfies([Stub::pass(1), 'isValid']), 'test'],
-            [new Satisfies('is_string'), 'test'],
+            ['is_a', ['stdClass'], new stdClass()],
+            [[Stub::pass(1), 'isValid'], [], 'test'],
+            ['is_string', [], 'test'],
             [
-                new Satisfies(static function () {
+                static function () {
                     return true;
-                }),
+                },
+                [],
                 'wpoiur',
             ],
         ];
     }
 
-    /** @return iterable<array{Satisfies, mixed}> */
+    /** @return iterable<array{callable, array<mixed>, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
             [
-                new Satisfies(static function () {
+                static function () {
                     return false;
-                }),
+                },
+                [],
                 'w poiur',
             ],
             [
-                new Satisfies(static function () {
+                static function () {
                     return false;
-                }),
+                },
+                [],
                 '',
             ],
         ];

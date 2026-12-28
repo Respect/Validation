@@ -16,43 +16,55 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(Punct::class)]
-final class PunctTest extends RuleTestCase
+final class PunctTest extends TestCase
 {
-    /** @return iterable<array{Punct, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(string $additionalChars, mixed $input): void
+    {
+        self::assertValidInput(new Punct($additionalChars), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(string $additionalChars, mixed $input): void
+    {
+        self::assertInvalidInput(new Punct($additionalChars), $input);
+    }
+
+    /** @return iterable<array{string, mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $sut = new Punct();
-
         return [
-            [$sut, '.'],
-            [$sut, ',;:'],
-            [$sut, '-@#$*'],
-            [$sut, '()[]{}'],
-            [new Punct('abc123 '), '!@#$%^&*(){} abc 123'],
-            [new Punct("abc123 \t\n"), "[]?+=/\\-_|\"',<>. \t \n abc 123"],
+            ['', '.'],
+            ['', ',;:'],
+            ['', '-@#$*'],
+            ['', '()[]{}'],
+            ['abc123 ', '!@#$%^&*(){} abc 123'],
+            ["abc123 \t\n", "[]?+=/\\-_|\"',<>. \t \n abc 123"],
         ];
     }
 
-    /** @return iterable<array{Punct, mixed}> */
+    /** @return iterable<array{string, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $sut = new Punct();
-
         return [
-            [$sut, ''],
-            [$sut, '16-50'],
-            [$sut, 'a'],
-            [$sut, ' '],
-            [$sut, 'Foo'],
-            [$sut, '12.1'],
-            [$sut, '-12'],
-            [$sut, -12],
-            [$sut, '( )_{}'],
+            ['', ''],
+            ['', '16-50'],
+            ['', 'a'],
+            ['', ' '],
+            ['', 'Foo'],
+            ['', '12.1'],
+            ['', '-12'],
+            ['', -12],
+            ['', '( )_{}'],
         ];
     }
 }

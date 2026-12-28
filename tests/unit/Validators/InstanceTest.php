@@ -17,33 +17,51 @@ use ArrayIterator;
 use ArrayObject;
 use DateTime;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use SplFileInfo;
 use stdClass;
 use Traversable;
 
 #[Group('validator')]
 #[CoversClass(Instance::class)]
-final class InstanceTest extends RuleTestCase
+final class InstanceTest extends TestCase
 {
-    /** @return iterable<array{Instance, mixed}> */
+    /** @param class-string $class */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(string $class, mixed $input): void
+    {
+        self::assertValidInput(new Instance($class), $input);
+    }
+
+    /** @param class-string $class */
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(string $class, mixed $input): void
+    {
+        self::assertInvalidInput(new Instance($class), $input);
+    }
+
+    /** @return iterable<array{class-string, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new Instance(DateTime::class), new DateTime()],
-            [new Instance(Traversable::class), new ArrayObject()],
-            [new Instance(ArrayIterator::class), new ArrayIterator()],
+            [DateTime::class, new DateTime()],
+            [Traversable::class, new ArrayObject()],
+            [ArrayIterator::class, new ArrayIterator()],
         ];
     }
 
-    /** @return iterable<array{Instance, mixed}> */
+    /** @return iterable<array{class-string, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new Instance(DateTime::class), ''],
-            [new Instance(Traversable::class), null],
-            [new Instance(SplFileInfo::class), new stdClass()],
+            [DateTime::class, ''],
+            [Traversable::class, null],
+            [SplFileInfo::class, new stdClass()],
         ];
     }
 }

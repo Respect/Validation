@@ -13,38 +13,50 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 use const PHP_INT_MAX;
 
 #[Group('validator')]
 #[CoversClass(IntType::class)]
-final class IntTypeTest extends RuleTestCase
+final class IntTypeTest extends TestCase
 {
-    /** @return iterable<array{IntType, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new IntType(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new IntType(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new IntType();
-
         return [
-            [$validator, 0],
-            [$validator, 123456],
-            [$validator, PHP_INT_MAX],
-            [$validator, PHP_INT_MAX * -1],
+            [0],
+            [123456],
+            [PHP_INT_MAX],
+            [PHP_INT_MAX * -1],
         ];
     }
 
-    /** @return iterable<array{IntType, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new IntType();
-
         return [
-            [$validator, '1'],
-            [$validator, 1.0],
-            [$validator, PHP_INT_MAX + 1],
-            [$validator, true],
+            ['1'],
+            [1.0],
+            [PHP_INT_MAX + 1],
+            [true],
         ];
     }
 }

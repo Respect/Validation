@@ -12,54 +12,65 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
 use Respect\Validation\Helpers\DataLoader;
-use Respect\Validation\Test\RuleTestCase;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(PublicDomainSuffix::class)]
-final class PublicDomainSuffixTest extends RuleTestCase
+final class PublicDomainSuffixTest extends TestCase
 {
     protected function setUp(): void
     {
         $this->setDataLoaderCache([]);
     }
 
-    /** @return iterable<array{PublicDomainSuffix, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new PublicDomainSuffix(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new PublicDomainSuffix(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new PublicDomainSuffix();
-
         return [
-            [$validator, ''],
-            [$validator, 'co.uk'],
-            [$validator, 'CO.UK'],
-            [$validator, 'co.ck'],
-            [$validator, 'com.br'],
-            [$validator, 'blogspot.com'],
-            [$validator, 'ทหาร.ไทย'],
-            [$validator, '個人.香港'],
+            [''],
+            ['co.uk'],
+            ['CO.UK'],
+            ['co.ck'],
+            ['com.br'],
+            ['blogspot.com'],
+            ['ทหาร.ไทย'],
+            ['個人.香港'],
         ];
     }
 
-    /** @return iterable<array{PublicDomainSuffix, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new PublicDomainSuffix();
-
         return [
-            [$validator, []],
-            [$validator, null],
-            [$validator, new stdClass()],
-            [$validator, 'NONONONONONONONONON'],
-            [$validator, 'NONONONONONONONONON.uk'],
-            [$validator, 'invalid.com'],
-            [$validator, 'www.ck'],
-            [$validator, 'nom.br'],
-            [$validator, 'tk'],
+            [[]],
+            [null],
+            [new stdClass()],
+            ['NONONONONONONONONON'],
+            ['NONONONONONONONONON.uk'],
+            ['invalid.com'],
+            ['www.ck'],
+            ['nom.br'],
+            ['tk'],
         ];
     }
 

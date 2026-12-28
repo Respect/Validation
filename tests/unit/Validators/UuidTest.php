@@ -15,11 +15,12 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Ramsey\Uuid\Uuid as RamseyUuid;
 use Respect\Validation\Exceptions\InvalidValidatorException;
-use Respect\Validation\Test\RuleTestCase;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 use function array_keys;
@@ -33,7 +34,7 @@ use const PHP_INT_MIN;
 
 #[Group('validator')]
 #[CoversClass(Uuid::class)]
-final class UuidTest extends RuleTestCase
+final class UuidTest extends TestCase
 {
     private const array ALL_VERSIONS = [
         1 => 'e4eaaaf2-d142-11e1-b3e4-080027620cdd',
@@ -68,76 +69,108 @@ final class UuidTest extends RuleTestCase
         new Uuid($version);
     }
 
-    /** @return iterable<array{Uuid, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Uuid(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForValidInputWithVersion')]
+    public function should_validate_valid_input_with_version(int $version, mixed $input): void
+    {
+        self::assertValidInput(new Uuid($version), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Uuid(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInputWithVersion')]
+    public function should_validate_invalid_input_with_version(int $version, mixed $input): void
+    {
+        self::assertInvalidInput(new Uuid($version), $input);
+    }
+
+    /** @return iterable<string, array{mixed}> */
     public static function providerForValidInput(): iterable
     {
         foreach (self::ALL_VERSIONS as $version => $string) {
-            yield sprintf('default with UUID version %d string', $version) => [new Uuid(), $string];
+            yield sprintf('default with UUID version %d string', $version) => [$string];
             yield sprintf('default with uppercase UUID version %d string', $version) => [
-                new Uuid(),
                 strtoupper($string),
             ];
 
             yield sprintf('default with unformatted UUID version %d string', $version) => [
-                new Uuid(),
                 str_replace('-', '', $string),
             ];
 
             yield sprintf('default with UUID version %d object', $version) => [
-                new Uuid(),
-                RamseyUuid::fromString($string),
-            ];
-
-            yield sprintf('expected version %1$d with UUID v%1$d string', $version) => [
-                new Uuid($version),
-                $string,
-            ];
-
-            yield sprintf('expected version %1$d with uppercase UUID v%1$d string', $version) => [
-                new Uuid($version),
-                strtoupper($string),
-            ];
-
-            yield sprintf('expected version %1$d with unformatted UUID v%1$d string', $version) => [
-                new Uuid($version),
-                str_replace('-', '', $string),
-            ];
-
-            yield sprintf('expected version %1$d with UUID v%1$d object', $version) => [
-                new Uuid($version),
                 RamseyUuid::fromString($string),
             ];
         }
     }
 
-    /** @return iterable<array{Uuid, mixed}> */
+    /** @return iterable<string, array{int, mixed}> */
+    public static function providerForValidInputWithVersion(): iterable
+    {
+        foreach (self::ALL_VERSIONS as $version => $string) {
+            yield sprintf('expected version %1$d with UUID v%1$d string', $version) => [
+                $version,
+                $string,
+            ];
+
+            yield sprintf('expected version %1$d with uppercase UUID v%1$d string', $version) => [
+                $version,
+                strtoupper($string),
+            ];
+
+            yield sprintf('expected version %1$d with unformatted UUID v%1$d string', $version) => [
+                $version,
+                str_replace('-', '', $string),
+            ];
+
+            yield sprintf('expected version %1$d with UUID v%1$d object', $version) => [
+                $version,
+                RamseyUuid::fromString($string),
+            ];
+        }
+    }
+
+    /** @return iterable<string, array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        yield 'empty' => [new Uuid(), ''];
-        yield 'nil/empty' => [new Uuid(), '00000000-0000-0000-0000-000000000000'];
-        yield 'not UUID' => [new Uuid(), 'Not an UUID'];
-        yield 'invalid UUID' => [new Uuid(), 'g71a18f4-3a13-11e7-a919-92ebcb67fe33'];
-        yield 'UUID wrapped in braces' => [new Uuid(), '{e4eaaaf2-d142-11e1-b3e4-080027620cdd}'];
-        yield 'UUID with URN prefix' => [new Uuid(), 'urn:uuid:e4eaaaf2-d142-11e1-b3e4-080027620cdd'];
-        yield 'UUID with URN prefix wrapped in braces' => [
-            new Uuid(),
-            '{urn:uuid:e4eaaaf2-d142-11e1-b3e4-080027620cdd}',
-        ];
+        yield 'empty' => [''];
+        yield 'nil/empty' => ['00000000-0000-0000-0000-000000000000'];
+        yield 'not UUID' => ['Not an UUID'];
+        yield 'invalid UUID' => ['g71a18f4-3a13-11e7-a919-92ebcb67fe33'];
+        yield 'UUID wrapped in braces' => ['{e4eaaaf2-d142-11e1-b3e4-080027620cdd}'];
+        yield 'UUID with URN prefix' => ['urn:uuid:e4eaaaf2-d142-11e1-b3e4-080027620cdd'];
+        yield 'UUID with URN prefix wrapped in braces' => ['{urn:uuid:e4eaaaf2-d142-11e1-b3e4-080027620cdd}'];
 
-        yield 'UUID with trailing new line' => [new Uuid(), "e4eaaaf2-d142-11e1-b3e4-080027620cdd\n"];
-        yield 'array' => [new Uuid(), []];
-        yield 'boolean true' => [new Uuid(), true];
-        yield 'boolean false' => [new Uuid(), false];
-        yield 'object' => [new Uuid(), new stdClass()];
+        yield 'UUID with trailing new line' => ["e4eaaaf2-d142-11e1-b3e4-080027620cdd\n"];
+        yield 'array' => [[]];
+        yield 'boolean true' => [true];
+        yield 'boolean false' => [false];
+        yield 'object' => [new stdClass()];
+    }
 
+    /** @return iterable<string, array{int, mixed}> */
+    public static function providerForInvalidInputWithVersion(): iterable
+    {
         foreach (self::ALL_VERSIONS as $version => $string) {
             yield sprintf('expected version %1$d with UUID v%1$d string wrapped in braces', $version) => [
-                new Uuid($version),
+                $version,
                 '{' . $string . '}',
             ];
 
             yield sprintf('expected version %1$d with UUID v%1$d string with URN prefix', $version) => [
-                new Uuid($version),
+                $version,
                 'urn:uuid:' . $string,
             ];
         }
@@ -149,12 +182,12 @@ final class UuidTest extends RuleTestCase
                 }
 
                 yield sprintf('expected version %1$d with UUID version %2$d string', $versionA, $versionB) => [
-                    new Uuid($versionB),
+                    $versionB,
                     $string,
                 ];
 
                 yield sprintf('expected version %1$d with UUID version %2$d object', $versionA, $versionB) => [
-                    new Uuid($versionB),
+                    $versionB,
                     RamseyUuid::fromString($string),
                 ];
             }

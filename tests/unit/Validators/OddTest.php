@@ -15,45 +15,57 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 use function tmpfile;
 
 #[Group('validator')]
 #[CoversClass(Odd::class)]
-final class OddTest extends RuleTestCase
+final class OddTest extends TestCase
 {
-    /** @return iterable<array{Odd, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Odd(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Odd(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Odd();
-
         return [
-            [$validator, -5],
-            [$validator, -1],
-            [$validator, 1],
-            [$validator, 13],
+            [-5],
+            [-1],
+            [1],
+            [13],
         ];
     }
 
-    /** @return iterable<array{Odd, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Odd();
-
         return [
-            [$validator, []],
-            [$validator, new stdClass()],
-            [$validator, tmpfile()],
-            [$validator, true],
-            [$validator, false],
-            [$validator, ''],
-            [$validator, -2],
-            [$validator, -0],
-            [$validator, 0],
-            [$validator, 32],
+            [[]],
+            [new stdClass()],
+            [tmpfile()],
+            [true],
+            [false],
+            [''],
+            [-2],
+            [-0],
+            [0],
+            [32],
         ];
     }
 }

@@ -13,56 +13,72 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Alnum::class)]
-final class AlnumTest extends RuleTestCase
+final class AlnumTest extends TestCase
 {
-    /** @return iterable<array{Alnum, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(string $additionalChars, mixed $input): void
+    {
+        self::assertValidInput(new Alnum($additionalChars), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(string $additionalChars, mixed $input): void
+    {
+        self::assertInvalidInput(new Alnum($additionalChars), $input);
+    }
+
+    /** @return iterable<array{string, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new Alnum(), 'alganet'],
-            [new Alnum('- ! :'), 'foo :- 123 !'],
-            [new Alnum('0-9'), '0alg-anet0'],
-            [new Alnum(), '1'],
-            [new Alnum(), 'a'],
-            [new Alnum(), 'foobar'],
-            [new Alnum('_'), 'rubinho_'],
-            [new Alnum('.'), 'google.com'],
-            [new Alnum(' '), 'alganet alganet'],
-            [new Alnum(), 0],
-            [new Alnum('!@#$%^&*(){}'), '!@#$%^&*(){}abc123'],
-            [new Alnum('[]?+=/\\-_|"\',<>.'), '[]?+=/\\-_|"\',<>.abc123'],
-            [new Alnum("[]?+=/\\-_|\"',<>. \t\n"), "abc[]?+=/\\-_|\"',<>. \t\n123"],
-            [new Alnum('-', '*'), 'a-1*d'],
+            ['', 'alganet'],
+            ['- ! :', 'foo :- 123 !'],
+            ['0-9', '0alg-anet0'],
+            ['', '1'],
+            ['', 'a'],
+            ['', 'foobar'],
+            ['_', 'rubinho_'],
+            ['.', 'google.com'],
+            [' ', 'alganet alganet'],
+            ['', 0],
+            ['!@#$%^&*(){}', '!@#$%^&*(){}abc123'],
+            ['[]?+=/\\-_|"\',<>.', '[]?+=/\\-_|"\',<>.abc123'],
+            ["[]?+=/\\-_|\"',<>. \t\n", "abc[]?+=/\\-_|\"',<>. \t\n123"],
+            ['-*', 'a-1*d'],
         ];
     }
 
-    /** @return iterable<array{Alnum, mixed}> */
+    /** @return iterable<array{string, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new Alnum(), ''],
-            [new Alnum(), 'number 100%'],
-            [new Alnum('%'), 'number 100%'],
-            [new Alnum(), '@#$'],
-            [new Alnum(), '_'],
-            [new Alnum(), 'dgç'],
-            [new Alnum(), 1e21],
-            [new Alnum(), null],
-            [new Alnum(), new stdClass()],
-            [new Alnum(), []],
-            [new Alnum('%'), 'number 100%'],
-            [new Alnum(), "\t"],
-            [new Alnum(), "\n"],
-            [new Alnum(), "\nabc"],
-            [new Alnum(), "\tdef"],
-            [new Alnum(), "\nabc \t"],
-            [new Alnum(), 'alganet alganet'],
+            ['', ''],
+            ['', 'number 100%'],
+            ['%', 'number 100%'],
+            ['', '@#$'],
+            ['', '_'],
+            ['', 'dgç'],
+            ['', 1e21],
+            ['', null],
+            ['', new stdClass()],
+            ['', []],
+            ['%', 'number 100%'],
+            ['', "\t"],
+            ['', "\n"],
+            ['', "\nabc"],
+            ['', "\tdef"],
+            ['', "\nabc \t"],
+            ['', 'alganet alganet'],
         ];
     }
 }

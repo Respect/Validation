@@ -13,46 +13,57 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 use function tmpfile;
 
 #[Group('validator')]
 #[CoversClass(ScalarVal::class)]
-final class ScalarValTest extends RuleTestCase
+final class ScalarValTest extends TestCase
 {
-    /** @return iterable<array{ScalarVal, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new ScalarVal(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new ScalarVal(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new ScalarVal();
-
         return [
-            [$validator, '6'],
-            [$validator, 'String'],
-            [$validator, 1.0],
-            [$validator, 42],
-            [$validator, false],
-            [$validator, true],
+            ['6'],
+            ['String'],
+            [1.0],
+            [42],
+            [false],
+            [true],
         ];
     }
 
-    /** @return iterable<array{ScalarVal, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new ScalarVal();
-
         return [
-            [$validator, []],
+            [[]],
             [
-                $validator,
                 static function (): void {
                 },
             ],
-            [$validator, new stdClass()],
-            [$validator, null],
-            [$validator, tmpfile()],
+            [new stdClass()],
+            [null],
+            [tmpfile()],
         ];
     }
 }

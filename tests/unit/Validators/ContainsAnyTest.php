@@ -13,14 +13,15 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Respect\Validation\Exceptions\InvalidValidatorException;
-use Respect\Validation\Test\RuleTestCase;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(ContainsAny::class)]
-final class ContainsAnyTest extends RuleTestCase
+final class ContainsAnyTest extends TestCase
 {
     #[Test]
     public function should_throw_an_exception_when_there_are_no_needles(): void
@@ -32,26 +33,42 @@ final class ContainsAnyTest extends RuleTestCase
         new ContainsAny([]);
     }
 
-    /** @return iterable<array{ContainsAny, mixed}> */
+    /** @param non-empty-array<mixed> $needles */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(array $needles, mixed $input): void
+    {
+        self::assertValidInput(new ContainsAny($needles), $input);
+    }
+
+    /** @param non-empty-array<mixed> $needles */
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(array $needles, mixed $input): void
+    {
+        self::assertInvalidInput(new ContainsAny($needles), $input);
+    }
+
+    /** @return iterable<array{non-empty-array<mixed>, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new ContainsAny([true]), [true]],
-            [new ContainsAny([1]), [1, 2, 3]],
-            [new ContainsAny(['foo', true]), ['foo', 'bar']],
+            [[true], [true]],
+            [[1], [1, 2, 3]],
+            [['foo', true], ['foo', 'bar']],
         ];
     }
 
-    /** @return iterable<array{ContainsAny, mixed}> */
+    /** @return iterable<array{non-empty-array<mixed>, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new ContainsAny(['foo']), ['bar', 'baz']],
-            [new ContainsAny(['foo', 'bar']), ['baz', 'qux']],
-            [new ContainsAny(['foo', 'bar']), ['FOO', 'BAR']],
-            [new ContainsAny(['foo', 'qux']), 'barbaz'],
-            [new ContainsAny([1, 2, 3]), ['1', '2', '3']],
-            [new ContainsAny(['word', '@', '/']), 'lorem ipsum'],
+            [['foo'], ['bar', 'baz']],
+            [['foo', 'bar'], ['baz', 'qux']],
+            [['foo', 'bar'], ['FOO', 'BAR']],
+            [['foo', 'qux'], 'barbaz'],
+            [[1, 2, 3], ['1', '2', '3']],
+            [['word', '@', '/'], 'lorem ipsum'],
         ];
     }
 }

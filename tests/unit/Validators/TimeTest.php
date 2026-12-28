@@ -18,11 +18,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Respect\Validation\Exceptions\InvalidValidatorException;
-use Respect\Validation\Test\RuleTestCase;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(Time::class)]
-final class TimeTest extends RuleTestCase
+final class TimeTest extends TestCase
 {
     #[Test]
     #[DataProvider('invalidFormatsProvider')]
@@ -43,31 +43,59 @@ final class TimeTest extends RuleTestCase
         ];
     }
 
-    /** @return iterable<array{Time, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Time(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForValidInputWithFormat')]
+    public function should_validate_valid_input_with_format(string $format, mixed $input): void
+    {
+        self::assertValidInput(new Time($format), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Time(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new Time(), '00:00:00'],
-            [new Time(), '23:20:59'],
-            [new Time('H:i'), '23:59'],
-            [new Time('g:i A'), '8:13 AM'],
-            [new Time('His'), 232059],
-            [new Time('H:i:s.u'), '08:16:01.000000'],
-            [new Time('ga'), '3am'],
+            ['00:00:00'],
+            ['23:20:59'],
         ];
     }
 
-    /** @return iterable<array{Time, mixed}> */
+    /** @return iterable<array{string, mixed}> */
+    public static function providerForValidInputWithFormat(): iterable
+    {
+        return [
+            ['H:i', '23:59'],
+            ['g:i A', '8:13 AM'],
+            ['His', 232059],
+            ['H:i:s.u', '08:16:01.000000'],
+            ['ga', '3am'],
+        ];
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new Time(), '00:00:60'],
-            [new Time(), '00:60:00'],
-            [new Time(), '24:00:00'],
-            [new Time(), '00:00'],
-            [new Time(), new DateTime()],
-            [new Time(), new DateTimeImmutable()],
-            [new Time(), ''],
+            ['00:00:60'],
+            ['00:60:00'],
+            ['24:00:00'],
+            ['00:00'],
+            [new DateTime()],
+            [new DateTimeImmutable()],
+            [''],
         ];
     }
 }

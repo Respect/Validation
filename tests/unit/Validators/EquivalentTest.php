@@ -13,33 +13,49 @@ namespace Respect\Validation\Validators;
 
 use ArrayObject;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(Equivalent::class)]
-final class EquivalentTest extends RuleTestCase
+final class EquivalentTest extends TestCase
 {
-    /** @return iterable<array{Equivalent, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $compareTo, mixed $input): void
+    {
+        self::assertValidInput(new Equivalent($compareTo), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $compareTo, mixed $input): void
+    {
+        self::assertInvalidInput(new Equivalent($compareTo), $input);
+    }
+
+    /** @return iterable<array{mixed, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new Equivalent(1), true],
-            [new Equivalent('Something'), 'something'],
-            [new Equivalent([1, 2, 3]), [1, 2, 3]],
-            [new Equivalent((object) ['foo' => 'bar']), (object) ['foo' => 'bar']],
-            [new Equivalent(new ArrayObject([1, 2, 3, 4, 5])), new ArrayObject([1, 2, 3, 4, 5])],
+            [1, true],
+            ['Something', 'something'],
+            [[1, 2, 3], [1, 2, 3]],
+            [(object) ['foo' => 'bar'], (object) ['foo' => 'bar']],
+            [new ArrayObject([1, 2, 3, 4, 5]), new ArrayObject([1, 2, 3, 4, 5])],
         ];
     }
 
-    /** @return iterable<array{Equivalent, mixed}> */
+    /** @return iterable<array{mixed, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new Equivalent(1), false],
-            [new Equivalent('Something'), 'something else'],
-            [new Equivalent([1, 2, 3]), [1, 2, 3, 4]],
-            [new Equivalent((object) ['foo' => 'bar']), (object) ['foo' => 42]],
+            [1, false],
+            ['Something', 'something else'],
+            [[1, 2, 3], [1, 2, 3, 4]],
+            [(object) ['foo' => 'bar'], (object) ['foo' => 42]],
         ];
     }
 }

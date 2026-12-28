@@ -15,46 +15,58 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Json::class)]
-final class JsonTest extends RuleTestCase
+final class JsonTest extends TestCase
 {
-    /** @return iterable<array{Json, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Json(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Json(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $json = new Json();
-
         return [
-            [$json, '2'],
-            [$json, '"abc"'],
-            [$json, '[1,2,3]'],
-            [$json, '["foo", "bar", "number", 1]'],
-            [$json, '{"foo": "bar", "number":1}'],
-            [$json, '[]'],
-            [$json, '{}'],
-            [$json, 'false'],
-            [$json, 'null'],
+            ['2'],
+            ['"abc"'],
+            ['[1,2,3]'],
+            ['["foo", "bar", "number", 1]'],
+            ['{"foo": "bar", "number":1}'],
+            ['[]'],
+            ['{}'],
+            ['false'],
+            ['null'],
         ];
     }
 
-    /** @return iterable<array{Json, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $json = new Json();
-
         return [
-            [$json, false],
-            [$json, new stdClass()],
-            [$json, []],
-            [$json, ''],
-            [$json, 'a'],
-            [$json, 'xx'],
-            [$json, '{foo: bar}'],
-            [$json, '{foo: "baz"}'],
+            [false],
+            [new stdClass()],
+            [[]],
+            [''],
+            ['a'],
+            ['xx'],
+            ['{foo: bar}'],
+            ['{foo: "baz"}'],
         ];
     }
 }

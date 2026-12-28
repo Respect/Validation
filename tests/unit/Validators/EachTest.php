@@ -15,41 +15,61 @@ namespace Respect\Validation\Validators;
 use ArrayIterator;
 use ArrayObject;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\TestCase;
-use Respect\Validation\Test\RuleTestCase;
+use Respect\Validation\Test\TestCase;
 use Respect\Validation\Test\Validators\Stub;
+use Respect\Validation\Validator;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Each::class)]
-final class EachTest extends RuleTestCase
+final class EachTest extends TestCase
 {
-    /** @return iterable<array{Each|Not, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(Validator $wrapped, mixed $input): void
+    {
+        self::assertValidInput(new Each($wrapped), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(Validator $wrapped, mixed $input): void
+    {
+        self::assertInvalidInput(new Each($wrapped), $input);
+    }
+
+    #[Test]
+    public function should_pass_on_indeterminate_result_when_negated(): void
+    {
+        self::assertValidInput(new Not(new Each(Stub::daze())), []);
+    }
+
+    /** @return iterable<array{Validator, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new Each(Stub::daze()), []],
-            [new Not(new Each(Stub::daze())), []],
-            [new Each(Stub::pass(5)), [1, 2, 3, 4, 5]],
-            [new Each(Stub::pass(5)), new ArrayObject([1, 2, 3, 4, 5])],
+            [Stub::daze(), []],
+            [Stub::pass(5), [1, 2, 3, 4, 5]],
+            [Stub::pass(5), new ArrayObject([1, 2, 3, 4, 5])],
         ];
     }
 
-    /** @return iterable<array{Each, mixed}> */
+    /** @return iterable<array{Validator, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new Each(Stub::daze()), new stdClass()],
-            [new Each(Stub::daze()), 123],
-            [new Each(Stub::daze()), ''],
-            [new Each(Stub::daze()), null],
-            [new Each(Stub::daze()), false],
-            [new Each(Stub::fail(5)), ['', 2, 3, 4, 5]],
-            [new Each(Stub::fail(5)), ['a', 2, 3, 4, 5]],
-            [new Each(Stub::fail(5)), new ArrayObject([1, 2, 3, 4, 5])],
-            [new Each(Stub::fail(5)), (object) ['foo' => true]],
+            [Stub::daze(), new stdClass()],
+            [Stub::daze(), 123],
+            [Stub::daze(), ''],
+            [Stub::daze(), null],
+            [Stub::daze(), false],
+            [Stub::fail(5), ['', 2, 3, 4, 5]],
+            [Stub::fail(5), ['a', 2, 3, 4, 5]],
+            [Stub::fail(5), new ArrayObject([1, 2, 3, 4, 5])],
+            [Stub::fail(5), (object) ['foo' => true]],
         ];
     }
 

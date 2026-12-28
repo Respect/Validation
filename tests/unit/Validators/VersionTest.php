@@ -14,51 +14,63 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 use function uniqid;
 
 #[Group('validator')]
 #[CoversClass(Version::class)]
-final class VersionTest extends RuleTestCase
+final class VersionTest extends TestCase
 {
-    /** @return iterable<array{Version, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Version(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Version(), $input);
+    }
+
+    /** @return iterable<string, array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $sut = new Version();
-
         return [
-            '1.0.0' => [$sut, '1.0.0'],
-            '1.0.0-alpha' => [$sut, '1.0.0-alpha'],
-            '1.0.0-alpha.1' => [$sut, '1.0.0-alpha.1'],
-            '1.0.0-0.3.7' => [$sut, '1.0.0-0.3.7'],
-            '1.0.0-x.7.z.92' => [$sut, '1.0.0-x.7.z.92'],
-            '1.3.7+build.2.b8f12d7' => [$sut, '1.3.7+build.2.b8f12d7'],
-            '1.3.7-rc.1' => [$sut, '1.3.7-rc.1'],
+            '1.0.0' => ['1.0.0'],
+            '1.0.0-alpha' => ['1.0.0-alpha'],
+            '1.0.0-alpha.1' => ['1.0.0-alpha.1'],
+            '1.0.0-0.3.7' => ['1.0.0-0.3.7'],
+            '1.0.0-x.7.z.92' => ['1.0.0-x.7.z.92'],
+            '1.3.7+build.2.b8f12d7' => ['1.3.7+build.2.b8f12d7'],
+            '1.3.7-rc.1' => ['1.3.7-rc.1'],
         ];
     }
 
-    /** @return iterable<array{Version, mixed}> */
+    /** @return iterable<string, array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $sut = new Version();
-
         return [
-            'int' => [$sut, 1],
-            'float' => [$sut, 1.2],
-            'empty' => [$sut, ''],
-            '1.3.7--' => [$sut, '1.3.7--'],
-            '1.3.7++' => [$sut, '1.3.7++'],
-            'random string' => [$sut, uniqid()],
-            '1.2.3.4' => [$sut, '1.2.3.4'],
-            '1.2.3.4-beta' => [$sut, '1.2.3.4-beta'],
-            'beta without version' => [$sut, 'beta'],
-            'version with trailing newline' => [$sut, "1.0.0\n"],
-            'pre-release with trailing newline' => [$sut, "1.0.0-alpha\n"],
-            'build metadata with trailing newline' => [$sut, "1.3.7+build.2.b8f12d7\n"],
-            'build metadata consisting of a newline' => [$sut, "1.0.0+\n"],
-            'pre-release consisting of a newline' => [$sut, "1.0.0-\n"],
+            'int' => [1],
+            'float' => [1.2],
+            'empty' => [''],
+            '1.3.7--' => ['1.3.7--'],
+            '1.3.7++' => ['1.3.7++'],
+            'random string' => [uniqid()],
+            '1.2.3.4' => ['1.2.3.4'],
+            '1.2.3.4-beta' => ['1.2.3.4-beta'],
+            'beta without version' => ['beta'],
+            'version with trailing newline' => ["1.0.0\n"],
+            'pre-release with trailing newline' => ["1.0.0-alpha\n"],
+            'build metadata with trailing newline' => ["1.3.7+build.2.b8f12d7\n"],
+            'build metadata consisting of a newline' => ["1.0.0+\n"],
+            'pre-release consisting of a newline' => ["1.0.0-\n"],
         ];
     }
 }

@@ -14,50 +14,62 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Pesel::class)]
-final class PeselTest extends RuleTestCase
+final class PeselTest extends TestCase
 {
-    /** @return iterable<array{Pesel, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Pesel(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Pesel(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Pesel();
-
         return [
-            [$validator, 0x4EADCD168], // 0x4EADCD168 === 21120209256
-            [$validator, 49040501580],
-            [$validator, '49040501580'],
-            [$validator, '39012110375'],
-            [$validator, '50083014540'],
-            [$validator, '69090515504'],
-            [$validator, '21120209256'],
-            [$validator, '01320613891'],
+            [0x4EADCD168], // 0x4EADCD168 === 21120209256
+            [49040501580],
+            ['49040501580'],
+            ['39012110375'],
+            ['50083014540'],
+            ['69090515504'],
+            ['21120209256'],
+            ['01320613891'],
         ];
     }
 
-    /** @return iterable<array{Pesel, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Pesel();
-
         return [
-            [$validator, null],
-            [$validator, []],
-            [$validator, new stdClass()],
-            [$validator, '1'],
-            [$validator, '22'],
-            [$validator, 'PESEL'],
-            [$validator, '0x4EADCD168'],
-            [$validator, 'PESEL123456'],
-            [$validator, '690905155.4'],
-            [$validator, '21120209251'],
-            [$validator, '21120209250'],
-            [$validator, '01320613890'],
-            [$validator, "49040501580\n"],
+            [null],
+            [[]],
+            [new stdClass()],
+            ['1'],
+            ['22'],
+            ['PESEL'],
+            ['0x4EADCD168'],
+            ['PESEL123456'],
+            ['690905155.4'],
+            ['21120209251'],
+            ['21120209250'],
+            ['01320613890'],
+            ["49040501580\n"],
         ];
     }
 }

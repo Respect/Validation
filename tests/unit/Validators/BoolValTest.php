@@ -14,40 +14,52 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(BoolVal::class)]
-final class BoolValTest extends RuleTestCase
+final class BoolValTest extends TestCase
 {
-    /** @return iterable<array{BoolVal, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new BoolVal(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new BoolVal(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new BoolVal();
-
         return [
-            [$validator, true],
-            [$validator, 1],
-            [$validator, 'on'],
-            [$validator, 'yes'],
-            [$validator, 0],
-            [$validator, false],
-            [$validator, 'off'],
-            [$validator, 'no '],
-            [$validator, ''],
+            [true],
+            [1],
+            ['on'],
+            ['yes'],
+            [0],
+            [false],
+            ['off'],
+            ['no '],
+            [''],
         ];
     }
 
-    /** @return iterable<array{BoolVal, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new BoolVal();
-
         return [
-            [$validator, 'ok'],
-            [$validator, 'yep'],
-            [$validator, 10],
+            ['ok'],
+            ['yep'],
+            [10],
         ];
     }
 }

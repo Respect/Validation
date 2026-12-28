@@ -13,31 +13,47 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Regex::class)]
-final class RegexTest extends RuleTestCase
+final class RegexTest extends TestCase
 {
-    /** @return iterable<array{Regex, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(string $regex, mixed $input): void
+    {
+        self::assertValidInput(new Regex($regex), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(string $regex, mixed $input): void
+    {
+        self::assertInvalidInput(new Regex($regex), $input);
+    }
+
+    /** @return iterable<array{string, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new Regex('/^[a-z]+$/'), 'wpoiur'],
-            [new Regex('/^[a-z]+$/i'), 'wPoiur'],
-            [new Regex('/^[0-9]+$/i'), 42],
+            ['/^[a-z]+$/', 'wpoiur'],
+            ['/^[a-z]+$/i', 'wPoiur'],
+            ['/^[0-9]+$/i', 42],
         ];
     }
 
-    /** @return iterable<array{Regex, mixed}> */
+    /** @return iterable<array{string, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new Regex('/^w+$/'), 'w poiur'],
-            [new Regex('/^w+$/'), new stdClass()],
-            [new Regex('/^w+$/'), []],
+            ['/^w+$/', 'w poiur'],
+            ['/^w+$/', new stdClass()],
+            ['/^w+$/', []],
         ];
     }
 }

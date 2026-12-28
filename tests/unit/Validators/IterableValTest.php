@@ -14,37 +14,49 @@ namespace Respect\Validation\Validators;
 
 use ArrayIterator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(IterableVal::class)]
-final class IterableValTest extends RuleTestCase
+final class IterableValTest extends TestCase
 {
-    /** @return iterable<array{IterableVal, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new IterableVal(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new IterableVal(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new IterableVal();
-
         return [
-            [$validator, [1, 2, 3]],
-            [$validator, new stdClass()],
-            [$validator, new ArrayIterator()],
+            [[1, 2, 3]],
+            [new stdClass()],
+            [new ArrayIterator()],
         ];
     }
 
-    /** @return iterable<array{IterableVal, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new IterableVal();
-
         return [
-            [$validator, 3],
-            [$validator, 'asdf'],
-            [$validator, 9.85],
-            [$validator, null],
-            [$validator, true],
+            [3],
+            ['asdf'],
+            [9.85],
+            [null],
+            [true],
         ];
     }
 }

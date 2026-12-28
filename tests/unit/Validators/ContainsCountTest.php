@@ -11,44 +11,60 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(ContainsCount::class)]
-final class ContainsCountTest extends RuleTestCase
+final class ContainsCountTest extends TestCase
 {
-    /** @return iterable<array{ContainsCount, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $containsValue, int $count, mixed $input): void
+    {
+        self::assertValidInput(new ContainsCount($containsValue, $count), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $containsValue, int $count, mixed $input): void
+    {
+        self::assertInvalidInput(new ContainsCount($containsValue, $count), $input);
+    }
+
+    /** @return iterable<array{mixed, int, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new ContainsCount('foo', 2), ['foo', 'bar', 'foo']],
-            [new ContainsCount('foo', 1), 'foo bar'],
-            [new ContainsCount('foo', 2), 'foo bar foo'],
-            [new ContainsCount('a', 3), 'banana'],
-            [new ContainsCount('1', 1), ['1', 2, 3]],
-            [new ContainsCount(1, 1), [1, 2, 3]],
-            [new ContainsCount('A', 0), 'banana'],
-            [new ContainsCount('a', 3), 'banana'],
-            [new ContainsCount('foo', 0), 'bar'],
+            ['foo', 2, ['foo', 'bar', 'foo']],
+            ['foo', 1, 'foo bar'],
+            ['foo', 2, 'foo bar foo'],
+            ['a', 3, 'banana'],
+            ['1', 1, ['1', 2, 3]],
+            [1, 1, [1, 2, 3]],
+            ['A', 0, 'banana'],
+            ['a', 3, 'banana'],
+            ['foo', 0, 'bar'],
         ];
     }
 
-    /** @return iterable<array{ContainsCount, mixed}> */
+    /** @return iterable<array{mixed, int, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new ContainsCount('foo', 2), ['foo', 'bar']],
-            [new ContainsCount('foo', 2), 'foo bar'],
-            [new ContainsCount('a', 2), 'banana'],
-            [new ContainsCount('1', 1), [1, 2, 3]],
-            [new ContainsCount('A', 2), 'banana'],
-            [new ContainsCount('A', 3), 'banana'],
-            [new ContainsCount('foo', 2), 'FOO bar foo'],
-            [new ContainsCount('foo', 1), null],
-            [new ContainsCount('foo', 1), new stdClass()],
-            [new ContainsCount('', 1), ''],
+            ['foo', 2, ['foo', 'bar']],
+            ['foo', 2, 'foo bar'],
+            ['a', 2, 'banana'],
+            ['1', 1, [1, 2, 3]],
+            ['A', 2, 'banana'],
+            ['A', 3, 'banana'],
+            ['foo', 2, 'FOO bar foo'],
+            ['foo', 1, null],
+            ['foo', 1, new stdClass()],
+            ['', 1, ''],
         ];
     }
 }

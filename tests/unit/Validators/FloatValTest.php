@@ -14,42 +14,54 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(FloatVal::class)]
-final class FloatValTest extends RuleTestCase
+final class FloatValTest extends TestCase
 {
-    /** @return iterable<array{FloatVal, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new FloatVal(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new FloatVal(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new FloatVal();
-
         return [
-            [$validator, 165],
-            [$validator, 1],
-            [$validator, 0],
-            [$validator, 0.0],
-            [$validator, '1'],
-            [$validator, '19347e12'],
-            [$validator, 165.0],
-            [$validator, '165.7'],
-            [$validator, 1e12],
+            [165],
+            [1],
+            [0],
+            [0.0],
+            ['1'],
+            ['19347e12'],
+            [165.0],
+            ['165.7'],
+            [1e12],
         ];
     }
 
-    /** @return iterable<array{FloatVal, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new FloatVal();
-
         return [
-            [$validator, ''],
-            [$validator, null],
-            [$validator, 'a'],
-            [$validator, ' '],
-            [$validator, 'Foo'],
+            [''],
+            [null],
+            ['a'],
+            [' '],
+            ['Foo'],
         ];
     }
 }

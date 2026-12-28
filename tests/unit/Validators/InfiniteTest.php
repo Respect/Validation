@@ -14,8 +14,10 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 use const INF;
@@ -23,35 +25,45 @@ use const PHP_INT_MAX;
 
 #[Group('validator')]
 #[CoversClass(Infinite::class)]
-final class InfiniteTest extends RuleTestCase
+final class InfiniteTest extends TestCase
 {
-    /** @return iterable<array{Infinite, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Infinite(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Infinite(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Infinite();
-
         return [
-            [$validator, INF],
-            [$validator, INF * -1],
+            [INF],
+            [INF * -1],
         ];
     }
 
-    /** @return iterable<array{Infinite, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Infinite();
-
         return [
-            [$validator, ' '],
-            [$validator, []],
-            [$validator, new stdClass()],
-            [$validator, null],
-            [$validator, '123456'],
-            [$validator, -9],
-            [$validator, 0],
-            [$validator, 16],
-            [$validator, 2],
-            [$validator, PHP_INT_MAX],
+            [' '],
+            [[]],
+            [new stdClass()],
+            [null],
+            ['123456'],
+            [-9],
+            [0],
+            [16],
+            [2],
+            [PHP_INT_MAX],
         ];
     }
 }

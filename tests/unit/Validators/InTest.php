@@ -14,47 +14,63 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(In::class)]
-final class InTest extends RuleTestCase
+final class InTest extends TestCase
 {
-    /** @return iterable<array{In, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $haystack, mixed $input): void
+    {
+        self::assertValidInput(new In($haystack), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $haystack, mixed $input): void
+    {
+        self::assertInvalidInput(new In($haystack), $input);
+    }
+
+    /** @return iterable<array{mixed, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new In(''), ''],
-            [new In([null]), null],
-            [new In(['0']), '0'],
-            [new In([0]), 0],
-            [new In(['foo', 'bar']), 'foo'],
-            [new In('barfoobaz'), 'foo'],
-            [new In('foobarbaz'), 'foo'],
-            [new In('barbazfoo'), 'foo'],
-            [new In(['1', 2, 3]), '1'],
+            ['', ''],
+            [[null], null],
+            [['0'], '0'],
+            [[0], 0],
+            [['foo', 'bar'], 'foo'],
+            ['barfoobaz', 'foo'],
+            ['foobarbaz', 'foo'],
+            ['barbazfoo', 'foo'],
+            [['1', 2, 3], '1'],
         ];
     }
 
-    /** @return iterable<array{In, mixed}> */
+    /** @return iterable<array{mixed, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new In('0'), 'abc'],
-            [new In('0'), null],
-            [new In(0), null],
-            [new In(''), null],
-            [new In([]), null],
-            [new In('barfoobaz'), ''],
-            [new In('barfoobaz'), null],
-            [new In('barfoobaz'), 0],
-            [new In('barfoobaz'), '0'],
-            [new In(['foo', 'bar']), 'bat'],
-            [new In('barfaabaz'), 'foo'],
-            [new In('faabarbaz'), 'foo'],
-            [new In('baabazfaa'), 'foo'],
-            [new In([1, 2, 3]), '1'],
+            ['0', 'abc'],
+            ['0', null],
+            [0, null],
+            ['', null],
+            [[], null],
+            ['barfoobaz', ''],
+            ['barfoobaz', null],
+            ['barfoobaz', 0],
+            ['barfoobaz', '0'],
+            [['foo', 'bar'], 'bat'],
+            ['barfaabaz', 'foo'],
+            ['faabarbaz', 'foo'],
+            ['baabazfaa', 'foo'],
+            [[1, 2, 3], '1'],
         ];
     }
 }

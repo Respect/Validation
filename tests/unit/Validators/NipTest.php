@@ -13,41 +13,53 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Nip::class)]
-final class NipTest extends RuleTestCase
+final class NipTest extends TestCase
 {
-    /** @return iterable<array{Nip, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Nip(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Nip(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Nip();
-
         return [
-            [$validator, '1645865777'],
-            [$validator, '5581418257'],
-            [$validator, '1298727531'],
+            ['1645865777'],
+            ['5581418257'],
+            ['1298727531'],
         ];
     }
 
-    /** @return iterable<array{Nip, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Nip();
-
         return [
-            [$validator, []],
-            [$validator, new stdClass()],
-            [$validator, '1645865778'],
-            [$validator, '164-586-57-77'],
-            [$validator, '164-58-65-777'],
-            [$validator, '5581418258'],
-            [$validator, '1298727532'],
-            [$validator, '1234567890'],
-            [$validator, "1645865777\n"],
+            [[]],
+            [new stdClass()],
+            ['1645865778'],
+            ['164-586-57-77'],
+            ['164-58-65-777'],
+            ['5581418258'],
+            ['1298727532'],
+            ['1234567890'],
+            ["1645865777\n"],
         ];
     }
 }

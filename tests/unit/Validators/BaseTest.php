@@ -16,14 +16,15 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Respect\Validation\Exceptions\InvalidValidatorException;
-use Respect\Validation\Test\RuleTestCase;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(Base::class)]
-final class BaseTest extends RuleTestCase
+final class BaseTest extends TestCase
 {
     #[Test]
     public function should_throws_exception_when_base_is_not_valid(): void
@@ -43,41 +44,69 @@ final class BaseTest extends RuleTestCase
         new Base(0);
     }
 
-    /** @return iterable<array{Base, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(int $base, mixed $input): void
+    {
+        self::assertValidInput(new Base($base), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForValidInputWithCustomChars')]
+    public function should_validate_valid_input_with_custom_chars(int $base, string $chars, mixed $input): void
+    {
+        self::assertValidInput(new Base($base, $chars), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(int $base, mixed $input): void
+    {
+        self::assertInvalidInput(new Base($base), $input);
+    }
+
+    /** @return iterable<array{int, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new Base(2), '011010001'],
-            [new Base(3), '0120122001'],
-            [new Base(8), '01234567520'],
-            [new Base(16), '012a34f5675c20d'],
-            [new Base(20), '012ah34f5675hic20dj'],
-            [new Base(50), '012ah34f56A75FGhic20dj'],
-            [new Base(62), 'Z01xSsg5675hic20dj'],
-            [new Base(2, 'xy'), 'xyyxyxxy'],
-            [new Base(3, 'pfg'), 'gfpffp'],
+            [2, '011010001'],
+            [3, '0120122001'],
+            [8, '01234567520'],
+            [16, '012a34f5675c20d'],
+            [20, '012ah34f5675hic20dj'],
+            [50, '012ah34f56A75FGhic20dj'],
+            [62, 'Z01xSsg5675hic20dj'],
         ];
     }
 
-    /** @return iterable<array{Base, mixed}> */
+    /** @return iterable<array{int, string, mixed}> */
+    public static function providerForValidInputWithCustomChars(): iterable
+    {
+        return [
+            [2, 'xy', 'xyyxyxxy'],
+            [3, 'pfg', 'gfpffp'],
+        ];
+    }
+
+    /** @return iterable<array{int, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new Base(2), ''],
-            [new Base(3), ''],
-            [new Base(8), ''],
-            [new Base(16), ''],
-            [new Base(20), ''],
-            [new Base(50), ''],
-            [new Base(62), ''],
-            [new Base(2), '01210103001'],
-            [new Base(3), '0120125f2001'],
-            [new Base(8), '01234dfZ567520'],
-            [new Base(16), '012aXS34f5675c20d'],
-            [new Base(20), '012ahZX34f5675hic20dj'],
-            [new Base(50), '012ahGZ34f56A75FGhic20dj'],
-            [new Base(61), 'Z01xSsg5675hic20dj'],
-            [new Base(2), "011010001\n"],
+            [2, ''],
+            [3, ''],
+            [8, ''],
+            [16, ''],
+            [20, ''],
+            [50, ''],
+            [62, ''],
+            [2, '01210103001'],
+            [3, '0120125f2001'],
+            [8, '01234dfZ567520'],
+            [16, '012aXS34f5675c20d'],
+            [20, '012ahZX34f5675hic20dj'],
+            [50, '012ahGZ34f56A75FGhic20dj'],
+            [61, 'Z01xSsg5675hic20dj'],
+            [2, "011010001\n"],
         ];
     }
 }

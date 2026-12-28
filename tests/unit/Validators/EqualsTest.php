@@ -13,33 +13,49 @@ namespace Respect\Validation\Validators;
 
 use ArrayObject;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Equals::class)]
-final class EqualsTest extends RuleTestCase
+final class EqualsTest extends TestCase
 {
-    /** @return iterable<array{Equals, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $compareTo, mixed $input): void
+    {
+        self::assertValidInput(new Equals($compareTo), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $compareTo, mixed $input): void
+    {
+        self::assertInvalidInput(new Equals($compareTo), $input);
+    }
+
+    /** @return iterable<array{mixed, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new Equals('foo'), 'foo'],
-            [new Equals([]), []],
-            [new Equals(new stdClass()), new stdClass()],
-            [new Equals(10), '10'],
-            [new Equals(10), 10.0],
+            ['foo', 'foo'],
+            [[], []],
+            [new stdClass(), new stdClass()],
+            [10, '10'],
+            [10, 10.0],
         ];
     }
 
-    /** @return iterable<array{Equals, mixed}> */
+    /** @return iterable<array{mixed, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new Equals(2), new ArrayObject([1, 2])],
-            [new Equals('foo'), ''],
-            [new Equals('foo'), 'bar'],
+            [2, new ArrayObject([1, 2])],
+            ['foo', ''],
+            ['foo', 'bar'],
         ];
     }
 }

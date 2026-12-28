@@ -13,8 +13,10 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use SplFileInfo;
 use SplFileObject;
 use stdClass;
@@ -23,34 +25,44 @@ use const PHP_INT_MAX;
 
 #[Group('validator')]
 #[CoversClass(File::class)]
-final class FileTest extends RuleTestCase
+final class FileTest extends TestCase
 {
-    /** @return iterable<array{File, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new File(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new File(), $input);
+    }
+
+    /** @return iterable<string, array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $sut = new File();
-
         return [
-            'filename' => [$sut, __FILE__],
-            'SplFileInfo' => [$sut, new SplFileInfo(self::fixture('valid-image.png'))],
-            'SplFileObject' => [$sut, new SplFileObject(self::fixture('invalid-image.png'))],
+            'filename' => [__FILE__],
+            'SplFileInfo' => [new SplFileInfo(self::fixture('valid-image.png'))],
+            'SplFileObject' => [new SplFileObject(self::fixture('invalid-image.png'))],
         ];
     }
 
-    /** @return iterable<array{File, mixed}> */
+    /** @return iterable<string, array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $sut = new File();
-
         return [
-            'directory' => [$sut, __DIR__],
-            'object' => [$sut, new stdClass()],
-            'array' => [$sut, []],
-            'invalid filename' => [$sut, 'not-a-file-at-all'],
-            'integer' => [$sut, PHP_INT_MAX],
-            'float' => [$sut, 1.222],
-            'boolean true' => [$sut, true],
-            'boolean false' => [$sut, false],
+            'directory' => [__DIR__],
+            'object' => [new stdClass()],
+            'array' => [[]],
+            'invalid filename' => ['not-a-file-at-all'],
+            'integer' => [PHP_INT_MAX],
+            'float' => [1.222],
+            'boolean true' => [true],
+            'boolean false' => [false],
         ];
     }
 }

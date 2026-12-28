@@ -16,39 +16,51 @@ namespace Respect\Validation\Validators;
 use ArrayIterator;
 use ArrayObject;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 use const PHP_INT_MAX;
 
 #[Group('validator')]
 #[CoversClass(Countable::class)]
-final class CountableTest extends RuleTestCase
+final class CountableTest extends TestCase
 {
-    /** @return iterable<array{Countable, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Countable(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Countable(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Countable();
-
         return [
-            [$validator, []],
-            [$validator, new ArrayObject()],
-            [$validator, new ArrayIterator()],
+            [[]],
+            [new ArrayObject()],
+            [new ArrayIterator()],
         ];
     }
 
-    /** @return iterable<array{Countable, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Countable();
-
         return [
-            [$validator, '1'],
-            [$validator, 1.0],
-            [$validator, new stdClass()],
-            [$validator, PHP_INT_MAX],
-            [$validator, true],
+            ['1'],
+            [1.0],
+            [new stdClass()],
+            [PHP_INT_MAX],
+            [true],
         ];
     }
 }

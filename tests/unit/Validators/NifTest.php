@@ -13,103 +13,115 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 use function stream_context_create;
 
 #[Group(' rule')]
 #[CoversClass(Nif::class)]
-final class NifTest extends RuleTestCase
+final class NifTest extends TestCase
 {
-    /** @return iterable<array{Nif, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Nif(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Nif(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Nif();
-
         return [
             // DNI
-            [$validator, '71110316C'],
-            [$validator, '99977944A'],
-            [$validator, '70963442R'],
-            [$validator, '49294492H'],
-            [$validator, '11381116A'],
+            ['71110316C'],
+            ['99977944A'],
+            ['70963442R'],
+            ['49294492H'],
+            ['11381116A'],
 
             // NIE
-            [$validator, 'X0425894A'],
-            [$validator, 'Y4819664M'],
-            [$validator, 'Y7407711T'],
-            [$validator, 'Y1168744J'],
-            [$validator, 'Y1168744J'],
+            ['X0425894A'],
+            ['Y4819664M'],
+            ['Y7407711T'],
+            ['Y1168744J'],
+            ['Y1168744J'],
 
             // CIF
-            [$validator, 'B56109770'],
-            [$validator, 'A56109770'],
-            [$validator, 'E05172861'],
-            [$validator, 'H56109770'],
-            [$validator, 'V8002614I'],
-            [$validator, 'V80026149'],
-            [$validator, 'F3148958F'],
-            [$validator, 'F31489586'],
-            [$validator, 'R1332622H'],
-            [$validator, 'S1332622H'],
-            [$validator, 'Q6771656C'],
-            [$validator, 'Q8703717B'],
-            [$validator, 'N6771656C'],
-            [$validator, 'P6437358B'],
-            [$validator, 'W9188340E'],
+            ['B56109770'],
+            ['A56109770'],
+            ['E05172861'],
+            ['H56109770'],
+            ['V8002614I'],
+            ['V80026149'],
+            ['F3148958F'],
+            ['F31489586'],
+            ['R1332622H'],
+            ['S1332622H'],
+            ['Q6771656C'],
+            ['Q8703717B'],
+            ['N6771656C'],
+            ['P6437358B'],
+            ['W9188340E'],
         ];
     }
 
-    /** @return iterable<array{Nif, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Nif();
-
         return [
             // DNI
-            [$validator, '71110316c'],
-            [$validator, '36822315D'],
-            [$validator, '43901481F'],
-            [$validator, '67931854U'],
-            [$validator, '20890122T'],
-            [$validator, '28799818A'],
+            ['71110316c'],
+            ['36822315D'],
+            ['43901481F'],
+            ['67931854U'],
+            ['20890122T'],
+            ['28799818A'],
 
             // NIE
-            [$validator, 'x0425894a'],
-            [$validator, 'Y3012039X'],
-            [$validator, 'Z2448415H'],
-            [$validator, 'Y7225582L'],
-            [$validator, 'Y9613245P'],
-            [$validator, 'X3155250B'],
+            ['x0425894a'],
+            ['Y3012039X'],
+            ['Z2448415H'],
+            ['Y7225582L'],
+            ['Y9613245P'],
+            ['X3155250B'],
 
             // CIF
-            [$validator, 'Q67716563'],
-            [$validator, 'B5610977J'],
-            [$validator, 'R13326228'],
-            [$validator, 'B56109771'],
-            [$validator, 'v8002614i'],
-            [$validator, 'C0325664D'],
-            [$validator, 'R27038239'],
-            [$validator, 'P6437358A'],
-            [$validator, 'W9188340B'],
-            [$validator, 'E05172860'],
+            ['Q67716563'],
+            ['B5610977J'],
+            ['R13326228'],
+            ['B56109771'],
+            ['v8002614i'],
+            ['C0325664D'],
+            ['R27038239'],
+            ['P6437358A'],
+            ['W9188340B'],
+            ['E05172860'],
 
             // No regex match
-            [$validator, ''],
-            [$validator, 'I05172860'],
-            [$validator, 'T2448415H'],
-            [$validator, "71110316C\n"],
+            [''],
+            ['I05172860'],
+            ['T2448415H'],
+            ["71110316C\n"],
 
             // Weird types
-            [$validator, []],
-            [$validator, true],
-            [$validator, 1],
-            [$validator, 0.5],
-            [$validator, null],
-            [$validator, new stdClass()],
-            [$validator, stream_context_create()],
+            [[]],
+            [true],
+            [1],
+            [0.5],
+            [null],
+            [new stdClass()],
+            [stream_context_create()],
         ];
     }
 }

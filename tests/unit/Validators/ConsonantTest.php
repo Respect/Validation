@@ -16,55 +16,67 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Consonant::class)]
-final class ConsonantTest extends RuleTestCase
+final class ConsonantTest extends TestCase
 {
-    /** @return iterable<array{Consonant, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(string $additionalChars, mixed $input): void
+    {
+        self::assertValidInput(new Consonant($additionalChars), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(string $additionalChars, mixed $input): void
+    {
+        self::assertInvalidInput(new Consonant($additionalChars), $input);
+    }
+
+    /** @return iterable<string, array{string, mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $consonant = new Consonant();
-
         return [
-            'Letter "b"' => [$consonant, 'b'],
-            'Letter "c"' => [$consonant, 'c'],
-            'Letter "d"' => [$consonant, 'd'],
-            'Letter "w"' => [$consonant, 'w'],
-            'Letter "y"' => [$consonant, 'y'],
-            'String "bcdfghklmnp"' => [$consonant, 'bcdfghklmnp'],
-            'String with space in the middle "bcdfghklm np"' => [$consonant, 'bcdfghklm np'],
-            'String "qrst"' => [$consonant, 'qrst'],
-            'String with cntrl "\nz\t"' => [$consonant, "\nz\t"],
-            'String "zbcxwyrspq"' => [$consonant, 'zbcxwyrspq'],
-            'Ignoring characters "!@#$%^&*(){}"' => [new Consonant('!@#$%^&*(){}'), '!@#$%^&*(){} bc dfg'],
+            'Letter "b"' => ['', 'b'],
+            'Letter "c"' => ['', 'c'],
+            'Letter "d"' => ['', 'd'],
+            'Letter "w"' => ['', 'w'],
+            'Letter "y"' => ['', 'y'],
+            'String "bcdfghklmnp"' => ['', 'bcdfghklmnp'],
+            'String with space in the middle "bcdfghklm np"' => ['', 'bcdfghklm np'],
+            'String "qrst"' => ['', 'qrst'],
+            'String with cntrl "\nz\t"' => ['', "\nz\t"],
+            'String "zbcxwyrspq"' => ['', 'zbcxwyrspq'],
+            'Ignoring characters "!@#$%^&*(){}"' => ['!@#$%^&*(){}', '!@#$%^&*(){} bc dfg'],
             'Ignoring characters "[]?+=/\\-_|"\',<>."' => [
-                new Consonant('[]?+=/\\-_|"\',<>.'),
+                '[]?+=/\\-_|"\',<>.',
                 "[]?+=/\\-_|\"',<>. \t \n bc dfg",
             ],
         ];
     }
 
-    /** @return iterable<array{Consonant, mixed}> */
+    /** @return iterable<string, array{string, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $consonant = new Consonant();
-
         return [
-            'Parameter empty' => [$consonant, ''],
-            'Letter "a"' => [$consonant, 'a'],
-            'Parameter "null"' => [$consonant, null],
-            'Number "16"' => [$consonant, '16'],
-            'Alphabet "aeiou"' => [$consonant, 'aeiou'],
-            'String "Foo"' => [$consonant, 'Foo'],
-            'Negative integer "-50"' => [$consonant, -50],
-            'String "basic"' => [$consonant, 'basic'],
-            'Array empty' => [$consonant, []],
-            'Integer' => [$consonant, 10],
-            'Instance stdClass' => [$consonant, new stdClass()],
+            'Parameter empty' => ['', ''],
+            'Letter "a"' => ['', 'a'],
+            'Parameter "null"' => ['', null],
+            'Number "16"' => ['', '16'],
+            'Alphabet "aeiou"' => ['', 'aeiou'],
+            'String "Foo"' => ['', 'Foo'],
+            'Negative integer "-50"' => ['', -50],
+            'String "basic"' => ['', 'basic'],
+            'Array empty' => ['', []],
+            'Integer' => ['', 10],
+            'Instance stdClass' => ['', new stdClass()],
         ];
     }
 }

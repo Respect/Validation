@@ -14,15 +14,16 @@ namespace Respect\Validation\Validators;
 
 use DateTime;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Respect\Validation\Exceptions\InvalidValidatorException;
-use Respect\Validation\Test\RuleTestCase;
 use Respect\Validation\Test\Stubs\CountableStub;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(Between::class)]
-final class BetweenTest extends RuleTestCase
+final class BetweenTest extends TestCase
 {
     #[Test]
     public function minimum_value_should_not_be_greater_than_maximum_value(): void
@@ -42,35 +43,49 @@ final class BetweenTest extends RuleTestCase
         new Between(5, 5);
     }
 
-    /** @return iterable<array{Between, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $minValue, mixed $maxValue, mixed $input): void
+    {
+        self::assertValidInput(new Between($minValue, $maxValue), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $minValue, mixed $maxValue, mixed $input): void
+    {
+        self::assertInvalidInput(new Between($minValue, $maxValue), $input);
+    }
+
+    /** @return iterable<array{mixed, mixed, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new Between(0, 1), 1],
-            [new Between(0, 1), 0],
-            [new Between(10, 20), 15],
-            [new Between(10, 20), 20],
-            [new Between(-10, 20), -5],
-            [new Between(-10, 20), 0],
-            [new Between('a', 'z'), 'j'],
-            [new Between(new DateTime('yesterday'), new DateTime('tomorrow')), new DateTime('now')],
-            [new Between(new CountableStub(1), new CountableStub(10)), 5],
+            [0, 1, 1],
+            [0, 1, 0],
+            [10, 20, 15],
+            [10, 20, 20],
+            [-10, 20, -5],
+            [-10, 20, 0],
+            ['a', 'z', 'j'],
+            [new DateTime('yesterday'), new DateTime('tomorrow'), new DateTime('now')],
+            [new CountableStub(1), new CountableStub(10), 5],
         ];
     }
 
-    /** @return iterable<array{Between, mixed}> */
+    /** @return iterable<array{mixed, mixed, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new Between(10, 20), ''],
-            [new Between(10, 20), ''],
-            [new Between(0, 1), 2],
-            [new Between(0, 1), -1],
-            [new Between(10, 20), 999],
-            [new Between(-10, 20), -11],
-            [new Between('a', 'j'), 'z'],
-            [new Between(new DateTime('yesterday'), new DateTime('now')), new DateTime('tomorrow')],
-            [new Between(new CountableStub(1), new CountableStub(10)), 11],
+            [10, 20, ''],
+            [10, 20, ''],
+            [0, 1, 2],
+            [0, 1, -1],
+            [10, 20, 999],
+            [-10, 20, -11],
+            ['a', 'j', 'z'],
+            [new DateTime('yesterday'), new DateTime('now'), new DateTime('tomorrow')],
+            [new CountableStub(1), new CountableStub(10), 11],
         ];
     }
 }

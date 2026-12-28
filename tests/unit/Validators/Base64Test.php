@@ -14,20 +14,34 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 use function implode;
 
 #[Group('validator')]
 #[CoversClass(Base64::class)]
-final class Base64Test extends RuleTestCase
+final class Base64Test extends TestCase
 {
-    /** @return iterable<array{Base64, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Base64(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Base64(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Base64();
-
         $lines = [
             'TWFuIGlzIGRpc3Rpbmd1aXNoZWQsIG5vdCBvbmx5IGJ5IGhpcyByZWFzb24sIGJ1dCBieSB0aGlz',
             'IHNpbmd1bGFyIHBhc3Npb24gZnJvbSBvdGhlciBhbmltYWxzLCB3aGljaCBpcyBhIGx1c3Qgb2Yg',
@@ -37,39 +51,37 @@ final class Base64Test extends RuleTestCase
         ];
 
         return [
-            [$validator, 'YW55IGNhcm5hbCBwbGVhc3VyZS4='],
-            [$validator, 'YW55IGNhcm5hbCBwbGVhc3VyZQ=='],
-            [$validator, 'YW55IGNhcm5hbCBwbGVhc3Vy'],
-            [$validator, 'YW55IGNhcm5hbCBwbGVhc3U='],
-            [$validator, 'YW55IGNhcm5hbCBwbGVhcw=='],
-            [$validator, 'cGxlYXN1cmUu'],
-            [$validator, 'bGVhc3VyZS4='],
-            [$validator, 'ZWFzdXJlLg=='],
-            [$validator, 'YXN1cmUu'],
-            [$validator, 'c3VyZS4='],
-            [$validator, 'WeJcFMQ/8+8QJ/w0hHh+0g=='],
-            [$validator, implode("\n", $lines)],
-            [$validator, implode("\r\n", $lines)],
+            ['YW55IGNhcm5hbCBwbGVhc3VyZS4='],
+            ['YW55IGNhcm5hbCBwbGVhc3VyZQ=='],
+            ['YW55IGNhcm5hbCBwbGVhc3Vy'],
+            ['YW55IGNhcm5hbCBwbGVhc3U='],
+            ['YW55IGNhcm5hbCBwbGVhcw=='],
+            ['cGxlYXN1cmUu'],
+            ['bGVhc3VyZS4='],
+            ['ZWFzdXJlLg=='],
+            ['YXN1cmUu'],
+            ['c3VyZS4='],
+            ['WeJcFMQ/8+8QJ/w0hHh+0g=='],
+            [implode("\n", $lines)],
+            [implode("\r\n", $lines)],
         ];
     }
 
-    /** @return iterable<array{Base64, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Base64();
-
         return [
-            [$validator, []],
-            [$validator, 1.2],
-            [$validator, false],
-            [$validator, 123],
-            [$validator, null],
-            [$validator, ''],
-            [$validator, 'hello!'],
-            [$validator, '=c3VyZS4'],
-            [$validator, 'YW55IGNhcm5hbCBwbGVhc3VyZ==='],
-            [$validator, "QQ==\n"],
-            [$validator, "QQ=\n"],
+            [[]],
+            [1.2],
+            [false],
+            [123],
+            [null],
+            [''],
+            ['hello!'],
+            ['=c3VyZS4'],
+            ['YW55IGNhcm5hbCBwbGVhc3VyZ==='],
+            ["QQ==\n"],
+            ["QQ=\n"],
         ];
     }
 }

@@ -16,47 +16,63 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Contains::class)]
-final class ContainsTest extends RuleTestCase
+final class ContainsTest extends TestCase
 {
-    /** @return iterable<array{Contains, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $containsValue, mixed $input): void
+    {
+        self::assertValidInput(new Contains($containsValue), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $containsValue, mixed $input): void
+    {
+        self::assertInvalidInput(new Contains($containsValue), $input);
+    }
+
+    /** @return iterable<array{mixed, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new Contains('foo'), ['bar', 'foo']],
-            [new Contains('foo'), ['fool', 'foo']],
-            [new Contains('foo'), 'foobazfoO'],
-            [new Contains('foo'), 'barbazfoo'],
-            [new Contains('foo'), 'foobazfoo'],
-            [new Contains('1'), [2, 3, '1']],
-            [new Contains('1'), [2, 3, (string) 1]],
-            [new Contains('1'), [2, 3, '1']],
-            [new Contains(1), [2, 3, 1]],
+            ['foo', ['bar', 'foo']],
+            ['foo', ['fool', 'foo']],
+            ['foo', 'foobazfoO'],
+            ['foo', 'barbazfoo'],
+            ['foo', 'foobazfoo'],
+            ['1', [2, 3, '1']],
+            ['1', [2, 3, (string) 1]],
+            ['1', [2, 3, '1']],
+            [1, [2, 3, 1]],
         ];
     }
 
-    /** @return iterable<array{Contains, mixed}> */
+    /** @return iterable<array{mixed, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new Contains('foo'), 'barbazFOO'],
-            [new Contains('1'), [2, 3, 1]],
-            [new Contains(''), 'abc'],
-            [new Contains(null), null],
-            [new Contains(null), []],
-            [new Contains(new stdClass()), new stdClass()],
-            [new Contains('foo'), ''],
-            [new Contains('bat'), ['bar', 'foo']],
-            [new Contains('foo'), 'barfaabaz'],
-            [new Contains('foo'), 'faabarbaz'],
-            [new Contains('bat'), ['BAT', 'foo']],
-            [new Contains('bat'), ['BaT', 'Batata']],
-            [new Contains(1), ['1', 2, 3]],
+            ['foo', 'barbazFOO'],
+            ['1', [2, 3, 1]],
+            ['', 'abc'],
+            [null, null],
+            [null, []],
+            [new stdClass(), new stdClass()],
+            ['foo', ''],
+            ['bat', ['bar', 'foo']],
+            ['foo', 'barfaabaz'],
+            ['foo', 'faabarbaz'],
+            ['bat', ['BAT', 'foo']],
+            ['bat', ['BaT', 'Batata']],
+            [1, ['1', 2, 3]],
         ];
     }
 }

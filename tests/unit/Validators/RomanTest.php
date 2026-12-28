@@ -14,49 +14,61 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(Roman::class)]
-final class RomanTest extends RuleTestCase
+final class RomanTest extends TestCase
 {
-    /** @return iterable<array{Roman, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Roman(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Roman(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $sut = new Roman();
-
         return [
-            [$sut, 'III'],
-            [$sut, 'IV'],
-            [$sut, 'VI'],
-            [$sut, 'XIX'],
-            [$sut, 'XLII'],
-            [$sut, 'LXII'],
-            [$sut, 'CXLIX'],
-            [$sut, 'CLIII'],
-            [$sut, 'MCCXXXIV'],
-            [$sut, 'MMXXIV'],
-            [$sut, 'MCMLXXV'],
-            [$sut, 'MMMMCMXCIX'],
+            ['III'],
+            ['IV'],
+            ['VI'],
+            ['XIX'],
+            ['XLII'],
+            ['LXII'],
+            ['CXLIX'],
+            ['CLIII'],
+            ['MCCXXXIV'],
+            ['MMXXIV'],
+            ['MCMLXXV'],
+            ['MMMMCMXCIX'],
         ];
     }
 
-    /** @return iterable<array{Roman, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $sut = new Roman();
-
         return [
-            [$sut, ''],
-            [$sut, ' '],
-            [$sut, 'IIII'],
-            [$sut, 'IVVVX'],
-            [$sut, 'CCDC'],
-            [$sut, 'MXM'],
-            [$sut, 'XIIIIIIII'],
-            [$sut, 'MIMIMI'],
-            [$sut, "III\n"],
+            [''],
+            [' '],
+            ['IIII'],
+            ['IVVVX'],
+            ['CCDC'],
+            ['MXM'],
+            ['XIIIIIIII'],
+            ['MIMIMI'],
+            ["III\n"],
         ];
     }
 }

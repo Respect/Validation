@@ -15,46 +15,58 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Respect\Validation\Test\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
 use stdClass;
 
 #[Group('validator')]
 #[CoversClass(Lowercase::class)]
-final class LowercaseTest extends RuleTestCase
+final class LowercaseTest extends TestCase
 {
-    /** @return iterable<array{Lowercase, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(mixed $input): void
+    {
+        self::assertValidInput(new Lowercase(), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(mixed $input): void
+    {
+        self::assertInvalidInput(new Lowercase(), $input);
+    }
+
+    /** @return iterable<array{mixed}> */
     public static function providerForValidInput(): iterable
     {
-        $validator = new Lowercase();
-
         return [
-            [$validator, ''],
-            [$validator, 'lowercase'],
-            [$validator, 'lowercase-with-dashes'],
-            [$validator, 'lowercase with spaces'],
-            [$validator, 'lowercase with numbers 123'],
-            [$validator, 'lowercase with specials characters like ã ç ê'],
-            [$validator, 'with specials characters like # $ % & * +'],
-            [$validator, 'τάχιστη αλώπηξ βαφής ψημένη γη, δρασκελίζει υπέρ νωθρού κυνός'],
-            [$validator, '42'],
-            [$validator, '!@#$%^'],
+            [''],
+            ['lowercase'],
+            ['lowercase-with-dashes'],
+            ['lowercase with spaces'],
+            ['lowercase with numbers 123'],
+            ['lowercase with specials characters like ã ç ê'],
+            ['with specials characters like # $ % & * +'],
+            ['τάχιστη αλώπηξ βαφής ψημένη γη, δρασκελίζει υπέρ νωθρού κυνός'],
+            ['42'],
+            ['!@#$%^'],
         ];
     }
 
-    /** @return iterable<array{Lowercase, mixed}> */
+    /** @return iterable<array{mixed}> */
     public static function providerForInvalidInput(): iterable
     {
-        $validator = new Lowercase();
-
         return [
-            [$validator, 42],
-            [$validator, []],
-            [$validator, new stdClass()],
-            [$validator, 'UPPERCASE'],
-            [$validator, 'CamelCase'],
-            [$validator, 'First Character Uppercase'],
-            [$validator, 'With Numbers 1 2 3'],
+            [42],
+            [[]],
+            [new stdClass()],
+            ['UPPERCASE'],
+            ['CamelCase'],
+            ['First Character Uppercase'],
+            ['With Numbers 1 2 3'],
         ];
     }
 }

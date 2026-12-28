@@ -12,14 +12,15 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Respect\Validation\Exceptions\InvalidValidatorException;
-use Respect\Validation\Test\RuleTestCase;
+use Respect\Validation\Test\TestCase;
 
 #[Group('validator')]
 #[CoversClass(SubdivisionCode::class)]
-final class SubdivisionCodeTest extends RuleTestCase
+final class SubdivisionCodeTest extends TestCase
 {
     #[Test]
     public function should_not_accept_wrong_names_on_constructor(): void
@@ -30,25 +31,39 @@ final class SubdivisionCodeTest extends RuleTestCase
         new SubdivisionCode('whatever');
     }
 
-    /** @return iterable<array{SubdivisionCode, mixed}> */
+    #[Test]
+    #[DataProvider('providerForValidInput')]
+    public function should_validate_valid_input(string $countryCode, mixed $input): void
+    {
+        self::assertValidInput(new SubdivisionCode($countryCode), $input);
+    }
+
+    #[Test]
+    #[DataProvider('providerForInvalidInput')]
+    public function should_validate_invalid_input(string $countryCode, mixed $input): void
+    {
+        self::assertInvalidInput(new SubdivisionCode($countryCode), $input);
+    }
+
+    /** @return iterable<array{string, mixed}> */
     public static function providerForValidInput(): iterable
     {
         return [
-            [new SubdivisionCode('AQ'), null],
-            [new SubdivisionCode('BR'), 'SP'],
-            [new SubdivisionCode('MV'), '00'],
-            [new SubdivisionCode('US'), 'CA'],
-            [new SubdivisionCode('YT'), ''],
+            ['AQ', null],
+            ['BR', 'SP'],
+            ['MV', '00'],
+            ['US', 'CA'],
+            ['YT', ''],
         ];
     }
 
-    /** @return iterable<array{SubdivisionCode, mixed}> */
+    /** @return iterable<array{string, mixed}> */
     public static function providerForInvalidInput(): iterable
     {
         return [
-            [new SubdivisionCode('BR'), 'CA'],
-            [new SubdivisionCode('MV'), 0],
-            [new SubdivisionCode('US'), 'CE'],
+            ['BR', 'CA'],
+            ['MV', 0],
+            ['US', 'CE'],
         ];
     }
 }
