@@ -9,24 +9,47 @@
 
 declare(strict_types=1);
 
-require_once 'vendor/autoload.php';
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #1', catchMessage(
-    fn() => v::cnpj()->assert('não cnpj'),
-    fn(string $message) => expect($message)->toBe('"não cnpj" must be a CNPJ'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::cnpj())->assert('65.150.175/0001-20'),
-    fn(string $message) => expect($message)->toBe('"65.150.175/0001-20" must not be a CNPJ'),
-));
+final class CnpjTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_cnpj_is_invalid(): void
+    {
+        self::assertSame(
+            '"não cnpj" must be a CNPJ',
+            self::catch(fn() => v::cnpj()->assert('não cnpj'))->getMessage(),
+        );
+    }
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::cnpj()->assert('test'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "test" must be a CNPJ'),
-));
+    #[Test]
+    public function should_render_message_when_cnpj_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"65.150.175/0001-20" must not be a CNPJ',
+            self::catch(fn() => v::not(v::cnpj())->assert('65.150.175/0001-20'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::cnpj())->assert('65.150.175/0001-20'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "65.150.175/0001-20" must not be a CNPJ'),
-));
+    #[Test]
+    public function should_render_full_message_when_cnpj_is_invalid(): void
+    {
+        self::assertSame(
+            '- "test" must be a CNPJ',
+            self::catch(fn() => v::cnpj()->assert('test'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_cnpj_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "65.150.175/0001-20" must not be a CNPJ',
+            self::catch(fn() => v::not(v::cnpj())->assert('65.150.175/0001-20'))->getFullMessage(),
+        );
+    }
+}

@@ -9,24 +9,51 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::callableType()->assert([]),
-    fn(string $message) => expect($message)->toBe('`[]` must be a callable function'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::callableType())->assert('trim'),
-    fn(string $message) => expect($message)->toBe('"trim" must not be a callable function'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::callableType()->assert(true),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `true` must be a callable function'),
-));
+final class CallableTypeTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_callable_type_is_invalid(): void
+    {
+        self::assertSame(
+            '`[]` must be a callable function',
+            self::catch(fn() => v::callableType()->assert([]))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::callableType())->assert(function (): void {
-        // Do nothing
-    }),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `Closure { fn(): void }` must not be a callable function'),
-));
+    #[Test]
+    public function should_render_message_when_callable_type_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"trim" must not be a callable function',
+            self::catch(fn() => v::not(v::callableType())->assert('trim'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_callable_type_is_invalid(): void
+    {
+        self::assertSame(
+            '- `true` must be a callable function',
+            self::catch(fn() => v::callableType()->assert(true))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_callable_type_is_valid_on_negated_rule(): void
+    {
+        $callable = function (): void {
+            // Do nothing
+        };
+
+        self::assertSame(
+            '- `Closure { fn(): void }` must not be a callable function',
+            self::catch(fn() => v::not(v::callableType())->assert($callable))->getFullMessage(),
+        );
+    }
+}

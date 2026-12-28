@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::url()->assert('example.com'),
-    fn(string $message) => expect($message)->toBe('"example.com" must be a URL'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::url())->assert('http://example.com'),
-    fn(string $message) => expect($message)->toBe('"http://example.com" must not be a URL'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::url()->assert('example.com'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "example.com" must be a URL'),
-));
+final class UrlTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_url_is_invalid(): void
+    {
+        self::assertSame(
+            '"example.com" must be a URL',
+            self::catch(fn() => v::url()->assert('example.com'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::url())->assert('http://example.com'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "http://example.com" must not be a URL'),
-));
+    #[Test]
+    public function should_render_message_when_url_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"http://example.com" must not be a URL',
+            self::catch(fn() => v::not(v::url())->assert('http://example.com'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_url_is_invalid(): void
+    {
+        self::assertSame(
+            '- "example.com" must be a URL',
+            self::catch(fn() => v::url()->assert('example.com'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_url_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "http://example.com" must not be a URL',
+            self::catch(fn() => v::not(v::url())->assert('http://example.com'))->getFullMessage(),
+        );
+    }
+}

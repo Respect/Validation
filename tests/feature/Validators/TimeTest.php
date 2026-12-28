@@ -9,24 +9,56 @@
 
 declare(strict_types=1);
 
-date_default_timezone_set('UTC');
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #1', catchMessage(
-    fn() => v::time()->assert('2018-01-30'),
-    fn(string $message) => expect($message)->toBe('"2018-01-30" must be a time in the "23:59:59" format'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::time())->assert('09:25:46'),
-    fn(string $message) => expect($message)->toBe('"09:25:46" must not be a time in the "23:59:59" format'),
-));
+use function date_default_timezone_set;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::time()->assert('2018-01-30'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "2018-01-30" must be a time in the "23:59:59" format'),
-));
+final class TimeTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::time('g:i A'))->assert('8:13 AM'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "8:13 AM" must not be a time in the "11:59 PM" format'),
-));
+        date_default_timezone_set('UTC');
+    }
+
+    #[Test]
+    public function should_render_message_when_time_is_invalid(): void
+    {
+        self::assertSame(
+            '"2018-01-30" must be a time in the "23:59:59" format',
+            self::catch(fn() => v::time()->assert('2018-01-30'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_message_when_time_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"09:25:46" must not be a time in the "23:59:59" format',
+            self::catch(fn() => v::not(v::time())->assert('09:25:46'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_time_is_invalid(): void
+    {
+        self::assertSame(
+            '- "2018-01-30" must be a time in the "23:59:59" format',
+            self::catch(fn() => v::time()->assert('2018-01-30'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_time_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "8:13 AM" must not be a time in the "11:59 PM" format',
+            self::catch(fn() => v::not(v::time('g:i A'))->assert('8:13 AM'))->getFullMessage(),
+        );
+    }
+}

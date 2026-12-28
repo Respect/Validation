@@ -9,18 +9,31 @@
 
 declare(strict_types=1);
 
-test('default template', catchAll(
-    fn() => v::undef()->assert(false),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`false` must be undefined')
-        ->and($fullMessage)->toBe('- `false` must be undefined')
-        ->and($messages)->toBe(['undef' => '`false` must be undefined']),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('inverted template', catchAll(
-    fn() => v::not(v::undef())->assert(null),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`null` must be defined')
-        ->and($fullMessage)->toBe('- `null` must be defined')
-        ->and($messages)->toBe(['notUndef' => '`null` must be defined']),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+
+final class UndefTest extends TestCase
+{
+    #[Test]
+    public function should_render_all_messages_with_default_template(): void
+    {
+        $exception = self::catch(fn() => v::undef()->assert(false));
+
+        self::assertSame('`false` must be undefined', $exception->getMessage());
+        self::assertSame('- `false` must be undefined', $exception->getFullMessage());
+        self::assertSame(['undef' => '`false` must be undefined'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_with_inverted_template(): void
+    {
+        $exception = self::catch(fn() => v::not(v::undef())->assert(null));
+
+        self::assertSame('`null` must be defined', $exception->getMessage());
+        self::assertSame('- `null` must be defined', $exception->getFullMessage());
+        self::assertSame(['notUndef' => '`null` must be defined'], $exception->getMessages());
+    }
+}

@@ -9,22 +9,49 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::floatType()->assert('42.33'),
-    fn(string $message) => expect($message)->toBe('"42.33" must be a float'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::floatType())->assert(INF),
-    fn(string $message) => expect($message)->toBe('`INF` must not be a float'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::floatType()->assert(true),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `true` must be a float'),
-));
+use const INF;
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::floatType())->assert(2.0),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- 2.0 must not be a float'),
-));
+final class FloatTypeTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_float_type_is_invalid(): void
+    {
+        self::assertSame(
+            '"42.33" must be a float',
+            self::catch(fn() => v::floatType()->assert('42.33'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_message_when_float_type_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '`INF` must not be a float',
+            self::catch(fn() => v::not(v::floatType())->assert(INF))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_float_type_is_invalid(): void
+    {
+        self::assertSame(
+            '- `true` must be a float',
+            self::catch(fn() => v::floatType()->assert(true))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_float_type_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- 2.0 must not be a float',
+            self::catch(fn() => v::not(v::floatType())->assert(2.0))->getFullMessage(),
+        );
+    }
+}

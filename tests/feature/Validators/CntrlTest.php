@@ -9,44 +9,83 @@
 
 declare(strict_types=1);
 
-require_once 'vendor/autoload.php';
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #1', catchMessage(
-    fn() => v::control()->assert('16-50'),
-    fn(string $message) => expect($message)->toBe('"16-50" must consist only of control characters'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #2', catchMessage(
-    fn() => v::control('16')->assert('16-50'),
-    fn(string $message) => expect($message)->toBe('"16-50" must consist only of control characters or "16"'),
-));
+final class CntrlTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_control_is_invalid(): void
+    {
+        self::assertSame(
+            '"16-50" must consist only of control characters',
+            self::catch(fn() => v::control()->assert('16-50'))->getMessage(),
+        );
+    }
 
-test('Scenario #3', catchMessage(
-    fn() => v::not(v::control())->assert("\n"),
-    fn(string $message) => expect($message)->toBe('"\\n" must not consist only of control characters'),
-));
+    #[Test]
+    public function should_render_message_when_control_is_invalid_with_extra_characters(): void
+    {
+        self::assertSame(
+            '"16-50" must consist only of control characters or "16"',
+            self::catch(fn() => v::control('16')->assert('16-50'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchMessage(
-    fn() => v::not(v::control('16'))->assert("16\n"),
-    fn(string $message) => expect($message)->toBe('"16\\n" must not consist only of control characters or "16"'),
-));
+    #[Test]
+    public function should_render_message_when_control_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"\\n" must not consist only of control characters',
+            self::catch(fn() => v::not(v::control())->assert("\n"))->getMessage(),
+        );
+    }
 
-test('Scenario #5', catchFullMessage(
-    fn() => v::control()->assert('Foo'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "Foo" must consist only of control characters'),
-));
+    #[Test]
+    public function should_render_message_when_control_is_valid_on_negated_rule_with_extra_characters(): void
+    {
+        self::assertSame(
+            '"16\\n" must not consist only of control characters or "16"',
+            self::catch(fn() => v::not(v::control('16'))->assert("16\n"))->getMessage(),
+        );
+    }
 
-test('Scenario #6', catchFullMessage(
-    fn() => v::control('Bar')->assert('Foo'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "Foo" must consist only of control characters or "Bar"'),
-));
+    #[Test]
+    public function should_render_full_message_when_control_is_invalid(): void
+    {
+        self::assertSame(
+            '- "Foo" must consist only of control characters',
+            self::catch(fn() => v::control()->assert('Foo'))->getFullMessage(),
+        );
+    }
 
-test('Scenario #7', catchFullMessage(
-    fn() => v::not(v::control())->assert("\n"),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "\\n" must not consist only of control characters'),
-));
+    #[Test]
+    public function should_render_full_message_when_control_is_invalid_with_extra_characters(): void
+    {
+        self::assertSame(
+            '- "Foo" must consist only of control characters or "Bar"',
+            self::catch(fn() => v::control('Bar')->assert('Foo'))->getFullMessage(),
+        );
+    }
 
-test('Scenario #8', catchFullMessage(
-    fn() => v::not(v::control('Bar'))->assert("Bar\n"),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "Bar\\n" must not consist only of control characters or "Bar"'),
-));
+    #[Test]
+    public function should_render_full_message_when_control_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "\\n" must not consist only of control characters',
+            self::catch(fn() => v::not(v::control())->assert("\n"))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_control_is_valid_on_negated_rule_with_extra_characters(): void
+    {
+        self::assertSame(
+            '- "Bar\\n" must not consist only of control characters or "Bar"',
+            self::catch(fn() => v::not(v::control('Bar'))->assert("Bar\n"))->getFullMessage(),
+        );
+    }
+}

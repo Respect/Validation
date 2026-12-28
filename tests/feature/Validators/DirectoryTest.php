@@ -9,22 +9,49 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::directory()->assert('batman'),
-    fn(string $message) => expect($message)->toBe('"batman" must be an accessible existing directory'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::directory())->assert(dirname('/etc/')),
-    fn(string $message) => expect($message)->toBe('"/" must not be an accessible existing directory'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::directory()->assert('ppz'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "ppz" must be an accessible existing directory'),
-));
+use function dirname;
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::directory())->assert(dirname('/etc/')),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "/" must not be an accessible existing directory'),
-));
+final class DirectoryTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_directory_is_invalid(): void
+    {
+        self::assertSame(
+            '"batman" must be an accessible existing directory',
+            self::catch(fn() => v::directory()->assert('batman'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_message_when_directory_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"/" must not be an accessible existing directory',
+            self::catch(fn() => v::not(v::directory())->assert(dirname('/etc/')))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_directory_is_invalid(): void
+    {
+        self::assertSame(
+            '- "ppz" must be an accessible existing directory',
+            self::catch(fn() => v::directory()->assert('ppz'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_directory_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "/" must not be an accessible existing directory',
+            self::catch(fn() => v::not(v::directory())->assert(dirname('/etc/')))->getFullMessage(),
+        );
+    }
+}

@@ -9,42 +9,70 @@
 
 declare(strict_types=1);
 
-test('Default', catchAll(
-    fn() => v::phone()->assert('123'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"123" must be a phone number')
-        ->and($fullMessage)->toBe('- "123" must be a phone number')
-        ->and($messages)->toBe(['phone' => '"123" must be a phone number']),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Country-specific', catchAll(
-    fn() => v::phone('BR')->assert('+1 650 253 00 00'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"+1 650 253 00 00" must be a phone number for country Brazil')
-        ->and($fullMessage)->toBe('- "+1 650 253 00 00" must be a phone number for country Brazil')
-        ->and($messages)->toBe(['phone' => '"+1 650 253 00 00" must be a phone number for country Brazil']),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Inverted', catchAll(
-    fn() => v::not(v::phone())->assert('+55 11 91111 1111'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"+55 11 91111 1111" must not be a phone number')
-        ->and($fullMessage)->toBe('- "+55 11 91111 1111" must not be a phone number')
-        ->and($messages)->toBe(['notPhone' => '"+55 11 91111 1111" must not be a phone number']),
-));
+final class PhoneTest extends TestCase
+{
+    #[Test]
+    public function should_render_all_messages_by_default(): void
+    {
+        $exception = self::catch(fn() => v::phone()->assert('123'));
 
-test('Default with name', catchAll(
-    fn() => v::named('Phone', v::phone())->assert('123'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Phone must be a phone number')
-        ->and($fullMessage)->toBe('- Phone must be a phone number')
-        ->and($messages)->toBe(['phone' => 'Phone must be a phone number']),
-));
+        self::assertSame('"123" must be a phone number', $exception->getMessage());
+        self::assertSame('- "123" must be a phone number', $exception->getFullMessage());
+        self::assertSame(['phone' => '"123" must be a phone number'], $exception->getMessages());
+    }
 
-test('Country-specific with name', catchAll(
-    fn() => v::named('Phone', v::phone('US'))->assert('123'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Phone must be a phone number for country United States')
-        ->and($fullMessage)->toBe('- Phone must be a phone number for country United States')
-        ->and($messages)->toBe(['phone' => 'Phone must be a phone number for country United States']),
-));
+    #[Test]
+    public function should_render_all_messages_when_the_country_is_specific(): void
+    {
+        $exception = self::catch(fn() => v::phone('BR')->assert('+1 650 253 00 00'));
+
+        self::assertSame('"+1 650 253 00 00" must be a phone number for country Brazil', $exception->getMessage());
+        self::assertSame(
+            '- "+1 650 253 00 00" must be a phone number for country Brazil',
+            $exception->getFullMessage(),
+        );
+        self::assertSame(
+            ['phone' => '"+1 650 253 00 00" must be a phone number for country Brazil'],
+            $exception->getMessages(),
+        );
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_inverted(): void
+    {
+        $exception = self::catch(fn() => v::not(v::phone())->assert('+55 11 91111 1111'));
+
+        self::assertSame('"+55 11 91111 1111" must not be a phone number', $exception->getMessage());
+        self::assertSame('- "+55 11 91111 1111" must not be a phone number', $exception->getFullMessage());
+        self::assertSame(['notPhone' => '"+55 11 91111 1111" must not be a phone number'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_a_name_is_used(): void
+    {
+        $exception = self::catch(fn() => v::named('Phone', v::phone())->assert('123'));
+
+        self::assertSame('Phone must be a phone number', $exception->getMessage());
+        self::assertSame('- Phone must be a phone number', $exception->getFullMessage());
+        self::assertSame(['phone' => 'Phone must be a phone number'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_the_country_is_specific_with_a_name(): void
+    {
+        $exception = self::catch(fn() => v::named('Phone', v::phone('US'))->assert('123'));
+
+        self::assertSame('Phone must be a phone number for country United States', $exception->getMessage());
+        self::assertSame('- Phone must be a phone number for country United States', $exception->getFullMessage());
+        self::assertSame(
+            ['phone' => 'Phone must be a phone number for country United States'],
+            $exception->getMessages(),
+        );
+    }
+}

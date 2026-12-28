@@ -9,22 +9,48 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::arrayType()->assert('teste'),
-    fn(string $message) => expect($message)->toBe('"teste" must be an array'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::arrayType())->assert([]),
-    fn(string $message) => expect($message)->toBe('`[]` must not be an array'),
-));
+use ArrayObject;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::arrayType()->assert(new ArrayObject()),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `ArrayObject { getArrayCopy() => [] }` must be an array'),
-));
+final class ArrayTypeTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_array_type_is_invalid(): void
+    {
+        self::assertSame(
+            '"teste" must be an array',
+            self::catch(fn() => v::arrayType()->assert('teste'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::arrayType())->assert([1, 2, 3]),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `[1, 2, 3]` must not be an array'),
-));
+    #[Test]
+    public function should_render_message_when_array_type_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '`[]` must not be an array',
+            self::catch(fn() => v::not(v::arrayType())->assert([]))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_array_type_is_invalid(): void
+    {
+        self::assertSame(
+            '- `ArrayObject { getArrayCopy() => [] }` must be an array',
+            self::catch(fn() => v::arrayType()->assert(new ArrayObject()))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_array_type_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- `[1, 2, 3]` must not be an array',
+            self::catch(fn() => v::not(v::arrayType())->assert([1, 2, 3]))->getFullMessage(),
+        );
+    }
+}

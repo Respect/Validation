@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::cnh()->assert('batman'),
-    fn(string $message) => expect($message)->toBe('"batman" must be a CNH'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::cnh())->assert('02650306461'),
-    fn(string $message) => expect($message)->toBe('"02650306461" must not be a CNH'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::cnh()->assert('bruce wayne'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "bruce wayne" must be a CNH'),
-));
+final class CnhTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_cnh_is_invalid(): void
+    {
+        self::assertSame(
+            '"batman" must be a CNH',
+            self::catch(fn() => v::cnh()->assert('batman'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::cnh())->assert('02650306461'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "02650306461" must not be a CNH'),
-));
+    #[Test]
+    public function should_render_message_when_cnh_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"02650306461" must not be a CNH',
+            self::catch(fn() => v::not(v::cnh())->assert('02650306461'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_cnh_is_invalid(): void
+    {
+        self::assertSame(
+            '- "bruce wayne" must be a CNH',
+            self::catch(fn() => v::cnh()->assert('bruce wayne'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_cnh_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "02650306461" must not be a CNH',
+            self::catch(fn() => v::not(v::cnh())->assert('02650306461'))->getFullMessage(),
+        );
+    }
+}

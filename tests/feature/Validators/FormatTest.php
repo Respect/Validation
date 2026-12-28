@@ -8,34 +8,66 @@
 
 declare(strict_types=1);
 
+namespace Respect\Validation\Feature\Validators;
+
+use PHPUnit\Framework\Attributes\Test;
 use Respect\StringFormatter\FormatterBuilder as f;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #1: Validates that a string is already in a specific format (e.g. checking formats on existing data)', catchMessage(
-    fn() => v::format(f::pattern('00-00'))->assert('42.33'),
-    fn(string $message) => expect($message)->toBe('"42.33" must be formatted as "42-33"'),
-));
+final class FormatTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_string_is_not_in_the_expected_format(): void
+    {
+        self::assertSame(
+            '"42.33" must be formatted as "42-33"',
+            self::catch(fn() => v::format(f::pattern('00-00'))->assert('42.33'))->getMessage(),
+        );
+    }
 
-test('Scenario #2: Validates if some mask was previously applied (e.g. checking the results of a masking tool)', catchMessage(
-    fn() => v::format(f::mask('1-@'))->assert('alganet@gmail.com'),
-    fn(string $message) => expect($message)->toBe('"alganet@gmail.com" must be formatted as "*******@gmail.com"'),
-));
+    #[Test]
+    public function should_render_message_when_mask_was_not_previously_applied(): void
+    {
+        self::assertSame(
+            '"alganet@gmail.com" must be formatted as "*******@gmail.com"',
+            self::catch(fn() => v::format(f::mask('1-@'))->assert('alganet@gmail.com'))->getMessage(),
+        );
+    }
 
-test('Scenario #3: Validates that a string is not in a specific format (e.g. banning a specific problematic format)', catchMessage(
-    fn() => v::not(v::format(f::pattern('00-00')))->assert('42-33'),
-    fn(string $message) => expect($message)->toBe('"42-33" must not be formatted as "42-33"'),
-));
+    #[Test]
+    public function should_render_message_when_string_is_in_the_expected_format_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"42-33" must not be formatted as "42-33"',
+            self::catch(fn() => v::not(v::format(f::pattern('00-00')))->assert('42-33'))->getMessage(),
+        );
+    }
 
-test('Scenario #4: Validates if some mask was not previously applied (e.g. checking if a mask should not have been applied)', catchMessage(
-    fn() => v::not(v::format(f::mask('1-@')))->assert('*******@gmail.com'),
-    fn(string $message) => expect($message)->toBe('"*******@gmail.com" must not be formatted as "*******@gmail.com"'),
-));
+    #[Test]
+    public function should_render_message_when_mask_was_previously_applied_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"*******@gmail.com" must not be formatted as "*******@gmail.com"',
+            self::catch(fn() => v::not(v::format(f::mask('1-@')))->assert('*******@gmail.com'))->getMessage(),
+        );
+    }
 
-test('Scenario #5: Named messages', catchMessage(
-    fn() => v::named('Vanity plate', v::format(f::pattern('AAA-0000')))->assert('DAD8008'),
-    fn(string $message) => expect($message)->toBe('Vanity plate must be formatted as "DAD-8008"'),
-));
+    #[Test]
+    public function should_render_message_when_validator_is_named(): void
+    {
+        self::assertSame(
+            'Vanity plate must be formatted as "DAD-8008"',
+            self::catch(fn() => v::named('Vanity plate', v::format(f::pattern('AAA-0000')))->assert('DAD8008'))->getMessage(),
+        );
+    }
 
-test('Scenario #6: Named messages, negated', catchMessage(
-    fn() => v::named('Vanity plate', v::not(v::format(f::pattern('AAA 0000'))))->assert('DAD 8008'),
-    fn(string $message) => expect($message)->toBe('Vanity plate must not be formatted as "DAD 8008"'),
-));
+    #[Test]
+    public function should_render_message_when_validator_is_named_on_negated_rule(): void
+    {
+        self::assertSame(
+            'Vanity plate must not be formatted as "DAD 8008"',
+            self::catch(fn() => v::named('Vanity plate', v::not(v::format(f::pattern('AAA 0000'))))->assert('DAD 8008'))->getMessage(),
+        );
+    }
+}

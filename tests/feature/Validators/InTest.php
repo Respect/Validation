@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::in([3, 2])->assert(1),
-    fn(string $message) => expect($message)->toBe('1 must be in `[3, 2]`'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::in('foobar'))->assert('foo'),
-    fn(string $message) => expect($message)->toBe('"foo" must not be in "foobar"'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::in([2, '1', 3])->assert('2'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "2" must be in `[2, "1", 3]`'),
-));
+final class InTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_in_is_invalid(): void
+    {
+        self::assertSame(
+            '1 must be in `[3, 2]`',
+            self::catch(fn() => v::in([3, 2])->assert(1))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::in([2, '1', 3]))->assert('1'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "1" must not be in `[2, "1", 3]`'),
-));
+    #[Test]
+    public function should_render_message_when_in_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"foo" must not be in "foobar"',
+            self::catch(fn() => v::not(v::in('foobar'))->assert('foo'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_in_is_invalid(): void
+    {
+        self::assertSame(
+            '- "2" must be in `[2, "1", 3]`',
+            self::catch(fn() => v::in([2, '1', 3])->assert('2'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_in_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "1" must not be in `[2, "1", 3]`',
+            self::catch(fn() => v::not(v::in([2, '1', 3]))->assert('1'))->getFullMessage(),
+        );
+    }
+}

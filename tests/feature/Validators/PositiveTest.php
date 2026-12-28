@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::positive()->assert(-10),
-    fn(string $message) => expect($message)->toBe('-10 must be a positive number'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::positive())->assert(16),
-    fn(string $message) => expect($message)->toBe('16 must not be a positive number'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::positive()->assert('a'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "a" must be a positive number'),
-));
+final class PositiveTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_positive_is_invalid(): void
+    {
+        self::assertSame(
+            '-10 must be a positive number',
+            self::catch(fn() => v::positive()->assert(-10))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::positive())->assert('165'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "165" must not be a positive number'),
-));
+    #[Test]
+    public function should_render_message_when_positive_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '16 must not be a positive number',
+            self::catch(fn() => v::not(v::positive())->assert(16))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_positive_is_invalid(): void
+    {
+        self::assertSame(
+            '- "a" must be a positive number',
+            self::catch(fn() => v::positive()->assert('a'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_positive_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "165" must not be a positive number',
+            self::catch(fn() => v::not(v::positive())->assert('165'))->getFullMessage(),
+        );
+    }
+}

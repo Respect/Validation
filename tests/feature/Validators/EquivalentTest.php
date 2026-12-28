@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::equivalent(true)->assert(false),
-    fn(string $message) => expect($message)->toBe('`false` must be equivalent to `true`'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::equivalent('Something'))->assert('someThing'),
-    fn(string $message) => expect($message)->toBe('"someThing" must not be equivalent to "Something"'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::equivalent(123)->assert('true'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "true" must be equivalent to 123'),
-));
+final class EquivalentTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_equivalent_is_invalid(): void
+    {
+        self::assertSame(
+            '`false` must be equivalent to `true`',
+            self::catch(fn() => v::equivalent(true)->assert(false))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::equivalent(true))->assert(1),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- 1 must not be equivalent to `true`'),
-));
+    #[Test]
+    public function should_render_message_when_equivalent_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"someThing" must not be equivalent to "Something"',
+            self::catch(fn() => v::not(v::equivalent('Something'))->assert('someThing'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_equivalent_is_invalid(): void
+    {
+        self::assertSame(
+            '- "true" must be equivalent to 123',
+            self::catch(fn() => v::equivalent(123)->assert('true'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_equivalent_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- 1 must not be equivalent to `true`',
+            self::catch(fn() => v::not(v::equivalent(true))->assert(1))->getFullMessage(),
+        );
+    }
+}

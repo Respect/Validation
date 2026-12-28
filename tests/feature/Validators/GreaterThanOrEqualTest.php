@@ -9,22 +9,49 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::greaterThanOrEqual(INF)->assert(10),
-    fn(string $message) => expect($message)->toBe('10 must be greater than or equal to `INF`'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::greaterThanOrEqual(5))->assert(INF),
-    fn(string $message) => expect($message)->toBe('`INF` must be less than 5'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::greaterThanOrEqual('today')->assert('yesterday'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "yesterday" must be greater than or equal to "today"'),
-));
+use const INF;
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::greaterThanOrEqual('a'))->assert('z'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "z" must be less than "a"'),
-));
+final class GreaterThanOrEqualTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_greater_than_or_equal_is_invalid(): void
+    {
+        self::assertSame(
+            '10 must be greater than or equal to `INF`',
+            self::catch(fn() => v::greaterThanOrEqual(INF)->assert(10))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_message_when_greater_than_or_equal_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '`INF` must be less than 5',
+            self::catch(fn() => v::not(v::greaterThanOrEqual(5))->assert(INF))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_greater_than_or_equal_is_invalid(): void
+    {
+        self::assertSame(
+            '- "yesterday" must be greater than or equal to "today"',
+            self::catch(fn() => v::greaterThanOrEqual('today')->assert('yesterday'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_greater_than_or_equal_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "z" must be less than "a"',
+            self::catch(fn() => v::not(v::greaterThanOrEqual('a'))->assert('z'))->getFullMessage(),
+        );
+    }
+}

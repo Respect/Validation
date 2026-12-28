@@ -9,42 +9,83 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::graph()->assert("foo\nbar"),
-    fn(string $message) => expect($message)->toBe('"foo\\nbar" must consist only of printable non-spacing characters'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::graph('foo')->assert("foo\nbar"),
-    fn(string $message) => expect($message)->toBe('"foo\\nbar" must consist only of printable non-spacing characters or "foo"'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchMessage(
-    fn() => v::not(v::graph())->assert('foobar'),
-    fn(string $message) => expect($message)->toBe('"foobar" must not consist only of printable non-spacing characters'),
-));
+final class GraphTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_graph_is_invalid(): void
+    {
+        self::assertSame(
+            '"foo\\nbar" must consist only of printable non-spacing characters',
+            self::catch(fn() => v::graph()->assert("foo\nbar"))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchMessage(
-    fn() => v::not(v::graph("\n"))->assert("foo\nbar"),
-    fn(string $message) => expect($message)->toBe('"foo\\nbar" must not consist only of printable non-spacing characters or "\\n"'),
-));
+    #[Test]
+    public function should_render_message_when_graph_is_invalid_with_additional_characters(): void
+    {
+        self::assertSame(
+            '"foo\\nbar" must consist only of printable non-spacing characters or "foo"',
+            self::catch(fn() => v::graph('foo')->assert("foo\nbar"))->getMessage(),
+        );
+    }
 
-test('Scenario #5', catchFullMessage(
-    fn() => v::graph()->assert("foo\nbar"),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "foo\\nbar" must consist only of printable non-spacing characters'),
-));
+    #[Test]
+    public function should_render_message_when_graph_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"foobar" must not consist only of printable non-spacing characters',
+            self::catch(fn() => v::not(v::graph())->assert('foobar'))->getMessage(),
+        );
+    }
 
-test('Scenario #6', catchFullMessage(
-    fn() => v::graph('foo')->assert("foo\nbar"),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "foo\\nbar" must consist only of printable non-spacing characters or "foo"'),
-));
+    #[Test]
+    public function should_render_message_when_graph_is_valid_on_negated_rule_with_additional_characters(): void
+    {
+        self::assertSame(
+            '"foo\\nbar" must not consist only of printable non-spacing characters or "\\n"',
+            self::catch(fn() => v::not(v::graph("\n"))->assert("foo\nbar"))->getMessage(),
+        );
+    }
 
-test('Scenario #7', catchFullMessage(
-    fn() => v::not(v::graph())->assert('foobar'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "foobar" must not consist only of printable non-spacing characters'),
-));
+    #[Test]
+    public function should_render_full_message_when_graph_is_invalid(): void
+    {
+        self::assertSame(
+            '- "foo\\nbar" must consist only of printable non-spacing characters',
+            self::catch(fn() => v::graph()->assert("foo\nbar"))->getFullMessage(),
+        );
+    }
 
-test('Scenario #8', catchFullMessage(
-    fn() => v::not(v::graph("\n"))->assert("foo\nbar"),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "foo\\nbar" must not consist only of printable non-spacing characters or "\\n"'),
-));
+    #[Test]
+    public function should_render_full_message_when_graph_is_invalid_with_additional_characters(): void
+    {
+        self::assertSame(
+            '- "foo\\nbar" must consist only of printable non-spacing characters or "foo"',
+            self::catch(fn() => v::graph('foo')->assert("foo\nbar"))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_graph_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "foobar" must not consist only of printable non-spacing characters',
+            self::catch(fn() => v::not(v::graph())->assert('foobar'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_graph_is_valid_on_negated_rule_with_additional_characters(): void
+    {
+        self::assertSame(
+            '- "foo\\nbar" must not consist only of printable non-spacing characters or "\\n"',
+            self::catch(fn() => v::not(v::graph("\n"))->assert("foo\nbar"))->getFullMessage(),
+        );
+    }
+}

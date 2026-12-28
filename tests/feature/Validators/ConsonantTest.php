@@ -9,42 +9,83 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::consonant()->assert('aeiou'),
-    fn(string $message) => expect($message)->toBe('"aeiou" must consist only of consonants'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::consonant('d')->assert('daeiou'),
-    fn(string $message) => expect($message)->toBe('"daeiou" must consist only of consonants or "d"'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchMessage(
-    fn() => v::not(v::consonant())->assert('bcd'),
-    fn(string $message) => expect($message)->toBe('"bcd" must not consist only of consonants'),
-));
+final class ConsonantTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_consonant_is_invalid(): void
+    {
+        self::assertSame(
+            '"aeiou" must consist only of consonants',
+            self::catch(fn() => v::consonant()->assert('aeiou'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchMessage(
-    fn() => v::not(v::consonant('a'))->assert('abcd'),
-    fn(string $message) => expect($message)->toBe('"abcd" must not consist only of consonants or "a"'),
-));
+    #[Test]
+    public function should_render_message_when_consonant_is_invalid_with_extra_characters(): void
+    {
+        self::assertSame(
+            '"daeiou" must consist only of consonants or "d"',
+            self::catch(fn() => v::consonant('d')->assert('daeiou'))->getMessage(),
+        );
+    }
 
-test('Scenario #5', catchFullMessage(
-    fn() => v::consonant()->assert('aeiou'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "aeiou" must consist only of consonants'),
-));
+    #[Test]
+    public function should_render_message_when_consonant_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"bcd" must not consist only of consonants',
+            self::catch(fn() => v::not(v::consonant())->assert('bcd'))->getMessage(),
+        );
+    }
 
-test('Scenario #6', catchFullMessage(
-    fn() => v::consonant('d')->assert('daeiou'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "daeiou" must consist only of consonants or "d"'),
-));
+    #[Test]
+    public function should_render_message_when_consonant_is_valid_on_negated_rule_with_extra_characters(): void
+    {
+        self::assertSame(
+            '"abcd" must not consist only of consonants or "a"',
+            self::catch(fn() => v::not(v::consonant('a'))->assert('abcd'))->getMessage(),
+        );
+    }
 
-test('Scenario #7', catchFullMessage(
-    fn() => v::not(v::consonant())->assert('bcd'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "bcd" must not consist only of consonants'),
-));
+    #[Test]
+    public function should_render_full_message_when_consonant_is_invalid(): void
+    {
+        self::assertSame(
+            '- "aeiou" must consist only of consonants',
+            self::catch(fn() => v::consonant()->assert('aeiou'))->getFullMessage(),
+        );
+    }
 
-test('Scenario #8', catchFullMessage(
-    fn() => v::not(v::consonant('a'))->assert('abcd'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "abcd" must not consist only of consonants or "a"'),
-));
+    #[Test]
+    public function should_render_full_message_when_consonant_is_invalid_with_extra_characters(): void
+    {
+        self::assertSame(
+            '- "daeiou" must consist only of consonants or "d"',
+            self::catch(fn() => v::consonant('d')->assert('daeiou'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_consonant_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "bcd" must not consist only of consonants',
+            self::catch(fn() => v::not(v::consonant())->assert('bcd'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_consonant_is_valid_on_negated_rule_with_extra_characters(): void
+    {
+        self::assertSame(
+            '- "abcd" must not consist only of consonants or "a"',
+            self::catch(fn() => v::not(v::consonant('a'))->assert('abcd'))->getFullMessage(),
+        );
+    }
+}

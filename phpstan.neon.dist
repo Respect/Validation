@@ -16,8 +16,6 @@ parameters:
     - message: '/Call to an undefined method .+::expectException\(\)/'
       path: tests/Pest.php
     - message: '/Undefined variable: \$this/'
-      path: tests/feature/Validators/SizeTest.php
-    - message: '/Undefined variable: \$this/'
       path: tests/Pest.php
     - message: '/Method .+\\TestingHandler::handle\(\) never returns null so it can be removed from the return type./'
       path: tests/src/Message/TestingHandler.php

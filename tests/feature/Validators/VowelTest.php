@@ -9,42 +9,83 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::vowel()->assert('b'),
-    fn(string $message) => expect($message)->toBe('"b" must consist of vowels only'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::vowel('c')->assert('d'),
-    fn(string $message) => expect($message)->toBe('"d" must consist of vowels or "c"'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchMessage(
-    fn() => v::not(v::vowel())->assert('a'),
-    fn(string $message) => expect($message)->toBe('"a" must not consist of vowels only'),
-));
+final class VowelTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_vowel_is_invalid(): void
+    {
+        self::assertSame(
+            '"b" must consist of vowels only',
+            self::catch(fn() => v::vowel()->assert('b'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchMessage(
-    fn() => v::not(v::vowel('f'))->assert('e'),
-    fn(string $message) => expect($message)->toBe('"e" must not consist of vowels or "f"'),
-));
+    #[Test]
+    public function should_render_message_when_vowel_with_custom_alternative_is_invalid(): void
+    {
+        self::assertSame(
+            '"d" must consist of vowels or "c"',
+            self::catch(fn() => v::vowel('c')->assert('d'))->getMessage(),
+        );
+    }
 
-test('Scenario #5', catchFullMessage(
-    fn() => v::vowel()->assert('g'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "g" must consist of vowels only'),
-));
+    #[Test]
+    public function should_render_message_when_vowel_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"a" must not consist of vowels only',
+            self::catch(fn() => v::not(v::vowel())->assert('a'))->getMessage(),
+        );
+    }
 
-test('Scenario #6', catchFullMessage(
-    fn() => v::vowel('h')->assert('j'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "j" must consist of vowels or "h"'),
-));
+    #[Test]
+    public function should_render_message_when_vowel_with_custom_alternative_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"e" must not consist of vowels or "f"',
+            self::catch(fn() => v::not(v::vowel('f'))->assert('e'))->getMessage(),
+        );
+    }
 
-test('Scenario #7', catchFullMessage(
-    fn() => v::not(v::vowel())->assert('i'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "i" must not consist of vowels only'),
-));
+    #[Test]
+    public function should_render_full_message_when_vowel_is_invalid(): void
+    {
+        self::assertSame(
+            '- "g" must consist of vowels only',
+            self::catch(fn() => v::vowel()->assert('g'))->getFullMessage(),
+        );
+    }
 
-test('Scenario #8', catchFullMessage(
-    fn() => v::not(v::vowel('k'))->assert('o'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "o" must not consist of vowels or "k"'),
-));
+    #[Test]
+    public function should_render_full_message_when_vowel_with_custom_alternative_is_invalid(): void
+    {
+        self::assertSame(
+            '- "j" must consist of vowels or "h"',
+            self::catch(fn() => v::vowel('h')->assert('j'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_vowel_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "i" must not consist of vowels only',
+            self::catch(fn() => v::not(v::vowel())->assert('i'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_vowel_with_custom_alternative_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "o" must not consist of vowels or "k"',
+            self::catch(fn() => v::not(v::vowel('k'))->assert('o'))->getFullMessage(),
+        );
+    }
+}

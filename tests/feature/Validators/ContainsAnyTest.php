@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::containsAny(['foo', 'bar'])->assert('baz'),
-    fn(string $message) => expect($message)->toBe('"baz" must contain at least one value from `["foo", "bar"]`'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::containsAny(['foo', 'bar']))->assert('fool'),
-    fn(string $message) => expect($message)->toBe('"fool" must not contain any value from `["foo", "bar"]`'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::containsAny(['foo', 'bar'])->assert(['baz']),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `["baz"]` must contain at least one value from `["foo", "bar"]`'),
-));
+final class ContainsAnyTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_contains_any_is_invalid(): void
+    {
+        self::assertSame(
+            '"baz" must contain at least one value from `["foo", "bar"]`',
+            self::catch(fn() => v::containsAny(['foo', 'bar'])->assert('baz'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::containsAny(['foo', 'bar']))->assert(['bar', 'foo']),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `["bar", "foo"]` must not contain any value from `["foo", "bar"]`'),
-));
+    #[Test]
+    public function should_render_message_when_contains_any_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"fool" must not contain any value from `["foo", "bar"]`',
+            self::catch(fn() => v::not(v::containsAny(['foo', 'bar']))->assert('fool'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_contains_any_is_invalid(): void
+    {
+        self::assertSame(
+            '- `["baz"]` must contain at least one value from `["foo", "bar"]`',
+            self::catch(fn() => v::containsAny(['foo', 'bar'])->assert(['baz']))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_contains_any_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- `["bar", "foo"]` must not contain any value from `["foo", "bar"]`',
+            self::catch(fn() => v::not(v::containsAny(['foo', 'bar']))->assert(['bar', 'foo']))->getFullMessage(),
+        );
+    }
+}

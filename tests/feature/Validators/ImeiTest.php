@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::imei()->assert('490154203237512'),
-    fn(string $message) => expect($message)->toBe('"490154203237512" must be an IMEI number'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::imei())->assert('350077523237513'),
-    fn(string $message) => expect($message)->toBe('"350077523237513" must not be an IMEI number'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::imei()->assert(null),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `null` must be an IMEI number'),
-));
+final class ImeiTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_imei_is_invalid(): void
+    {
+        self::assertSame(
+            '"490154203237512" must be an IMEI number',
+            self::catch(fn() => v::imei()->assert('490154203237512'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::imei())->assert('356938035643809'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "356938035643809" must not be an IMEI number'),
-));
+    #[Test]
+    public function should_render_message_when_imei_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"350077523237513" must not be an IMEI number',
+            self::catch(fn() => v::not(v::imei())->assert('350077523237513'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_imei_is_invalid(): void
+    {
+        self::assertSame(
+            '- `null` must be an IMEI number',
+            self::catch(fn() => v::imei()->assert(null))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_imei_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "356938035643809" must not be an IMEI number',
+            self::catch(fn() => v::not(v::imei())->assert('356938035643809'))->getFullMessage(),
+        );
+    }
+}

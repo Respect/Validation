@@ -9,42 +9,79 @@
 
 declare(strict_types=1);
 
+namespace Respect\Validation\Feature\Validators;
+
+use PHPUnit\Framework\Attributes\Test;
 use Respect\Validation\Exceptions\ValidationException;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #1', catchMessage(
-    fn() => v::endsWith('foo')->assert('bar'),
-    fn(string $message) => expect($message)->toBe('"bar" must end with "foo"'),
-));
+final class EndsWithTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_ends_with_is_invalid(): void
+    {
+        self::assertSame(
+            '"bar" must end with "foo"',
+            self::catch(fn() => v::endsWith('foo')->assert('bar'))->getMessage(),
+        );
+    }
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::endsWith('foo'))->assert(['bar', 'foo']),
-    fn(string $message) => expect($message)->toBe('`["bar", "foo"]` must not end with "foo"'),
-));
+    #[Test]
+    public function should_render_message_when_ends_with_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '`["bar", "foo"]` must not end with "foo"',
+            self::catch(fn() => v::not(v::endsWith('foo'))->assert(['bar', 'foo']))->getMessage(),
+        );
+    }
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::endsWith('foo')->assert(''),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "" must end with "foo"'),
-));
+    #[Test]
+    public function should_render_full_message_when_ends_with_is_invalid(): void
+    {
+        self::assertSame(
+            '- "" must end with "foo"',
+            self::catch(fn() => v::endsWith('foo')->assert(''))->getFullMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::endsWith('foo'))->assert(['bar', 'foo']),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `["bar", "foo"]` must not end with "foo"'),
-));
+    #[Test]
+    public function should_render_full_message_when_ends_with_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- `["bar", "foo"]` must not end with "foo"',
+            self::catch(fn() => v::not(v::endsWith('foo'))->assert(['bar', 'foo']))->getFullMessage(),
+        );
+    }
 
-test('Scenario #5', catchMessage(
-    fn() => v::endsWith('Mr.', 'Dr.')->assert('John Doe'),
-    fn(string $message) => expect($message)->toBe('"John Doe" must end with "Mr." or "Dr."'),
-));
+    #[Test]
+    public function should_render_message_when_ends_with_is_invalid_with_multiple_end_values(): void
+    {
+        self::assertSame(
+            '"John Doe" must end with "Mr." or "Dr."',
+            self::catch(fn() => v::endsWith('Mr.', 'Dr.')->assert('John Doe'))->getMessage(),
+        );
+    }
 
-test('Scenario #6', catchFullMessage(
-    fn() => v::not(v::endsWith('divorced.', 'PhD.'))->assert('John Doe, PhD.'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "John Doe, PhD." must not end with "divorced." or "PhD."'),
-));
+    #[Test]
+    public function should_render_full_message_when_ends_with_is_valid_on_negated_rule_with_multiple_end_values(): void
+    {
+        self::assertSame(
+            '- "John Doe, PhD." must not end with "divorced." or "PhD."',
+            self::catch(fn() => v::not(v::endsWith('divorced.', 'PhD.'))->assert('John Doe, PhD.'))->getFullMessage(),
+        );
+    }
 
-// ensure non-string values do not throw errors and are considered invalid
-test('non-string input or end value are invalid', function (): void {
-    expect(fn() => v::endsWith('foo')->assert(123))
-        ->toThrow(ValidationException::class);
-    expect(fn() => v::endsWith(123)->assert('foo'))
-        ->toThrow(ValidationException::class);
-});
+    #[Test]
+    public function should_throw_when_input_or_end_value_is_not_a_string(): void
+    {
+        self::assertInstanceOf(
+            ValidationException::class,
+            self::catch(fn() => v::endsWith('foo')->assert(123)),
+        );
+        self::assertInstanceOf(
+            ValidationException::class,
+            self::catch(fn() => v::endsWith(123)->assert('foo')),
+        );
+    }
+}

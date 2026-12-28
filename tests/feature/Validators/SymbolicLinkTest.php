@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::symbolicLink()->assert('tests/fixtures/fake-filename'),
-    fn(string $message) => expect($message)->toBe('"tests/fixtures/fake-filename" must be an accessible existing symbolic link'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::symbolicLink())->assert('tests/fixtures/symbolic-link'),
-    fn(string $message) => expect($message)->toBe('"tests/fixtures/symbolic-link" must not be an accessible existing symbolic link'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::symbolicLink()->assert('tests/fixtures/fake-filename'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "tests/fixtures/fake-filename" must be an accessible existing symbolic link'),
-));
+final class SymbolicLinkTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_symbolic_link_is_invalid(): void
+    {
+        self::assertSame(
+            '"tests/fixtures/fake-filename" must be an accessible existing symbolic link',
+            self::catch(fn() => v::symbolicLink()->assert('tests/fixtures/fake-filename'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::symbolicLink())->assert('tests/fixtures/symbolic-link'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "tests/fixtures/symbolic-link" must not be an accessible existing symbolic link'),
-));
+    #[Test]
+    public function should_render_message_when_symbolic_link_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"tests/fixtures/symbolic-link" must not be an accessible existing symbolic link',
+            self::catch(fn() => v::not(v::symbolicLink())->assert('tests/fixtures/symbolic-link'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_symbolic_link_is_invalid(): void
+    {
+        self::assertSame(
+            '- "tests/fixtures/fake-filename" must be an accessible existing symbolic link',
+            self::catch(fn() => v::symbolicLink()->assert('tests/fixtures/fake-filename'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_symbolic_link_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "tests/fixtures/symbolic-link" must not be an accessible existing symbolic link',
+            self::catch(fn() => v::not(v::symbolicLink())->assert('tests/fixtures/symbolic-link'))->getFullMessage(),
+        );
+    }
+}

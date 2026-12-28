@@ -9,42 +9,65 @@
 
 declare(strict_types=1);
 
-test('Default', catchAll(
-    fn() => v::templated('Template in "Templated"', v::stringType())->assert(12),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Template in "Templated"')
-        ->and($fullMessage)->toBe('- Template in "Templated"')
-        ->and($messages)->toBe(['stringType' => 'Template in "Templated"']),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('With parameters', catchAll(
-    fn() => v::templated('Template in {{source}}', v::stringType(), ['source' => 'Templated'])->assert(12),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Template in "Templated"')
-        ->and($fullMessage)->toBe('- Template in "Templated"')
-        ->and($messages)->toBe(['stringType' => 'Template in "Templated"']),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Inverted', catchAll(
-    fn() => v::not(v::templated('Template in "Templated"', v::intType()))->assert(12),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Template in "Templated"')
-        ->and($fullMessage)->toBe('- Template in "Templated"')
-        ->and($messages)->toBe(['notIntType' => 'Template in "Templated"']),
-));
+final class TemplatedTest extends TestCase
+{
+    #[Test]
+    public function should_render_all_messages_by_default(): void
+    {
+        $exception = self::catch(fn() => v::templated('Template in "Templated"', v::stringType())->assert(12));
 
-test('Template passed to Validator::assert()', catchAll(
-    fn() => v::templated('Template in "Templated"', v::stringType())->assert(10, 'Template in "Validator::assert"'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Template in "Validator::assert"')
-        ->and($fullMessage)->toBe('- Template in "Validator::assert"')
-        ->and($messages)->toBe(['stringType' => 'Template in "Validator::assert"']),
-));
+        self::assertSame('Template in "Templated"', $exception->getMessage());
+        self::assertSame('- Template in "Templated"', $exception->getFullMessage());
+        self::assertSame(['stringType' => 'Template in "Templated"'], $exception->getMessages());
+    }
 
-test('With bound', catchAll(
-    fn() => v::templated('Template in "Templated"', v::attributes())->assert(null),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Template in "Templated"')
-        ->and($fullMessage)->toBe('- Template in "Templated"')
-        ->and($messages)->toBe(['attributes' => 'Template in "Templated"']),
-));
+    #[Test]
+    public function should_render_all_messages_with_parameters(): void
+    {
+        $exception = self::catch(
+            fn() => v::templated('Template in {{source}}', v::stringType(), ['source' => 'Templated'])->assert(12),
+        );
+
+        self::assertSame('Template in "Templated"', $exception->getMessage());
+        self::assertSame('- Template in "Templated"', $exception->getFullMessage());
+        self::assertSame(['stringType' => 'Template in "Templated"'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_inverted(): void
+    {
+        $exception = self::catch(fn() => v::not(v::templated('Template in "Templated"', v::intType()))->assert(12));
+
+        self::assertSame('Template in "Templated"', $exception->getMessage());
+        self::assertSame('- Template in "Templated"', $exception->getFullMessage());
+        self::assertSame(['notIntType' => 'Template in "Templated"'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_template_is_passed_to_assert(): void
+    {
+        $exception = self::catch(
+            fn() => v::templated('Template in "Templated"', v::stringType())->assert(10, 'Template in "Validator::assert"'),
+        );
+
+        self::assertSame('Template in "Validator::assert"', $exception->getMessage());
+        self::assertSame('- Template in "Validator::assert"', $exception->getFullMessage());
+        self::assertSame(['stringType' => 'Template in "Validator::assert"'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_bound(): void
+    {
+        $exception = self::catch(fn() => v::templated('Template in "Templated"', v::attributes())->assert(null));
+
+        self::assertSame('Template in "Templated"', $exception->getMessage());
+        self::assertSame('- Template in "Templated"', $exception->getFullMessage());
+        self::assertSame(['attributes' => 'Template in "Templated"'], $exception->getMessages());
+    }
+}

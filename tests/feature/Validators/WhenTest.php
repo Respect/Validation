@@ -9,56 +9,85 @@
 
 declare(strict_types=1);
 
-test('When valid use "then"', catchAll(
-    fn() => v::when(v::intVal(), v::positive(), v::notBlank())->assert(-1),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('-1 must be a positive number')
-        ->and($fullMessage)->toBe('- -1 must be a positive number')
-        ->and($messages)->toBe(['positive' => '-1 must be a positive number']),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('When invalid use "else"', catchAll(
-    fn() => v::when(v::intVal(), v::positive(), v::notBlank())->assert(''),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"" must not be blank')
-        ->and($fullMessage)->toBe('- "" must not be blank')
-        ->and($messages)->toBe(['notBlank' => '"" must not be blank']),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('When valid use "then" using single template', catchAll(
-    fn() => v::when(v::intVal(), v::positive(), v::notBlank())->assert(-1, 'That did not go as planned'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('That did not go as planned')
-        ->and($fullMessage)->toBe('- That did not go as planned')
-        ->and($messages)->toBe(['positive' => 'That did not go as planned']),
-));
+final class WhenTest extends TestCase
+{
+    #[Test]
+    public function should_render_all_messages_when_valid_input_uses_then(): void
+    {
+        $exception = self::catch(fn() => v::when(v::intVal(), v::positive(), v::notBlank())->assert(-1));
 
-test('When invalid use "else" using single template', catchAll(
-    fn() => v::when(v::intVal(), v::positive(), v::notBlank())->assert('', 'That could have been better'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('That could have been better')
-        ->and($fullMessage)->toBe('- That could have been better')
-        ->and($messages)->toBe(['notBlank' => 'That could have been better']),
-));
+        self::assertSame('-1 must be a positive number', $exception->getMessage());
+        self::assertSame('- -1 must be a positive number', $exception->getFullMessage());
+        self::assertSame(['positive' => '-1 must be a positive number'], $exception->getMessages());
+    }
 
-test('When valid use "then" using array template', catchAll(
-    fn() => v::when(v::intVal(), v::positive(), v::notBlank())->assert(-1, [
-        'notBlank' => '--Never shown--',
-        'positive' => 'Not positive',
-    ]),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Not positive')
-        ->and($fullMessage)->toBe('- Not positive')
-        ->and($messages)->toBe(['positive' => 'Not positive']),
-));
+    #[Test]
+    public function should_render_all_messages_when_invalid_input_uses_else(): void
+    {
+        $exception = self::catch(fn() => v::when(v::intVal(), v::positive(), v::notBlank())->assert(''));
 
-test('When invalid use "else" using array template', catchAll(
-    fn() => v::when(v::intVal(), v::positive(), v::notBlank())->assert('', [
-        'notBlank' => 'Not empty',
-        'positive' => '--Never shown--',
-    ]),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Not empty')
-        ->and($fullMessage)->toBe('- Not empty')
-        ->and($messages)->toBe(['notBlank' => 'Not empty']),
-));
+        self::assertSame('"" must not be blank', $exception->getMessage());
+        self::assertSame('- "" must not be blank', $exception->getFullMessage());
+        self::assertSame(['notBlank' => '"" must not be blank'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_valid_input_uses_then_with_single_template(): void
+    {
+        $exception = self::catch(
+            fn() => v::when(v::intVal(), v::positive(), v::notBlank())->assert(-1, 'That did not go as planned'),
+        );
+
+        self::assertSame('That did not go as planned', $exception->getMessage());
+        self::assertSame('- That did not go as planned', $exception->getFullMessage());
+        self::assertSame(['positive' => 'That did not go as planned'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_invalid_input_uses_else_with_single_template(): void
+    {
+        $exception = self::catch(
+            fn() => v::when(v::intVal(), v::positive(), v::notBlank())->assert('', 'That could have been better'),
+        );
+
+        self::assertSame('That could have been better', $exception->getMessage());
+        self::assertSame('- That could have been better', $exception->getFullMessage());
+        self::assertSame(['notBlank' => 'That could have been better'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_valid_input_uses_then_with_array_template(): void
+    {
+        $exception = self::catch(
+            fn() => v::when(v::intVal(), v::positive(), v::notBlank())->assert(-1, [
+                'notBlank' => '--Never shown--',
+                'positive' => 'Not positive',
+            ]),
+        );
+
+        self::assertSame('Not positive', $exception->getMessage());
+        self::assertSame('- Not positive', $exception->getFullMessage());
+        self::assertSame(['positive' => 'Not positive'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_invalid_input_uses_else_with_array_template(): void
+    {
+        $exception = self::catch(
+            fn() => v::when(v::intVal(), v::positive(), v::notBlank())->assert('', [
+                'notBlank' => 'Not empty',
+                'positive' => '--Never shown--',
+            ]),
+        );
+
+        self::assertSame('Not empty', $exception->getMessage());
+        self::assertSame('- Not empty', $exception->getFullMessage());
+        self::assertSame(['notBlank' => 'Not empty'], $exception->getMessages());
+    }
+}

@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::floatVal()->assert('a'),
-    fn(string $message) => expect($message)->toBe('"a" must be a floating-point number'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::floatVal())->assert(165.0),
-    fn(string $message) => expect($message)->toBe('165.0 must not be a floating-point number'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::floatVal()->assert('a'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "a" must be a floating-point number'),
-));
+final class FloatvalTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_float_val_is_invalid(): void
+    {
+        self::assertSame(
+            '"a" must be a floating-point number',
+            self::catch(fn() => v::floatVal()->assert('a'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::floatVal())->assert('165.7'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "165.7" must not be a floating-point number'),
-));
+    #[Test]
+    public function should_render_message_when_float_val_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '165.0 must not be a floating-point number',
+            self::catch(fn() => v::not(v::floatVal())->assert(165.0))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_float_val_is_invalid(): void
+    {
+        self::assertSame(
+            '- "a" must be a floating-point number',
+            self::catch(fn() => v::floatVal()->assert('a'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_float_val_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "165.7" must not be a floating-point number',
+            self::catch(fn() => v::not(v::floatVal())->assert('165.7'))->getFullMessage(),
+        );
+    }
+}

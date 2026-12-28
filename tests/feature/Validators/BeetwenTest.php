@@ -9,32 +9,67 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::between(1, 2)->assert(0),
-    fn(string $message) => expect($message)->toBe('0 must be between 1 and 2'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::between('yesterday', 'tomorrow'))->assert('today'),
-    fn(string $message) => expect($message)->toBe('"today" must not be between "yesterday" and "tomorrow"'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::between('a', 'c')->assert('d'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "d" must be between "a" and "c"'),
-));
+use const INF;
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::between(-INF, INF))->assert(0),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- 0 must not be between `-INF` and `INF`'),
-));
+final class BeetwenTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_between_is_invalid(): void
+    {
+        self::assertSame(
+            '0 must be between 1 and 2',
+            self::catch(fn() => v::between(1, 2)->assert(0))->getMessage(),
+        );
+    }
 
-test('Scenario #5', catchFullMessage(
-    fn() => v::not(v::between('a', 'b'))->assert('a'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "a" must not be between "a" and "b"'),
-));
+    #[Test]
+    public function should_render_message_when_between_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"today" must not be between "yesterday" and "tomorrow"',
+            self::catch(fn() => v::not(v::between('yesterday', 'tomorrow'))->assert('today'))->getMessage(),
+        );
+    }
 
-test('Scenario #6', catchFullMessage(
-    fn() => v::not(v::between(1, 42))->assert(41),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- 41 must not be between 1 and 42'),
-));
+    #[Test]
+    public function should_render_full_message_when_between_is_invalid(): void
+    {
+        self::assertSame(
+            '- "d" must be between "a" and "c"',
+            self::catch(fn() => v::between('a', 'c')->assert('d'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_between_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- 0 must not be between `-INF` and `INF`',
+            self::catch(fn() => v::not(v::between(-INF, INF))->assert(0))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_input_is_at_the_start_of_the_range_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "a" must not be between "a" and "b"',
+            self::catch(fn() => v::not(v::between('a', 'b'))->assert('a'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_input_is_near_the_end_of_the_range_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- 41 must not be between 1 and 42',
+            self::catch(fn() => v::not(v::between(1, 42))->assert(41))->getFullMessage(),
+        );
+    }
+}

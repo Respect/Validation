@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::after('trim', v::notSpaced())->assert(' two words '),
-    fn(string $message) => expect($message)->toBe('"two words" must not contain whitespace'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::after('stripslashes', v::stringType()))->assert(' some\thing '),
-    fn(string $message) => expect($message)->toBe('" something " must not be a string'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::after('strval', v::intType())->assert(1234),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "1234" must be an integer'),
-));
+final class AfterTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_after_is_invalid(): void
+    {
+        self::assertSame(
+            '"two words" must not contain whitespace',
+            self::catch(fn() => v::after('trim', v::notSpaced())->assert(' two words '))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::after('is_float', v::boolType()))->assert(1.2),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `true` must not be a boolean'),
-));
+    #[Test]
+    public function should_render_message_when_after_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '" something " must not be a string',
+            self::catch(fn() => v::not(v::after('stripslashes', v::stringType()))->assert(' some\thing '))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_after_is_invalid(): void
+    {
+        self::assertSame(
+            '- "1234" must be an integer',
+            self::catch(fn() => v::after('strval', v::intType())->assert(1234))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_after_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- `true` must not be a boolean',
+            self::catch(fn() => v::not(v::after('is_float', v::boolType()))->assert(1.2))->getFullMessage(),
+        );
+    }
+}

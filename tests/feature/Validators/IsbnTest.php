@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::isbn()->assert('ISBN-12: 978-0-596-52068-7'),
-    fn(string $message) => expect($message)->toBe('"ISBN-12: 978-0-596-52068-7" must be an ISBN'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::isbn())->assert('ISBN-13: 978-0-596-52068-7'),
-    fn(string $message) => expect($message)->toBe('"ISBN-13: 978-0-596-52068-7" must not be an ISBN'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::isbn()->assert('978 10 596 52068 7'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "978 10 596 52068 7" must be an ISBN'),
-));
+final class IsbnTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_isbn_is_invalid(): void
+    {
+        self::assertSame(
+            '"ISBN-12: 978-0-596-52068-7" must be an ISBN',
+            self::catch(fn() => v::isbn()->assert('ISBN-12: 978-0-596-52068-7'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::isbn())->assert('978 0 596 52068 7'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "978 0 596 52068 7" must not be an ISBN'),
-));
+    #[Test]
+    public function should_render_message_when_isbn_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"ISBN-13: 978-0-596-52068-7" must not be an ISBN',
+            self::catch(fn() => v::not(v::isbn())->assert('ISBN-13: 978-0-596-52068-7'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_isbn_is_invalid(): void
+    {
+        self::assertSame(
+            '- "978 10 596 52068 7" must be an ISBN',
+            self::catch(fn() => v::isbn()->assert('978 10 596 52068 7'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_isbn_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "978 0 596 52068 7" must not be an ISBN',
+            self::catch(fn() => v::not(v::isbn())->assert('978 0 596 52068 7'))->getFullMessage(),
+        );
+    }
+}

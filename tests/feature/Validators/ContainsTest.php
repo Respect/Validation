@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::contains('foo')->assert('bar'),
-    fn(string $message) => expect($message)->toBe('"bar" must contain "foo"'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::contains('foo'))->assert('fool'),
-    fn(string $message) => expect($message)->toBe('"fool" must not contain "foo"'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::contains('foo')->assert(['bar']),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `["bar"]` must contain "foo"'),
-));
+final class ContainsTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_contains_is_invalid(): void
+    {
+        self::assertSame(
+            '"bar" must contain "foo"',
+            self::catch(fn() => v::contains('foo')->assert('bar'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::contains('foo'))->assert(['bar', 'foo']),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `["bar", "foo"]` must not contain "foo"'),
-));
+    #[Test]
+    public function should_render_message_when_contains_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"fool" must not contain "foo"',
+            self::catch(fn() => v::not(v::contains('foo'))->assert('fool'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_contains_is_invalid(): void
+    {
+        self::assertSame(
+            '- `["bar"]` must contain "foo"',
+            self::catch(fn() => v::contains('foo')->assert(['bar']))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_contains_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- `["bar", "foo"]` must not contain "foo"',
+            self::catch(fn() => v::not(v::contains('foo'))->assert(['bar', 'foo']))->getFullMessage(),
+        );
+    }
+}

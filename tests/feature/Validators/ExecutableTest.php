@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::executable()->assert('bar'),
-    fn(string $message) => expect($message)->toBe('"bar" must be an accessible existing executable file'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::executable())->assert('tests/fixtures/executable'),
-    fn(string $message) => expect($message)->toBe('"tests/fixtures/executable" must not be an accessible existing executable file'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::executable()->assert('bar'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "bar" must be an accessible existing executable file'),
-));
+final class ExecutableTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_executable_is_invalid(): void
+    {
+        self::assertSame(
+            '"bar" must be an accessible existing executable file',
+            self::catch(fn() => v::executable()->assert('bar'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::executable())->assert('tests/fixtures/executable'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "tests/fixtures/executable" must not be an accessible existing executable file'),
-));
+    #[Test]
+    public function should_render_message_when_executable_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"tests/fixtures/executable" must not be an accessible existing executable file',
+            self::catch(fn() => v::not(v::executable())->assert('tests/fixtures/executable'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_executable_is_invalid(): void
+    {
+        self::assertSame(
+            '- "bar" must be an accessible existing executable file',
+            self::catch(fn() => v::executable()->assert('bar'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_executable_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "tests/fixtures/executable" must not be an accessible existing executable file',
+            self::catch(fn() => v::not(v::executable())->assert('tests/fixtures/executable'))->getFullMessage(),
+        );
+    }
+}

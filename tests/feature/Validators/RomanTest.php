@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::roman()->assert(1234),
-    fn(string $message) => expect($message)->toBe('1234 must be a Roman numeral'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::roman())->assert('XL'),
-    fn(string $message) => expect($message)->toBe('"XL" must not be a Roman numeral'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::roman()->assert('e2'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "e2" must be a Roman numeral'),
-));
+final class RomanTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_roman_is_invalid(): void
+    {
+        self::assertSame(
+            '1234 must be a Roman numeral',
+            self::catch(fn() => v::roman()->assert(1234))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::roman())->assert('IV'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "IV" must not be a Roman numeral'),
-));
+    #[Test]
+    public function should_render_message_when_roman_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"XL" must not be a Roman numeral',
+            self::catch(fn() => v::not(v::roman())->assert('XL'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_roman_is_invalid(): void
+    {
+        self::assertSame(
+            '- "e2" must be a Roman numeral',
+            self::catch(fn() => v::roman()->assert('e2'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_roman_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "IV" must not be a Roman numeral',
+            self::catch(fn() => v::not(v::roman())->assert('IV'))->getFullMessage(),
+        );
+    }
+}

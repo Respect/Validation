@@ -9,106 +9,155 @@
 
 declare(strict_types=1);
 
-test('Missing key', catchAll(
-    fn() => v::key('foo', v::intType())->assert([]),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`.foo` must be present')
-        ->and($fullMessage)->toBe('- `.foo` must be present')
-        ->and($messages)->toBe(['foo' => '`.foo` must be present']),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Default', catchAll(
-    fn() => v::key('foo', v::intType())->assert(['foo' => 'string']),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`.foo` must be an integer')
-        ->and($fullMessage)->toBe('- `.foo` must be an integer')
-        ->and($messages)->toBe(['foo' => '`.foo` must be an integer']),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Inverted', catchAll(
-    fn() => v::not(v::key('foo', v::intType()))->assert(['foo' => 12]),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`.foo` must not be an integer')
-        ->and($fullMessage)->toBe('- `.foo` must not be an integer')
-        ->and($messages)->toBe(['foo' => '`.foo` must not be an integer']),
-));
+final class KeyTest extends TestCase
+{
+    #[Test]
+    public function should_render_all_messages_when_the_key_is_missing(): void
+    {
+        $exception = self::catch(fn() => v::key('foo', v::intType())->assert([]));
 
-test('Double-inverted with missing key', catchAll(
-    fn() => v::not(v::not(v::key('foo', v::intType())))->assert([]),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`.foo` must be present')
-        ->and($fullMessage)->toBe('- `.foo` must be present')
-        ->and($messages)->toBe(['foo' => '`.foo` must be present']),
-));
+        self::assertSame('`.foo` must be present', $exception->getMessage());
+        self::assertSame('- `.foo` must be present', $exception->getFullMessage());
+        self::assertSame(['foo' => '`.foo` must be present'], $exception->getMessages());
+    }
 
-test('With wrapped name, missing key', catchAll(
-    fn() => v::key('foo', v::named('Wrapped', v::intType()))->assert([]),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Wrapped must be present')
-        ->and($fullMessage)->toBe('- Wrapped must be present')
-        ->and($messages)->toBe(['foo' => 'Wrapped must be present']),
-));
+    #[Test]
+    public function should_render_all_messages_by_default(): void
+    {
+        $exception = self::catch(fn() => v::key('foo', v::intType())->assert(['foo' => 'string']));
 
-test('With wrapped name, default', catchAll(
-    fn() => v::named('Wrapper', v::key('foo', v::named('Wrapped', v::intType())))->assert(['foo' => 'string']),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Wrapped must be an integer')
-        ->and($fullMessage)->toBe('- Wrapped must be an integer')
-        ->and($messages)->toBe(['foo' => 'Wrapped must be an integer']),
-));
+        self::assertSame('`.foo` must be an integer', $exception->getMessage());
+        self::assertSame('- `.foo` must be an integer', $exception->getFullMessage());
+        self::assertSame(['foo' => '`.foo` must be an integer'], $exception->getMessages());
+    }
 
-test('With wrapped name, inverted', catchAll(
-    fn() => v::named('Not', v::not(v::named('Wrapper', v::key('foo', v::named('Wrapped', v::intType())))))->assert(['foo' => 12]),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Wrapped must not be an integer')
-        ->and($fullMessage)->toBe('- Wrapped must not be an integer')
-        ->and($messages)->toBe(['foo' => 'Wrapped must not be an integer']),
-));
+    #[Test]
+    public function should_render_all_messages_when_inverted(): void
+    {
+        $exception = self::catch(fn() => v::not(v::key('foo', v::intType()))->assert(['foo' => 12]));
 
-test('With wrapper name, default', catchAll(
-    fn() => v::named('Wrapper', v::key('foo', v::intType()))->assert(['foo' => 'string']),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`.foo` (<- Wrapper) must be an integer')
-        ->and($fullMessage)->toBe('- `.foo` (<- Wrapper) must be an integer')
-        ->and($messages)->toBe(['foo' => '`.foo` (<- Wrapper) must be an integer']),
-));
+        self::assertSame('`.foo` must not be an integer', $exception->getMessage());
+        self::assertSame('- `.foo` must not be an integer', $exception->getFullMessage());
+        self::assertSame(['foo' => '`.foo` must not be an integer'], $exception->getMessages());
+    }
 
-test('With wrapper name, missing key', catchAll(
-    fn() => v::named('Wrapper', v::key('foo', v::intType()))->assert([]),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`.foo` (<- Wrapper) must be present')
-        ->and($fullMessage)->toBe('- `.foo` (<- Wrapper) must be present')
-        ->and($messages)->toBe(['foo' => '`.foo` (<- Wrapper) must be present']),
-));
+    #[Test]
+    public function should_render_all_messages_when_double_inverted_with_missing_key(): void
+    {
+        $exception = self::catch(fn() => v::not(v::not(v::key('foo', v::intType())))->assert([]));
 
-test('With wrapper name, inverted', catchAll(
-    fn() => v::named('Not', v::not(v::named('Wrapper', v::key('foo', v::intType()))))->assert(['foo' => 12]),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`.foo` (<- Wrapper) must not be an integer')
-        ->and($fullMessage)->toBe('- `.foo` (<- Wrapper) must not be an integer')
-        ->and($messages)->toBe(['foo' => '`.foo` (<- Wrapper) must not be an integer']),
-));
+        self::assertSame('`.foo` must be present', $exception->getMessage());
+        self::assertSame('- `.foo` must be present', $exception->getFullMessage());
+        self::assertSame(['foo' => '`.foo` must be present'], $exception->getMessages());
+    }
 
-test('With "Not" name, inverted', catchAll(
-    fn() => v::named('Not', v::not(v::key('foo', v::intType())))->assert(['foo' => 12]),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`.foo` (<- Not) must not be an integer')
-        ->and($fullMessage)->toBe('- `.foo` (<- Not) must not be an integer')
-        ->and($messages)->toBe(['foo' => '`.foo` (<- Not) must not be an integer']),
-));
+    #[Test]
+    public function should_render_all_messages_with_wrapped_name_when_the_key_is_missing(): void
+    {
+        $exception = self::catch(fn() => v::key('foo', v::named('Wrapped', v::intType()))->assert([]));
 
-test('With template, default', catchAll(
-    fn() => v::key('foo', v::intType())->assert(['foo' => 'string'], 'That key is off-key'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('That key is off-key')
-        ->and($fullMessage)->toBe('- That key is off-key')
-        ->and($messages)->toBe(['foo' => 'That key is off-key']),
-));
+        self::assertSame('Wrapped must be present', $exception->getMessage());
+        self::assertSame('- Wrapped must be present', $exception->getFullMessage());
+        self::assertSame(['foo' => 'Wrapped must be present'], $exception->getMessages());
+    }
 
-test('With template, inverted', catchAll(
-    fn() => v::not(v::key('foo', v::intType()))->assert(['foo' => 12], 'No off-key key'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('No off-key key')
-        ->and($fullMessage)->toBe('- No off-key key')
-        ->and($messages)->toBe(['foo' => 'No off-key key']),
-));
+    #[Test]
+    public function should_render_all_messages_with_wrapped_name_by_default(): void
+    {
+        $exception = self::catch(
+            fn() => v::named('Wrapper', v::key('foo', v::named('Wrapped', v::intType())))->assert(['foo' => 'string']),
+        );
+
+        self::assertSame('Wrapped must be an integer', $exception->getMessage());
+        self::assertSame('- Wrapped must be an integer', $exception->getFullMessage());
+        self::assertSame(['foo' => 'Wrapped must be an integer'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_with_wrapped_name_when_inverted(): void
+    {
+        $exception = self::catch(
+            fn() => v::named('Not', v::not(v::named('Wrapper', v::key('foo', v::named('Wrapped', v::intType())))))->assert(['foo' => 12]),
+        );
+
+        self::assertSame('Wrapped must not be an integer', $exception->getMessage());
+        self::assertSame('- Wrapped must not be an integer', $exception->getFullMessage());
+        self::assertSame(['foo' => 'Wrapped must not be an integer'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_with_wrapper_name_by_default(): void
+    {
+        $exception = self::catch(
+            fn() => v::named('Wrapper', v::key('foo', v::intType()))->assert(['foo' => 'string']),
+        );
+
+        self::assertSame('`.foo` (<- Wrapper) must be an integer', $exception->getMessage());
+        self::assertSame('- `.foo` (<- Wrapper) must be an integer', $exception->getFullMessage());
+        self::assertSame(['foo' => '`.foo` (<- Wrapper) must be an integer'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_with_wrapper_name_when_the_key_is_missing(): void
+    {
+        $exception = self::catch(fn() => v::named('Wrapper', v::key('foo', v::intType()))->assert([]));
+
+        self::assertSame('`.foo` (<- Wrapper) must be present', $exception->getMessage());
+        self::assertSame('- `.foo` (<- Wrapper) must be present', $exception->getFullMessage());
+        self::assertSame(['foo' => '`.foo` (<- Wrapper) must be present'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_with_wrapper_name_when_inverted(): void
+    {
+        $exception = self::catch(
+            fn() => v::named('Not', v::not(v::named('Wrapper', v::key('foo', v::intType()))))->assert(['foo' => 12]),
+        );
+
+        self::assertSame('`.foo` (<- Wrapper) must not be an integer', $exception->getMessage());
+        self::assertSame('- `.foo` (<- Wrapper) must not be an integer', $exception->getFullMessage());
+        self::assertSame(['foo' => '`.foo` (<- Wrapper) must not be an integer'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_with_not_name_when_inverted(): void
+    {
+        $exception = self::catch(
+            fn() => v::named('Not', v::not(v::key('foo', v::intType())))->assert(['foo' => 12]),
+        );
+
+        self::assertSame('`.foo` (<- Not) must not be an integer', $exception->getMessage());
+        self::assertSame('- `.foo` (<- Not) must not be an integer', $exception->getFullMessage());
+        self::assertSame(['foo' => '`.foo` (<- Not) must not be an integer'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_with_template_by_default(): void
+    {
+        $exception = self::catch(
+            fn() => v::key('foo', v::intType())->assert(['foo' => 'string'], 'That key is off-key'),
+        );
+
+        self::assertSame('That key is off-key', $exception->getMessage());
+        self::assertSame('- That key is off-key', $exception->getFullMessage());
+        self::assertSame(['foo' => 'That key is off-key'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_with_template_when_inverted(): void
+    {
+        $exception = self::catch(
+            fn() => v::not(v::key('foo', v::intType()))->assert(['foo' => 12], 'No off-key key'),
+        );
+
+        self::assertSame('No off-key key', $exception->getMessage());
+        self::assertSame('- No off-key key', $exception->getFullMessage());
+        self::assertSame(['foo' => 'No off-key key'], $exception->getMessages());
+    }
+}

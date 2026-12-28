@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::trueVal()->assert(false),
-    fn(string $message) => expect($message)->toBe('`false` must evaluate to `true`'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::trueVal())->assert(1),
-    fn(string $message) => expect($message)->toBe('1 must not evaluate to `true`'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::trueVal()->assert(0),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- 0 must evaluate to `true`'),
-));
+final class TrueValTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_true_val_is_invalid(): void
+    {
+        self::assertSame(
+            '`false` must evaluate to `true`',
+            self::catch(fn() => v::trueVal()->assert(false))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::trueVal())->assert('true'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "true" must not evaluate to `true`'),
-));
+    #[Test]
+    public function should_render_message_when_true_val_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '1 must not evaluate to `true`',
+            self::catch(fn() => v::not(v::trueVal())->assert(1))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_true_val_is_invalid(): void
+    {
+        self::assertSame(
+            '- 0 must evaluate to `true`',
+            self::catch(fn() => v::trueVal()->assert(0))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_true_val_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "true" must not evaluate to `true`',
+            self::catch(fn() => v::not(v::trueVal())->assert('true'))->getFullMessage(),
+        );
+    }
+}

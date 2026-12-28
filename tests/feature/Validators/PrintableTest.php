@@ -9,22 +9,49 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::printable()->assert(''),
-    fn(string $message) => expect($message)->toBe('"" must consist only of printable characters'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::printable())->assert('abc'),
-    fn(string $message) => expect($message)->toBe('"abc" must not consist only of printable characters'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::printable()->assert('foo' . chr(10) . 'bar'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "foo\\nbar" must consist only of printable characters'),
-));
+use function chr;
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::printable())->assert('$%asd'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "$%asd" must not consist only of printable characters'),
-));
+final class PrintableTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_printable_is_invalid(): void
+    {
+        self::assertSame(
+            '"" must consist only of printable characters',
+            self::catch(fn() => v::printable()->assert(''))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_message_when_printable_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"abc" must not consist only of printable characters',
+            self::catch(fn() => v::not(v::printable())->assert('abc'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_printable_is_invalid(): void
+    {
+        self::assertSame(
+            '- "foo\\nbar" must consist only of printable characters',
+            self::catch(fn() => v::printable()->assert('foo' . chr(10) . 'bar'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_printable_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "$%asd" must not consist only of printable characters',
+            self::catch(fn() => v::not(v::printable())->assert('$%asd'))->getFullMessage(),
+        );
+    }
+}

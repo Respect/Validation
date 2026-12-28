@@ -9,12 +9,29 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::alwaysInvalid()->assert('whatever'),
-    fn(string $message) => expect($message)->toBe('"whatever" must be valid'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchFullMessage(
-    fn() => v::alwaysInvalid()->assert(''),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "" must be valid'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+
+final class AlwaysInvalidTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_always_invalid_is_invalid(): void
+    {
+        self::assertSame(
+            '"whatever" must be valid',
+            self::catch(fn() => v::alwaysInvalid()->assert('whatever'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_always_invalid_is_invalid(): void
+    {
+        self::assertSame(
+            '- "" must be valid',
+            self::catch(fn() => v::alwaysInvalid()->assert(''))->getFullMessage(),
+        );
+    }
+}

@@ -8,92 +8,123 @@
 
 declare(strict_types=1);
 
+namespace Respect\Validation\Feature\Validators;
+
+use PHPUnit\Framework\Attributes\Test;
 use Respect\StringFormatter\FormatterBuilder as f;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+use stdClass;
 
-test('input is not a string', catchAll(
-    fn() => v::formatted(f::mask('1-'), v::alnum())->assert(new stdClass()),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`stdClass {}` must be a string')
-        ->and($fullMessage)->toBe('- `stdClass {}` must be a string')
-        ->and($messages)->toBe(['alnum' => '`stdClass {}` must be a string']),
-));
+final class FormattedTest extends TestCase
+{
+    #[Test]
+    public function should_render_all_messages_when_input_is_not_a_string(): void
+    {
+        $exception = self::catch(fn() => v::formatted(f::mask('1-'), v::alnum())->assert(new stdClass()));
 
-test('failed validator with masked input', catchAll(
-    fn() => v::formatted(f::mask('1-4'), v::email())->assert('not an email'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"****an email" must be an email address')
-        ->and($fullMessage)->toBe('- "****an email" must be an email address')
-        ->and($messages)->toBe(['email' => '"****an email" must be an email address']),
-));
+        self::assertSame('`stdClass {}` must be a string', $exception->getMessage());
+        self::assertSame('- `stdClass {}` must be a string', $exception->getFullMessage());
+        self::assertSame(['alnum' => '`stdClass {}` must be a string'], $exception->getMessages());
+    }
 
-test('failed validator with pattern formatted input', catchAll(
-    fn() => v::formatted(f::pattern('#### #### #### ####'), v::creditCard())->assert('1234123412341234'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"1234 1234 1234 1234" must be a credit card number')
-        ->and($fullMessage)->toBe('- "1234 1234 1234 1234" must be a credit card number')
-        ->and($messages)->toBe(['creditCard' => '"1234 1234 1234 1234" must be a credit card number']),
-));
+    #[Test]
+    public function should_render_all_messages_when_failed_validator_with_masked_input(): void
+    {
+        $exception = self::catch(fn() => v::formatted(f::mask('1-4'), v::email())->assert('not an email'));
 
-test('failed validator with uppercase formatted input', catchAll(
-    fn() => v::formatted(f::uppercase(), v::email())->assert('not an email'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"NOT AN EMAIL" must be an email address')
-        ->and($fullMessage)->toBe('- "NOT AN EMAIL" must be an email address')
-        ->and($messages)->toBe(['email' => '"NOT AN EMAIL" must be an email address']),
-));
+        self::assertSame('"****an email" must be an email address', $exception->getMessage());
+        self::assertSame('- "****an email" must be an email address', $exception->getFullMessage());
+        self::assertSame(['email' => '"****an email" must be an email address'], $exception->getMessages());
+    }
 
-test('failed validator with lowercase formatted input', catchAll(
-    fn() => v::formatted(f::lowercase(), v::email())->assert('NOT AN EMAIL'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"not an email" must be an email address')
-        ->and($fullMessage)->toBe('- "not an email" must be an email address')
-        ->and($messages)->toBe(['email' => '"not an email" must be an email address']),
-));
+    #[Test]
+    public function should_render_all_messages_when_failed_validator_with_pattern_formatted_input(): void
+    {
+        $exception = self::catch(fn() => v::formatted(f::pattern('#### #### #### ####'), v::creditCard())->assert('1234123412341234'));
 
-test('failed validator with trimmed input', catchAll(
-    fn() => v::formatted(f::trim('both', null), v::email())->assert('  not-email  '),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"not-email" must be an email address')
-        ->and($fullMessage)->toBe('- "not-email" must be an email address')
-        ->and($messages)->toBe(['email' => '"not-email" must be an email address']),
-));
+        self::assertSame('"1234 1234 1234 1234" must be a credit card number', $exception->getMessage());
+        self::assertSame('- "1234 1234 1234 1234" must be a credit card number', $exception->getFullMessage());
+        self::assertSame(['creditCard' => '"1234 1234 1234 1234" must be a credit card number'], $exception->getMessages());
+    }
 
-test('failed validator with number formatted input', catchAll(
-    fn() => v::formatted(f::number(2, '.', ','), v::email())->assert('1234567.89'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"1,234,567.89" must be an email address')
-        ->and($fullMessage)->toBe('- "1,234,567.89" must be an email address')
-        ->and($messages)->toBe(['email' => '"1,234,567.89" must be an email address']),
-));
+    #[Test]
+    public function should_render_all_messages_when_failed_validator_with_uppercase_formatted_input(): void
+    {
+        $exception = self::catch(fn() => v::formatted(f::uppercase(), v::email())->assert('not an email'));
 
-test('failed validator with date formatted input', catchAll(
-    fn() => v::formatted(f::date('d/m/Y'), v::email())->assert('2024-01-15'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"15/01/2024" must be an email address')
-        ->and($fullMessage)->toBe('- "15/01/2024" must be an email address')
-        ->and($messages)->toBe(['email' => '"15/01/2024" must be an email address']),
-));
+        self::assertSame('"NOT AN EMAIL" must be an email address', $exception->getMessage());
+        self::assertSame('- "NOT AN EMAIL" must be an email address', $exception->getFullMessage());
+        self::assertSame(['email' => '"NOT AN EMAIL" must be an email address'], $exception->getMessages());
+    }
 
-test('failed validator with credit card formatted input', catchAll(
-    fn() => v::formatted(f::creditCard(), v::creditCard())->assert('1234567890123456'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"1234 5678 9012 3456" must be a credit card number')
-        ->and($fullMessage)->toBe('- "1234 5678 9012 3456" must be a credit card number')
-        ->and($messages)->toBe(['creditCard' => '"1234 5678 9012 3456" must be a credit card number']),
-));
+    #[Test]
+    public function should_render_all_messages_when_failed_validator_with_lowercase_formatted_input(): void
+    {
+        $exception = self::catch(fn() => v::formatted(f::lowercase(), v::email())->assert('NOT AN EMAIL'));
 
-test('failed validator with secure credit card formatted input', catchAll(
-    fn() => v::formatted(f::secureCreditCard(), v::creditCard())->assert('1234567890123456'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"1234 **** **** 3456" must be a credit card number')
-        ->and($fullMessage)->toBe('- "1234 **** **** 3456" must be a credit card number')
-        ->and($messages)->toBe(['creditCard' => '"1234 **** **** 3456" must be a credit card number']),
-));
+        self::assertSame('"not an email" must be an email address', $exception->getMessage());
+        self::assertSame('- "not an email" must be an email address', $exception->getFullMessage());
+        self::assertSame(['email' => '"not an email" must be an email address'], $exception->getMessages());
+    }
 
-test('failed validator with chained formatters', catchAll(
-    fn() => v::formatted(f::trim('both', null)->uppercase(), v::email())->assert('  not an email  '),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"NOT AN EMAIL" must be an email address')
-        ->and($fullMessage)->toBe('- "NOT AN EMAIL" must be an email address')
-        ->and($messages)->toBe(['email' => '"NOT AN EMAIL" must be an email address']),
-));
+    #[Test]
+    public function should_render_all_messages_when_failed_validator_with_trimmed_input(): void
+    {
+        $exception = self::catch(fn() => v::formatted(f::trim('both', null), v::email())->assert('  not-email  '));
+
+        self::assertSame('"not-email" must be an email address', $exception->getMessage());
+        self::assertSame('- "not-email" must be an email address', $exception->getFullMessage());
+        self::assertSame(['email' => '"not-email" must be an email address'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_failed_validator_with_number_formatted_input(): void
+    {
+        $exception = self::catch(fn() => v::formatted(f::number(2, '.', ','), v::email())->assert('1234567.89'));
+
+        self::assertSame('"1,234,567.89" must be an email address', $exception->getMessage());
+        self::assertSame('- "1,234,567.89" must be an email address', $exception->getFullMessage());
+        self::assertSame(['email' => '"1,234,567.89" must be an email address'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_failed_validator_with_date_formatted_input(): void
+    {
+        $exception = self::catch(fn() => v::formatted(f::date('d/m/Y'), v::email())->assert('2024-01-15'));
+
+        self::assertSame('"15/01/2024" must be an email address', $exception->getMessage());
+        self::assertSame('- "15/01/2024" must be an email address', $exception->getFullMessage());
+        self::assertSame(['email' => '"15/01/2024" must be an email address'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_failed_validator_with_credit_card_formatted_input(): void
+    {
+        $exception = self::catch(fn() => v::formatted(f::creditCard(), v::creditCard())->assert('1234567890123456'));
+
+        self::assertSame('"1234 5678 9012 3456" must be a credit card number', $exception->getMessage());
+        self::assertSame('- "1234 5678 9012 3456" must be a credit card number', $exception->getFullMessage());
+        self::assertSame(['creditCard' => '"1234 5678 9012 3456" must be a credit card number'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_failed_validator_with_secure_credit_card_formatted_input(): void
+    {
+        $exception = self::catch(fn() => v::formatted(f::secureCreditCard(), v::creditCard())->assert('1234567890123456'));
+
+        self::assertSame('"1234 **** **** 3456" must be a credit card number', $exception->getMessage());
+        self::assertSame('- "1234 **** **** 3456" must be a credit card number', $exception->getFullMessage());
+        self::assertSame(['creditCard' => '"1234 **** **** 3456" must be a credit card number'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_failed_validator_with_chained_formatters(): void
+    {
+        $exception = self::catch(fn() => v::formatted(f::trim('both', null)->uppercase(), v::email())->assert('  not an email  '));
+
+        self::assertSame('"NOT AN EMAIL" must be an email address', $exception->getMessage());
+        self::assertSame('- "NOT AN EMAIL" must be an email address', $exception->getFullMessage());
+        self::assertSame(['email' => '"NOT AN EMAIL" must be an email address'], $exception->getMessages());
+    }
+}

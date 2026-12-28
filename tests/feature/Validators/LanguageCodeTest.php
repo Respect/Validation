@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::languageCode()->assert(null),
-    fn(string $message) => expect($message)->toBe('`null` must be a language code'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::languageCode())->assert('pt'),
-    fn(string $message) => expect($message)->toBe('"pt" must not be a language code'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::languageCode()->assert('por'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "por" must be a language code'),
-));
+final class LanguageCodeTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_language_code_is_invalid(): void
+    {
+        self::assertSame(
+            '`null` must be a language code',
+            self::catch(fn() => v::languageCode()->assert(null))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::languageCode())->assert('en'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "en" must not be a language code'),
-));
+    #[Test]
+    public function should_render_message_when_language_code_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"pt" must not be a language code',
+            self::catch(fn() => v::not(v::languageCode())->assert('pt'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_language_code_is_invalid(): void
+    {
+        self::assertSame(
+            '- "por" must be a language code',
+            self::catch(fn() => v::languageCode()->assert('por'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_language_code_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "en" must not be a language code',
+            self::catch(fn() => v::not(v::languageCode())->assert('en'))->getFullMessage(),
+        );
+    }
+}

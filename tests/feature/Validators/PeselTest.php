@@ -9,24 +9,47 @@
 
 declare(strict_types=1);
 
-require_once 'vendor/autoload.php';
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #1', catchMessage(
-    fn() => v::pesel()->assert('21120209251'),
-    fn(string $message) => expect($message)->toBe('"21120209251" must be a PESEL'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::pesel())->assert('21120209256'),
-    fn(string $message) => expect($message)->toBe('"21120209256" must not be a PESEL'),
-));
+final class PeselTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_pesel_is_invalid(): void
+    {
+        self::assertSame(
+            '"21120209251" must be a PESEL',
+            self::catch(fn() => v::pesel()->assert('21120209251'))->getMessage(),
+        );
+    }
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::pesel()->assert('21120209251'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "21120209251" must be a PESEL'),
-));
+    #[Test]
+    public function should_render_message_when_pesel_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"21120209256" must not be a PESEL',
+            self::catch(fn() => v::not(v::pesel())->assert('21120209256'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::pesel())->assert('21120209256'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "21120209256" must not be a PESEL'),
-));
+    #[Test]
+    public function should_render_full_message_when_pesel_is_invalid(): void
+    {
+        self::assertSame(
+            '- "21120209251" must be a PESEL',
+            self::catch(fn() => v::pesel()->assert('21120209251'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_pesel_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "21120209256" must not be a PESEL',
+            self::catch(fn() => v::not(v::pesel())->assert('21120209256'))->getFullMessage(),
+        );
+    }
+}

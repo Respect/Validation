@@ -9,22 +9,49 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::objectType()->assert([]),
-    fn(string $message) => expect($message)->toBe('`[]` must be an object'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::objectType())->assert(new stdClass()),
-    fn(string $message) => expect($message)->toBe('`stdClass {}` must not be an object'),
-));
+use ArrayObject;
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+use stdClass;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::objectType()->assert('test'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "test" must be an object'),
-));
+final class ObjectTypeTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_object_type_is_invalid(): void
+    {
+        self::assertSame(
+            '`[]` must be an object',
+            self::catch(fn() => v::objectType()->assert([]))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::objectType())->assert(new ArrayObject()),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `ArrayObject { getArrayCopy() => [] }` must not be an object'),
-));
+    #[Test]
+    public function should_render_message_when_object_type_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '`stdClass {}` must not be an object',
+            self::catch(fn() => v::not(v::objectType())->assert(new stdClass()))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_object_type_is_invalid(): void
+    {
+        self::assertSame(
+            '- "test" must be an object',
+            self::catch(fn() => v::objectType()->assert('test'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_object_type_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- `ArrayObject { getArrayCopy() => [] }` must not be an object',
+            self::catch(fn() => v::not(v::objectType())->assert(new ArrayObject()))->getFullMessage(),
+        );
+    }
+}

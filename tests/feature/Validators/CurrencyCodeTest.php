@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::currencyCode()->assert('batman'),
-    fn(string $message) => expect($message)->toBe('"batman" must be a currency code'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::currencyCode())->assert('BRL'),
-    fn(string $message) => expect($message)->toBe('"BRL" must not be a currency code'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::currencyCode()->assert('ppz'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "ppz" must be a currency code'),
-));
+final class CurrencyCodeTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_currency_code_is_invalid(): void
+    {
+        self::assertSame(
+            '"batman" must be a currency code',
+            self::catch(fn() => v::currencyCode()->assert('batman'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::currencyCode())->assert('GBP'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "GBP" must not be a currency code'),
-));
+    #[Test]
+    public function should_render_message_when_currency_code_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"BRL" must not be a currency code',
+            self::catch(fn() => v::not(v::currencyCode())->assert('BRL'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_currency_code_is_invalid(): void
+    {
+        self::assertSame(
+            '- "ppz" must be a currency code',
+            self::catch(fn() => v::currencyCode()->assert('ppz'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_currency_code_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "GBP" must not be a currency code',
+            self::catch(fn() => v::not(v::currencyCode())->assert('GBP'))->getFullMessage(),
+        );
+    }
+}

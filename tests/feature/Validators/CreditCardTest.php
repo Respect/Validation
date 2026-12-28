@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::creditCard('Discover')->assert(3566002020360505),
-    fn(string $message) => expect($message)->toBe('3566002020360505 must be a Discover credit card number'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::creditCard('Visa'))->assert(4024007153361885),
-    fn(string $message) => expect($message)->toBe('4024007153361885 must not be a Visa credit card number'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::creditCard('MasterCard')->assert(3566002020360505),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- 3566002020360505 must be a MasterCard credit card number'),
-));
+final class CreditCardTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_credit_card_is_invalid(): void
+    {
+        self::assertSame(
+            '3566002020360505 must be a Discover credit card number',
+            self::catch(fn() => v::creditCard('Discover')->assert(3566002020360505))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::creditCard())->assert(5555444433331111),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- 5555444433331111 must not be a credit card number'),
-));
+    #[Test]
+    public function should_render_message_when_credit_card_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '4024007153361885 must not be a Visa credit card number',
+            self::catch(fn() => v::not(v::creditCard('Visa'))->assert(4024007153361885))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_credit_card_is_invalid(): void
+    {
+        self::assertSame(
+            '- 3566002020360505 must be a MasterCard credit card number',
+            self::catch(fn() => v::creditCard('MasterCard')->assert(3566002020360505))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_credit_card_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- 5555444433331111 must not be a credit card number',
+            self::catch(fn() => v::not(v::creditCard())->assert(5555444433331111))->getFullMessage(),
+        );
+    }
+}

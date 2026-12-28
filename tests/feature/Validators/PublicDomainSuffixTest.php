@@ -8,42 +8,83 @@
 
 declare(strict_types=1);
 
-test('rejects non-public suffix values', catchMessage(
-    fn() => v::publicDomainSuffix()->assert('invalid.com'),
-    fn(string $message) => expect($message)->toBe('"invalid.com" must be a public domain suffix'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('accepts exact PSL rules', catchMessage(
-    fn() => v::not(v::publicDomainSuffix())->assert('co.uk'),
-    fn(string $message) => expect($message)->toBe('"co.uk" must not be a public domain suffix'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('accepts PSL rules case-insensitively', catchMessage(
-    fn() => v::not(v::publicDomainSuffix())->assert('CO.UK'),
-    fn(string $message) => expect($message)->toBe('"CO.UK" must not be a public domain suffix'),
-));
+final class PublicDomainSuffixTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_value_is_not_a_public_domain_suffix(): void
+    {
+        self::assertSame(
+            '"invalid.com" must be a public domain suffix',
+            self::catch(fn() => v::publicDomainSuffix()->assert('invalid.com'))->getMessage(),
+        );
+    }
 
-test('accepts wildcard matches with one additional label', catchFullMessage(
-    fn() => v::not(v::publicDomainSuffix())->assert('co.ck'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "co.ck" must not be a public domain suffix'),
-));
+    #[Test]
+    public function should_render_message_when_value_is_an_exact_psl_rule_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"co.uk" must not be a public domain suffix',
+            self::catch(fn() => v::not(v::publicDomainSuffix())->assert('co.uk'))->getMessage(),
+        );
+    }
 
-test('rejects wildcard exceptions from the list', catchFullMessage(
-    fn() => v::publicDomainSuffix()->assert('www.ck'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "www.ck" must be a public domain suffix'),
-));
+    #[Test]
+    public function should_render_message_when_value_is_a_psl_rule_in_uppercase_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"CO.UK" must not be a public domain suffix',
+            self::catch(fn() => v::not(v::publicDomainSuffix())->assert('CO.UK'))->getMessage(),
+        );
+    }
 
-test('accepts private suffix entries from the PSL', catchMessage(
-    fn() => v::not(v::publicDomainSuffix())->assert('blogspot.com'),
-    fn(string $message) => expect($message)->toBe('"blogspot.com" must not be a public domain suffix'),
-));
+    #[Test]
+    public function should_render_full_message_when_value_matches_a_wildcard_rule_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "co.ck" must not be a public domain suffix',
+            self::catch(fn() => v::not(v::publicDomainSuffix())->assert('co.ck'))->getFullMessage(),
+        );
+    }
 
-test('does not treat TLD-only values as public suffixes', catchMessage(
-    fn() => v::publicDomainSuffix()->assert('tk'),
-    fn(string $message) => expect($message)->toBe('"tk" must be a public domain suffix'),
-));
+    #[Test]
+    public function should_render_full_message_when_value_is_a_wildcard_exception(): void
+    {
+        self::assertSame(
+            '- "www.ck" must be a public domain suffix',
+            self::catch(fn() => v::publicDomainSuffix()->assert('www.ck'))->getFullMessage(),
+        );
+    }
 
-test('accepts IDN PSL rules', catchMessage(
-    fn() => v::not(v::publicDomainSuffix())->assert('個人.香港'),
-    fn(string $message) => expect($message)->toBe('"個人.香港" must not be a public domain suffix'),
-));
+    #[Test]
+    public function should_render_message_when_value_is_a_private_suffix_entry_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"blogspot.com" must not be a public domain suffix',
+            self::catch(fn() => v::not(v::publicDomainSuffix())->assert('blogspot.com'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_message_when_value_is_a_tld_only(): void
+    {
+        self::assertSame(
+            '"tk" must be a public domain suffix',
+            self::catch(fn() => v::publicDomainSuffix()->assert('tk'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_message_when_value_is_an_idn_psl_rule_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"個人.香港" must not be a public domain suffix',
+            self::catch(fn() => v::not(v::publicDomainSuffix())->assert('個人.香港'))->getMessage(),
+        );
+    }
+}

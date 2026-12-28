@@ -9,86 +9,118 @@
 
 declare(strict_types=1);
 
-test('Default', catchAll(
-    fn() => v::named('Potato', v::stringType())->assert(12),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Potato must be a string')
-        ->and($fullMessage)->toBe('- Potato must be a string')
-        ->and($messages)->toBe(['stringType' => 'Potato must be a string']),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Inverted', catchAll(
-    fn() => v::not(v::named('Zucchini', v::intType()))->assert(12),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Zucchini must not be an integer')
-        ->and($fullMessage)->toBe('- Zucchini must not be an integer')
-        ->and($messages)->toBe(['notIntType' => 'Zucchini must not be an integer']),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Template in Validator', catchAll(
-    fn() => v::named('Mushroom', v::named('Eggplant', v::stringType()))
-        ->assert(12),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Eggplant must be a string')
-        ->and($fullMessage)->toBe('- Eggplant must be a string')
-        ->and($messages)->toBe(['stringType' => 'Eggplant must be a string']),
-));
+final class NamedTest extends TestCase
+{
+    #[Test]
+    public function should_render_all_messages_by_default(): void
+    {
+        $exception = self::catch(fn() => v::named('Potato', v::stringType())->assert(12));
 
-test('With bound', catchAll(
-    fn() => v::named('Pumpkin', v::attributes())->assert(null),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Pumpkin must be an object')
-        ->and($fullMessage)->toBe('- Pumpkin must be an object')
-        ->and($messages)->toBe(['attributes' => 'Pumpkin must be an object']),
-));
+        self::assertSame('Potato must be a string', $exception->getMessage());
+        self::assertSame('- Potato must be a string', $exception->getFullMessage());
+        self::assertSame(['stringType' => 'Potato must be a string'], $exception->getMessages());
+    }
 
-test('With key that does not exist', catchAll(
-    fn() => v::key('vegetable', v::named('Paprika', v::stringType()))->assert([]),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Paprika must be present')
-        ->and($fullMessage)->toBe('- Paprika must be present')
-        ->and($messages)->toBe(['vegetable' => 'Paprika must be present']),
-));
+    #[Test]
+    public function should_render_all_messages_when_inverted(): void
+    {
+        $exception = self::catch(fn() => v::not(v::named('Zucchini', v::intType()))->assert(12));
 
-test('With property that does not exist', catchAll(
-    fn() => v::key('vegetable', v::named('Broccoli', v::stringType()))->assert((object) []),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Broccoli must be present')
-        ->and($fullMessage)->toBe('- Broccoli must be present')
-        ->and($messages)->toBe(['vegetable' => 'Broccoli must be present']),
-));
+        self::assertSame('Zucchini must not be an integer', $exception->getMessage());
+        self::assertSame('- Zucchini must not be an integer', $exception->getFullMessage());
+        self::assertSame(['notIntType' => 'Zucchini must not be an integer'], $exception->getMessages());
+    }
 
-test('With key that fails validation', catchAll(
-    fn() => v::key('vegetable', v::named('Artichoke', v::stringType()))->assert(['vegetable' => 12]),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Artichoke must be a string')
-        ->and($fullMessage)->toBe('- Artichoke must be a string')
-        ->and($messages)->toBe(['vegetable' => 'Artichoke must be a string']),
-));
+    #[Test]
+    public function should_render_all_messages_when_named_is_used_within_another_named(): void
+    {
+        $exception = self::catch(fn() => v::named('Mushroom', v::named('Eggplant', v::stringType()))->assert(12));
 
-test('With nested key that fails validation', catchAll(
-    fn() => v::key(
-        'vegetables',
-        v::named(
-            'Vegetables',
-            v::init()
-                ->key('root', v::stringType())
-                ->key('stems', v::stringType())
-                ->keyExists('fruits'),
-        ),
-    )->assert(['vegetables' => ['root' => 12, 'stems' => 12]]),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`.vegetables.root` (<- Vegetables) must be a string')
-        ->and($fullMessage)->toBe(<<<'FULL_MESSAGE'
-        - Vegetables must pass all the rules
-          - `.vegetables.root` must be a string
-          - `.vegetables.stems` must be a string
-          - `.vegetables.fruits` must be present
-        FULL_MESSAGE)
-        ->and($messages)->toBe([
-            '__root__' => 'Vegetables must pass all the rules',
-            'root' => '`.vegetables.root` must be a string',
-            'stems' => '`.vegetables.stems` must be a string',
-            'fruits' => '`.vegetables.fruits` must be present',
-        ]),
-));
+        self::assertSame('Eggplant must be a string', $exception->getMessage());
+        self::assertSame('- Eggplant must be a string', $exception->getFullMessage());
+        self::assertSame(['stringType' => 'Eggplant must be a string'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_bound(): void
+    {
+        $exception = self::catch(fn() => v::named('Pumpkin', v::attributes())->assert(null));
+
+        self::assertSame('Pumpkin must be an object', $exception->getMessage());
+        self::assertSame('- Pumpkin must be an object', $exception->getFullMessage());
+        self::assertSame(['attributes' => 'Pumpkin must be an object'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_the_key_does_not_exist(): void
+    {
+        $exception = self::catch(fn() => v::key('vegetable', v::named('Paprika', v::stringType()))->assert([]));
+
+        self::assertSame('Paprika must be present', $exception->getMessage());
+        self::assertSame('- Paprika must be present', $exception->getFullMessage());
+        self::assertSame(['vegetable' => 'Paprika must be present'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_the_property_does_not_exist(): void
+    {
+        $exception = self::catch(fn() => v::key('vegetable', v::named('Broccoli', v::stringType()))->assert((object) []));
+
+        self::assertSame('Broccoli must be present', $exception->getMessage());
+        self::assertSame('- Broccoli must be present', $exception->getFullMessage());
+        self::assertSame(['vegetable' => 'Broccoli must be present'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_the_key_fails_validation(): void
+    {
+        $exception = self::catch(fn() => v::key('vegetable', v::named('Artichoke', v::stringType()))->assert(['vegetable' => 12]));
+
+        self::assertSame('Artichoke must be a string', $exception->getMessage());
+        self::assertSame('- Artichoke must be a string', $exception->getFullMessage());
+        self::assertSame(['vegetable' => 'Artichoke must be a string'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_a_nested_key_fails_validation(): void
+    {
+        $validator = v::key(
+            'vegetables',
+            v::named(
+                'Vegetables',
+                v::init()
+                    ->key('root', v::stringType())
+                    ->key('stems', v::stringType())
+                    ->keyExists('fruits'),
+            ),
+        );
+
+        $exception = self::catch(fn() => $validator->assert(['vegetables' => ['root' => 12, 'stems' => 12]]));
+
+        self::assertSame('`.vegetables.root` (<- Vegetables) must be a string', $exception->getMessage());
+        self::assertSame(
+            <<<'FULL_MESSAGE'
+            - Vegetables must pass all the rules
+              - `.vegetables.root` must be a string
+              - `.vegetables.stems` must be a string
+              - `.vegetables.fruits` must be present
+            FULL_MESSAGE,
+            $exception->getFullMessage(),
+        );
+        self::assertSame(
+            [
+                '__root__' => 'Vegetables must pass all the rules',
+                'root' => '`.vegetables.root` must be a string',
+                'stems' => '`.vegetables.stems` must be a string',
+                'fruits' => '`.vegetables.fruits` must be present',
+            ],
+            $exception->getMessages(),
+        );
+    }
+}

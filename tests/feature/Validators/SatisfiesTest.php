@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::satisfies('is_string')->assert([]),
-    fn(string $message) => expect($message)->toBe('`[]` must be valid'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::satisfies('is_string'))->assert('foo'),
-    fn(string $message) => expect($message)->toBe('"foo" must not be valid'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::satisfies('is_string')->assert(true),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `true` must be valid'),
-));
+final class SatisfiesTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_satisfies_is_invalid(): void
+    {
+        self::assertSame(
+            '`[]` must be valid',
+            self::catch(fn() => v::satisfies('is_string')->assert([]))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::satisfies('is_string'))->assert('foo'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "foo" must not be valid'),
-));
+    #[Test]
+    public function should_render_message_when_satisfies_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"foo" must not be valid',
+            self::catch(fn() => v::not(v::satisfies('is_string'))->assert('foo'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_satisfies_is_invalid(): void
+    {
+        self::assertSame(
+            '- `true` must be valid',
+            self::catch(fn() => v::satisfies('is_string')->assert(true))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_satisfies_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "foo" must not be valid',
+            self::catch(fn() => v::not(v::satisfies('is_string'))->assert('foo'))->getFullMessage(),
+        );
+    }
+}

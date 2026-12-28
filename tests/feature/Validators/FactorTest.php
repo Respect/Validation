@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::factor(3)->assert(2),
-    fn(string $message) => expect($message)->toBe('2 must be a factor of 3'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::factor(0))->assert(300),
-    fn(string $message) => expect($message)->toBe('300 must not be a factor of 0'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::factor(5)->assert(3),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- 3 must be a factor of 5'),
-));
+final class FactorTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_factor_is_invalid(): void
+    {
+        self::assertSame(
+            '2 must be a factor of 3',
+            self::catch(fn() => v::factor(3)->assert(2))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::factor(6))->assert(1),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- 1 must not be a factor of 6'),
-));
+    #[Test]
+    public function should_render_message_when_factor_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '300 must not be a factor of 0',
+            self::catch(fn() => v::not(v::factor(0))->assert(300))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_factor_is_invalid(): void
+    {
+        self::assertSame(
+            '- 3 must be a factor of 5',
+            self::catch(fn() => v::factor(5)->assert(3))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_factor_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- 1 must not be a factor of 6',
+            self::catch(fn() => v::not(v::factor(6))->assert(1))->getFullMessage(),
+        );
+    }
+}

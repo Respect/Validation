@@ -9,42 +9,83 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::xdigit()->assert('aaa%a'),
-    fn(string $message) => expect($message)->toBe('"aaa%a" must consist only of hexadecimal digits'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::xdigit(' ')->assert('bbb%b'),
-    fn(string $message) => expect($message)->toBe('"bbb%b" must consist only of hexadecimal digits or " "'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchMessage(
-    fn() => v::not(v::xdigit())->assert('ccccc'),
-    fn(string $message) => expect($message)->toBe('"ccccc" must not consist only of hexadecimal digits'),
-));
+final class XdigitTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_xdigit_is_invalid(): void
+    {
+        self::assertSame(
+            '"aaa%a" must consist only of hexadecimal digits',
+            self::catch(fn() => v::xdigit()->assert('aaa%a'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchMessage(
-    fn() => v::not(v::xdigit('% '))->assert('ddd%d'),
-    fn(string $message) => expect($message)->toBe('"ddd%d" must not consist only of hexadecimal digits or "% "'),
-));
+    #[Test]
+    public function should_render_message_when_xdigit_with_custom_alternative_is_invalid(): void
+    {
+        self::assertSame(
+            '"bbb%b" must consist only of hexadecimal digits or " "',
+            self::catch(fn() => v::xdigit(' ')->assert('bbb%b'))->getMessage(),
+        );
+    }
 
-test('Scenario #5', catchFullMessage(
-    fn() => v::xdigit()->assert('eee^e'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "eee^e" must consist only of hexadecimal digits'),
-));
+    #[Test]
+    public function should_render_message_when_xdigit_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"ccccc" must not consist only of hexadecimal digits',
+            self::catch(fn() => v::not(v::xdigit())->assert('ccccc'))->getMessage(),
+        );
+    }
 
-test('Scenario #6', catchFullMessage(
-    fn() => v::not(v::xdigit())->assert('fffff'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "fffff" must not consist only of hexadecimal digits'),
-));
+    #[Test]
+    public function should_render_message_when_xdigit_with_custom_alternative_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"ddd%d" must not consist only of hexadecimal digits or "% "',
+            self::catch(fn() => v::not(v::xdigit('% '))->assert('ddd%d'))->getMessage(),
+        );
+    }
 
-test('Scenario #7', catchFullMessage(
-    fn() => v::xdigit('* &%')->assert('000^0'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "000^0" must consist only of hexadecimal digits or "* &%"'),
-));
+    #[Test]
+    public function should_render_full_message_when_xdigit_is_invalid(): void
+    {
+        self::assertSame(
+            '- "eee^e" must consist only of hexadecimal digits',
+            self::catch(fn() => v::xdigit()->assert('eee^e'))->getFullMessage(),
+        );
+    }
 
-test('Scenario #8', catchFullMessage(
-    fn() => v::not(v::xdigit('^'))->assert('111^1'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "111^1" must not consist only of hexadecimal digits or "^"'),
-));
+    #[Test]
+    public function should_render_full_message_when_xdigit_with_custom_alternative_is_invalid(): void
+    {
+        self::assertSame(
+            '- "000^0" must consist only of hexadecimal digits or "* &%"',
+            self::catch(fn() => v::xdigit('* &%')->assert('000^0'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_xdigit_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "fffff" must not consist only of hexadecimal digits',
+            self::catch(fn() => v::not(v::xdigit())->assert('fffff'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_xdigit_with_custom_alternative_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "111^1" must not consist only of hexadecimal digits or "^"',
+            self::catch(fn() => v::not(v::xdigit('^'))->assert('111^1'))->getFullMessage(),
+        );
+    }
+}

@@ -9,12 +9,29 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::not(v::alwaysValid())->assert(true),
-    fn(string $message) => expect($message)->toBe('`true` must be invalid'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchFullMessage(
-    fn() => v::not(v::alwaysValid())->assert(true),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `true` must be invalid'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+
+final class AlwaysValidTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_always_valid_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '`true` must be invalid',
+            self::catch(fn() => v::not(v::alwaysValid())->assert(true))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_always_valid_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- `true` must be invalid',
+            self::catch(fn() => v::not(v::alwaysValid())->assert(true))->getFullMessage(),
+        );
+    }
+}

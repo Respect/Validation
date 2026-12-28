@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::unique()->assert([1, 2, 2, 3]),
-    fn(string $message) => expect($message)->toBe('`[1, 2, 2, 3]` must not contain duplicates'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::unique())->assert([1, 2, 3, 4]),
-    fn(string $message) => expect($message)->toBe('`[1, 2, 3, 4]` must contain duplicates'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::unique()->assert('test'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "test" must not contain duplicates'),
-));
+final class UniqueTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_unique_is_invalid(): void
+    {
+        self::assertSame(
+            '`[1, 2, 2, 3]` must not contain duplicates',
+            self::catch(fn() => v::unique()->assert([1, 2, 2, 3]))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::unique())->assert(['a', 'b', 'c']),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `["a", "b", "c"]` must contain duplicates'),
-));
+    #[Test]
+    public function should_render_message_when_unique_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '`[1, 2, 3, 4]` must contain duplicates',
+            self::catch(fn() => v::not(v::unique())->assert([1, 2, 3, 4]))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_unique_is_invalid(): void
+    {
+        self::assertSame(
+            '- "test" must not contain duplicates',
+            self::catch(fn() => v::unique()->assert('test'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_unique_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- `["a", "b", "c"]` must contain duplicates',
+            self::catch(fn() => v::not(v::unique())->assert(['a', 'b', 'c']))->getFullMessage(),
+        );
+    }
+}

@@ -9,22 +9,50 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::infinite()->assert(-9),
-    fn(string $message) => expect($message)->toBe('-9 must be an infinite number'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::infinite())->assert(INF),
-    fn(string $message) => expect($message)->toBe('`INF` must not be an infinite number'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+use stdClass;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::infinite()->assert(new stdClass()),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `stdClass {}` must be an infinite number'),
-));
+use const INF;
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::infinite())->assert(INF * -1),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `-INF` must not be an infinite number'),
-));
+final class InfiniteTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_infinite_is_invalid(): void
+    {
+        self::assertSame(
+            '-9 must be an infinite number',
+            self::catch(fn() => v::infinite()->assert(-9))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_message_when_infinite_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '`INF` must not be an infinite number',
+            self::catch(fn() => v::not(v::infinite())->assert(INF))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_infinite_is_invalid(): void
+    {
+        self::assertSame(
+            '- `stdClass {}` must be an infinite number',
+            self::catch(fn() => v::infinite()->assert(new stdClass()))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_infinite_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- `-INF` must not be an infinite number',
+            self::catch(fn() => v::not(v::infinite())->assert(INF * -1))->getFullMessage(),
+        );
+    }
+}

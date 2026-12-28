@@ -9,42 +9,83 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::ip()->assert('257.0.0.1'),
-    fn(string $message) => expect($message)->toBe('"257.0.0.1" must be an IP address'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::ip())->assert('127.0.0.1'),
-    fn(string $message) => expect($message)->toBe('"127.0.0.1" must not be an IP address'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchMessage(
-    fn() => v::ip('127.0.1.*')->assert('127.0.0.1'),
-    fn(string $message) => expect($message)->toBe('"127.0.0.1" must be an IP address in the 127.0.1.0-127.0.1.255 range'),
-));
+final class IpTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_ip_is_invalid(): void
+    {
+        self::assertSame(
+            '"257.0.0.1" must be an IP address',
+            self::catch(fn() => v::ip()->assert('257.0.0.1'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchMessage(
-    fn() => v::not(v::ip('127.0.1.*'))->assert('127.0.1.1'),
-    fn(string $message) => expect($message)->toBe('"127.0.1.1" must not be an IP address in the 127.0.1.0-127.0.1.255 range'),
-));
+    #[Test]
+    public function should_render_message_when_ip_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"127.0.0.1" must not be an IP address',
+            self::catch(fn() => v::not(v::ip())->assert('127.0.0.1'))->getMessage(),
+        );
+    }
 
-test('Scenario #5', catchFullMessage(
-    fn() => v::ip()->assert('257.0.0.1'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "257.0.0.1" must be an IP address'),
-));
+    #[Test]
+    public function should_render_message_when_ip_is_invalid_within_range(): void
+    {
+        self::assertSame(
+            '"127.0.0.1" must be an IP address in the 127.0.1.0-127.0.1.255 range',
+            self::catch(fn() => v::ip('127.0.1.*')->assert('127.0.0.1'))->getMessage(),
+        );
+    }
 
-test('Scenario #6', catchFullMessage(
-    fn() => v::not(v::ip())->assert('127.0.0.1'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "127.0.0.1" must not be an IP address'),
-));
+    #[Test]
+    public function should_render_message_when_ip_is_valid_on_negated_rule_within_range(): void
+    {
+        self::assertSame(
+            '"127.0.1.1" must not be an IP address in the 127.0.1.0-127.0.1.255 range',
+            self::catch(fn() => v::not(v::ip('127.0.1.*'))->assert('127.0.1.1'))->getMessage(),
+        );
+    }
 
-test('Scenario #7', catchFullMessage(
-    fn() => v::ip('127.0.1.*')->assert('127.0.0.1'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "127.0.0.1" must be an IP address in the 127.0.1.0-127.0.1.255 range'),
-));
+    #[Test]
+    public function should_render_full_message_when_ip_is_invalid(): void
+    {
+        self::assertSame(
+            '- "257.0.0.1" must be an IP address',
+            self::catch(fn() => v::ip()->assert('257.0.0.1'))->getFullMessage(),
+        );
+    }
 
-test('Scenario #8', catchFullMessage(
-    fn() => v::not(v::ip('127.0.1.*'))->assert('127.0.1.1'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "127.0.1.1" must not be an IP address in the 127.0.1.0-127.0.1.255 range'),
-));
+    #[Test]
+    public function should_render_full_message_when_ip_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "127.0.0.1" must not be an IP address',
+            self::catch(fn() => v::not(v::ip())->assert('127.0.0.1'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_ip_is_invalid_within_range(): void
+    {
+        self::assertSame(
+            '- "127.0.0.1" must be an IP address in the 127.0.1.0-127.0.1.255 range',
+            self::catch(fn() => v::ip('127.0.1.*')->assert('127.0.0.1'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_ip_is_valid_on_negated_rule_within_range(): void
+    {
+        self::assertSame(
+            '- "127.0.1.1" must not be an IP address in the 127.0.1.0-127.0.1.255 range',
+            self::catch(fn() => v::not(v::ip('127.0.1.*'))->assert('127.0.1.1'))->getFullMessage(),
+        );
+    }
+}

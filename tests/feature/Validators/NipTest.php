@@ -9,24 +9,47 @@
 
 declare(strict_types=1);
 
-require_once 'vendor/autoload.php';
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #1', catchMessage(
-    fn() => v::nip()->assert('1645865778'),
-    fn(string $message) => expect($message)->toBe('"1645865778" must be a Polish VAT identification number'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::nip())->assert('1645865777'),
-    fn(string $message) => expect($message)->toBe('"1645865777" must not be a Polish VAT identification number'),
-));
+final class NipTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_nip_is_invalid(): void
+    {
+        self::assertSame(
+            '"1645865778" must be a Polish VAT identification number',
+            self::catch(fn() => v::nip()->assert('1645865778'))->getMessage(),
+        );
+    }
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::nip()->assert('1645865778'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "1645865778" must be a Polish VAT identification number'),
-));
+    #[Test]
+    public function should_render_message_when_nip_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"1645865777" must not be a Polish VAT identification number',
+            self::catch(fn() => v::not(v::nip())->assert('1645865777'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::nip())->assert('1645865777'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "1645865777" must not be a Polish VAT identification number'),
-));
+    #[Test]
+    public function should_render_full_message_when_nip_is_invalid(): void
+    {
+        self::assertSame(
+            '- "1645865778" must be a Polish VAT identification number',
+            self::catch(fn() => v::nip()->assert('1645865778'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_nip_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "1645865777" must not be a Polish VAT identification number',
+            self::catch(fn() => v::not(v::nip())->assert('1645865777'))->getFullMessage(),
+        );
+    }
+}

@@ -9,18 +9,31 @@
 
 declare(strict_types=1);
 
-test('default template', catchAll(
-    fn() => v::spaced()->assert('word'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"word" must contain at least one whitespace')
-        ->and($fullMessage)->toBe('- "word" must contain at least one whitespace')
-        ->and($messages)->toBe(['spaced' => '"word" must contain at least one whitespace']),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('inverted template', catchAll(
-    fn() => v::not(v::spaced())->assert('two words'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"two words" must not contain whitespace')
-        ->and($fullMessage)->toBe('- "two words" must not contain whitespace')
-        ->and($messages)->toBe(['notSpaced' => '"two words" must not contain whitespace']),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+
+final class SpacedTest extends TestCase
+{
+    #[Test]
+    public function should_render_all_messages_with_default_template(): void
+    {
+        $exception = self::catch(fn() => v::spaced()->assert('word'));
+
+        self::assertSame('"word" must contain at least one whitespace', $exception->getMessage());
+        self::assertSame('- "word" must contain at least one whitespace', $exception->getFullMessage());
+        self::assertSame(['spaced' => '"word" must contain at least one whitespace'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_with_inverted_template(): void
+    {
+        $exception = self::catch(fn() => v::not(v::spaced())->assert('two words'));
+
+        self::assertSame('"two words" must not contain whitespace', $exception->getMessage());
+        self::assertSame('- "two words" must not contain whitespace', $exception->getFullMessage());
+        self::assertSame(['notSpaced' => '"two words" must not contain whitespace'], $exception->getMessages());
+    }
+}

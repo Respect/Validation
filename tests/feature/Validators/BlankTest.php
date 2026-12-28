@@ -9,18 +9,31 @@
 
 declare(strict_types=1);
 
-test('default template', catchAll(
-    fn() => v::blank()->assert(1),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('1 must be blank')
-        ->and($fullMessage)->toBe('- 1 must be blank')
-        ->and($messages)->toBe(['blank' => '1 must be blank']),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('inverted template', catchAll(
-    fn() => v::not(v::blank())->assert(null),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`null` must not be blank')
-        ->and($fullMessage)->toBe('- `null` must not be blank')
-        ->and($messages)->toBe(['notBlank' => '`null` must not be blank']),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+
+final class BlankTest extends TestCase
+{
+    #[Test]
+    public function should_render_all_messages_when_blank_is_invalid(): void
+    {
+        $exception = self::catch(fn() => v::blank()->assert(1));
+
+        self::assertSame('1 must be blank', $exception->getMessage());
+        self::assertSame('- 1 must be blank', $exception->getFullMessage());
+        self::assertSame(['blank' => '1 must be blank'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_blank_is_valid_on_negated_rule(): void
+    {
+        $exception = self::catch(fn() => v::not(v::blank())->assert(null));
+
+        self::assertSame('`null` must not be blank', $exception->getMessage());
+        self::assertSame('- `null` must not be blank', $exception->getFullMessage());
+        self::assertSame(['notBlank' => '`null` must not be blank'], $exception->getMessages());
+    }
+}

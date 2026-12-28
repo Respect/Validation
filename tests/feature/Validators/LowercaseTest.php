@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::lowercase()->assert('UPPERCASE'),
-    fn(string $message) => expect($message)->toBe('"UPPERCASE" must consist only of lowercase letters'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::lowercase())->assert('lowercase'),
-    fn(string $message) => expect($message)->toBe('"lowercase" must not consist only of lowercase letters'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::lowercase()->assert('UPPERCASE'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "UPPERCASE" must consist only of lowercase letters'),
-));
+final class LowercaseTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_lowercase_is_invalid(): void
+    {
+        self::assertSame(
+            '"UPPERCASE" must consist only of lowercase letters',
+            self::catch(fn() => v::lowercase()->assert('UPPERCASE'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::lowercase())->assert('lowercase'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "lowercase" must not consist only of lowercase letters'),
-));
+    #[Test]
+    public function should_render_message_when_lowercase_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"lowercase" must not consist only of lowercase letters',
+            self::catch(fn() => v::not(v::lowercase())->assert('lowercase'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_lowercase_is_invalid(): void
+    {
+        self::assertSame(
+            '- "UPPERCASE" must consist only of lowercase letters',
+            self::catch(fn() => v::lowercase()->assert('UPPERCASE'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_lowercase_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "lowercase" must not consist only of lowercase letters',
+            self::catch(fn() => v::not(v::lowercase())->assert('lowercase'))->getFullMessage(),
+        );
+    }
+}

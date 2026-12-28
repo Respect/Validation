@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::finite()->assert(''),
-    fn(string $message) => expect($message)->toBe('"" must be a finite number'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::finite())->assert(10),
-    fn(string $message) => expect($message)->toBe('10 must not be a finite number'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::finite()->assert([12]),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `[12]` must be a finite number'),
-));
+final class FiniteTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_finite_is_invalid(): void
+    {
+        self::assertSame(
+            '"" must be a finite number',
+            self::catch(fn() => v::finite()->assert(''))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::finite())->assert('123456'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "123456" must not be a finite number'),
-));
+    #[Test]
+    public function should_render_message_when_finite_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '10 must not be a finite number',
+            self::catch(fn() => v::not(v::finite())->assert(10))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_finite_is_invalid(): void
+    {
+        self::assertSame(
+            '- `[12]` must be a finite number',
+            self::catch(fn() => v::finite()->assert([12]))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_finite_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "123456" must not be a finite number',
+            self::catch(fn() => v::not(v::finite())->assert('123456'))->getFullMessage(),
+        );
+    }
+}

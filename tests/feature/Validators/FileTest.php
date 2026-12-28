@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::file()->assert('tests/fixtures/non-existent.sh'),
-    fn(string $message) => expect($message)->toBe('"tests/fixtures/non-existent.sh" must be an accessible existing file'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::file())->assert('tests/fixtures/valid-image.png'),
-    fn(string $message) => expect($message)->toBe('"tests/fixtures/valid-image.png" must not be an accessible existing file'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::file()->assert('tests/fixtures/non-existent.sh'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "tests/fixtures/non-existent.sh" must be an accessible existing file'),
-));
+final class FileTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_file_is_invalid(): void
+    {
+        self::assertSame(
+            '"tests/fixtures/non-existent.sh" must be an accessible existing file',
+            self::catch(fn() => v::file()->assert('tests/fixtures/non-existent.sh'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::file())->assert('tests/fixtures/valid-image.png'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "tests/fixtures/valid-image.png" must not be an accessible existing file'),
-));
+    #[Test]
+    public function should_render_message_when_file_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"tests/fixtures/valid-image.png" must not be an accessible existing file',
+            self::catch(fn() => v::not(v::file())->assert('tests/fixtures/valid-image.png'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_file_is_invalid(): void
+    {
+        self::assertSame(
+            '- "tests/fixtures/non-existent.sh" must be an accessible existing file',
+            self::catch(fn() => v::file()->assert('tests/fixtures/non-existent.sh'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_file_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "tests/fixtures/valid-image.png" must not be an accessible existing file',
+            self::catch(fn() => v::not(v::file())->assert('tests/fixtures/valid-image.png'))->getFullMessage(),
+        );
+    }
+}

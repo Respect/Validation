@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::charset('ASCII')->assert('açaí'),
-    fn(string $message) => expect($message)->toBe('"açaí" must consist only of characters from the "ASCII" character-set'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::charset('UTF-8'))->assert('açaí'),
-    fn(string $message) => expect($message)->toBe('"açaí" must not consist only of characters from the "UTF-8" character-set'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::charset('ASCII')->assert('açaí'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "açaí" must consist only of characters from the "ASCII" character-set'),
-));
+final class CharsetTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_charset_is_invalid(): void
+    {
+        self::assertSame(
+            '"açaí" must consist only of characters from the "ASCII" character-set',
+            self::catch(fn() => v::charset('ASCII')->assert('açaí'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::charset('UTF-8'))->assert('açaí'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "açaí" must not consist only of characters from the "UTF-8" character-set'),
-));
+    #[Test]
+    public function should_render_message_when_charset_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"açaí" must not consist only of characters from the "UTF-8" character-set',
+            self::catch(fn() => v::not(v::charset('UTF-8'))->assert('açaí'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_charset_is_invalid(): void
+    {
+        self::assertSame(
+            '- "açaí" must consist only of characters from the "ASCII" character-set',
+            self::catch(fn() => v::charset('ASCII')->assert('açaí'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_charset_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "açaí" must not consist only of characters from the "UTF-8" character-set',
+            self::catch(fn() => v::not(v::charset('UTF-8'))->assert('açaí'))->getFullMessage(),
+        );
+    }
+}

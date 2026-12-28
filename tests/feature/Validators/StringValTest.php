@@ -9,22 +9,48 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::stringVal()->assert([]),
-    fn(string $message) => expect($message)->toBe('`[]` must be a string'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::stringVal())->assert(true),
-    fn(string $message) => expect($message)->toBe('`true` must not be a string'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+use stdClass;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::stringVal()->assert(new stdClass()),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `stdClass {}` must be a string'),
-));
+final class StringValTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_string_val_is_invalid(): void
+    {
+        self::assertSame(
+            '`[]` must be a string',
+            self::catch(fn() => v::stringVal()->assert([]))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::stringVal())->assert(42),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- 42 must not be a string'),
-));
+    #[Test]
+    public function should_render_message_when_string_val_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '`true` must not be a string',
+            self::catch(fn() => v::not(v::stringVal())->assert(true))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_string_val_is_invalid(): void
+    {
+        self::assertSame(
+            '- `stdClass {}` must be a string',
+            self::catch(fn() => v::stringVal()->assert(new stdClass()))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_string_val_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- 42 must not be a string',
+            self::catch(fn() => v::not(v::stringVal())->assert(42))->getFullMessage(),
+        );
+    }
+}

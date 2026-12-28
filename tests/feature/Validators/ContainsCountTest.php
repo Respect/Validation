@@ -8,27 +8,56 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::containsCount('foo', 2)->assert('bar'),
-    fn(string $message) => expect($message)->toBe('"bar" must contain "foo" 2 time(s)'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::containsCount('foo', 2))->assert('foo bar foo'),
-    fn(string $message) => expect($message)->toBe('"foo bar foo" must not contain "foo" 2 time(s)'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::containsCount('foo', 2)->assert(['foo']),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `["foo"]` must contain "foo" 2 time(s)'),
-));
+final class ContainsCountTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_contains_count_is_invalid(): void
+    {
+        self::assertSame(
+            '"bar" must contain "foo" 2 time(s)',
+            self::catch(fn() => v::containsCount('foo', 2)->assert('bar'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::containsCount('foo', 1))->assert(['foo', 'bar']),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `["foo", "bar"]` must not contain "foo" only once'),
-));
+    #[Test]
+    public function should_render_message_when_contains_count_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"foo bar foo" must not contain "foo" 2 time(s)',
+            self::catch(fn() => v::not(v::containsCount('foo', 2))->assert('foo bar foo'))->getMessage(),
+        );
+    }
 
-test('Scenario #5', catchFullMessage(
-    fn() => v::containsCount('foo', 1)->assert(['foo', 'foo']),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `["foo", "foo"]` must contain "foo" only once'),
-));
+    #[Test]
+    public function should_render_full_message_when_contains_count_is_invalid(): void
+    {
+        self::assertSame(
+            '- `["foo"]` must contain "foo" 2 time(s)',
+            self::catch(fn() => v::containsCount('foo', 2)->assert(['foo']))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_contains_count_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- `["foo", "bar"]` must not contain "foo" only once',
+            self::catch(fn() => v::not(v::containsCount('foo', 1))->assert(['foo', 'bar']))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_contains_count_is_invalid_with_a_single_occurrence(): void
+    {
+        self::assertSame(
+            '- `["foo", "foo"]` must contain "foo" only once',
+            self::catch(fn() => v::containsCount('foo', 1)->assert(['foo', 'foo']))->getFullMessage(),
+        );
+    }
+}

@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::domain()->assert('batman'),
-    fn(string $message) => expect($message)->toBe('"batman" must be an internet domain'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::domain())->assert('r--w.com'),
-    fn(string $message) => expect($message)->toBe('"r--w.com" must not be an internet domain'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::domain()->assert('p-éz-.kk'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "p-éz-.kk" must be an internet domain'),
-));
+final class DomainTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_domain_is_invalid(): void
+    {
+        self::assertSame(
+            '"batman" must be an internet domain',
+            self::catch(fn() => v::domain()->assert('batman'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::domain())->assert('github.com'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "github.com" must not be an internet domain'),
-));
+    #[Test]
+    public function should_render_message_when_domain_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"r--w.com" must not be an internet domain',
+            self::catch(fn() => v::not(v::domain())->assert('r--w.com'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_domain_is_invalid(): void
+    {
+        self::assertSame(
+            '- "p-éz-.kk" must be an internet domain',
+            self::catch(fn() => v::domain()->assert('p-éz-.kk'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_domain_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "github.com" must not be an internet domain',
+            self::catch(fn() => v::not(v::domain())->assert('github.com'))->getFullMessage(),
+        );
+    }
+}

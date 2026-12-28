@@ -9,22 +9,49 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::resourceType()->assert('test'),
-    fn(string $message) => expect($message)->toBe('"test" must be an internal resource'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::resourceType())->assert(tmpfile()),
-    fn(string $message) => expect($message)->toBe('`resource <stream>` must not be an internal resource'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::resourceType()->assert([]),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `[]` must be an internal resource'),
-));
+use function tmpfile;
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::resourceType())->assert(tmpfile()),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `resource <stream>` must not be an internal resource'),
-));
+final class ResourceTypeTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_resource_type_is_invalid(): void
+    {
+        self::assertSame(
+            '"test" must be an internal resource',
+            self::catch(fn() => v::resourceType()->assert('test'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_message_when_resource_type_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '`resource <stream>` must not be an internal resource',
+            self::catch(fn() => v::not(v::resourceType())->assert(tmpfile()))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_resource_type_is_invalid(): void
+    {
+        self::assertSame(
+            '- `[]` must be an internal resource',
+            self::catch(fn() => v::resourceType()->assert([]))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_resource_type_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- `resource <stream>` must not be an internal resource',
+            self::catch(fn() => v::not(v::resourceType())->assert(tmpfile()))->getFullMessage(),
+        );
+    }
+}

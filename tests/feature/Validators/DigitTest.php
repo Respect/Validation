@@ -9,42 +9,83 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::digit()->assert('abc'),
-    fn(string $message) => expect($message)->toBe('"abc" must consist only of digits (0-9)'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::digit('-')->assert('a-b'),
-    fn(string $message) => expect($message)->toBe('"a-b" must consist only of digits (0-9) or "-"'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchMessage(
-    fn() => v::not(v::digit())->assert('123'),
-    fn(string $message) => expect($message)->toBe('"123" must not consist only of digits (0-9)'),
-));
+final class DigitTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_digit_is_invalid(): void
+    {
+        self::assertSame(
+            '"abc" must consist only of digits (0-9)',
+            self::catch(fn() => v::digit()->assert('abc'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchMessage(
-    fn() => v::not(v::digit('-'))->assert('1-3'),
-    fn(string $message) => expect($message)->toBe('"1-3" must not consist only of digits (0-9) or "-"'),
-));
+    #[Test]
+    public function should_render_message_when_digit_is_invalid_with_extra_characters(): void
+    {
+        self::assertSame(
+            '"a-b" must consist only of digits (0-9) or "-"',
+            self::catch(fn() => v::digit('-')->assert('a-b'))->getMessage(),
+        );
+    }
 
-test('Scenario #5', catchFullMessage(
-    fn() => v::digit()->assert('abc'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "abc" must consist only of digits (0-9)'),
-));
+    #[Test]
+    public function should_render_message_when_digit_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"123" must not consist only of digits (0-9)',
+            self::catch(fn() => v::not(v::digit())->assert('123'))->getMessage(),
+        );
+    }
 
-test('Scenario #6', catchFullMessage(
-    fn() => v::digit('-')->assert('a-b'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "a-b" must consist only of digits (0-9) or "-"'),
-));
+    #[Test]
+    public function should_render_message_when_digit_is_valid_on_negated_rule_with_extra_characters(): void
+    {
+        self::assertSame(
+            '"1-3" must not consist only of digits (0-9) or "-"',
+            self::catch(fn() => v::not(v::digit('-'))->assert('1-3'))->getMessage(),
+        );
+    }
 
-test('Scenario #7', catchFullMessage(
-    fn() => v::not(v::digit())->assert('123'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "123" must not consist only of digits (0-9)'),
-));
+    #[Test]
+    public function should_render_full_message_when_digit_is_invalid(): void
+    {
+        self::assertSame(
+            '- "abc" must consist only of digits (0-9)',
+            self::catch(fn() => v::digit()->assert('abc'))->getFullMessage(),
+        );
+    }
 
-test('Scenario #8', catchFullMessage(
-    fn() => v::not(v::digit('-'))->assert('1-3'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "1-3" must not consist only of digits (0-9) or "-"'),
-));
+    #[Test]
+    public function should_render_full_message_when_digit_is_invalid_with_extra_characters(): void
+    {
+        self::assertSame(
+            '- "a-b" must consist only of digits (0-9) or "-"',
+            self::catch(fn() => v::digit('-')->assert('a-b'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_digit_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "123" must not consist only of digits (0-9)',
+            self::catch(fn() => v::not(v::digit())->assert('123'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_digit_is_valid_on_negated_rule_with_extra_characters(): void
+    {
+        self::assertSame(
+            '- "1-3" must not consist only of digits (0-9) or "-"',
+            self::catch(fn() => v::not(v::digit('-'))->assert('1-3'))->getFullMessage(),
+        );
+    }
+}

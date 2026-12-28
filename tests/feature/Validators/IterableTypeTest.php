@@ -9,34 +9,51 @@
 
 declare(strict_types=1);
 
-test('Default', catchAll(
-    fn() => v::iterableType()->assert(null),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`null` must be iterable')
-        ->and($fullMessage)->toBe('- `null` must be iterable')
-        ->and($messages)->toBe(['iterableType' => '`null` must be iterable']),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Inverted', catchAll(
-    fn() => v::not(v::iterableType())->assert([1, 2, 3]),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`[1, 2, 3]` must not iterable')
-        ->and($fullMessage)->toBe('- `[1, 2, 3]` must not iterable')
-        ->and($messages)->toBe(['notIterableType' => '`[1, 2, 3]` must not iterable']),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('With template', catchAll(
-    fn() => v::iterableType()->assert(null, 'Not an iterable at all'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Not an iterable at all')
-        ->and($fullMessage)->toBe('- Not an iterable at all')
-        ->and($messages)->toBe(['iterableType' => 'Not an iterable at all']),
-));
+final class IterableTypeTest extends TestCase
+{
+    #[Test]
+    public function should_render_all_messages_when_iterable_type_is_invalid(): void
+    {
+        $exception = self::catch(fn() => v::iterableType()->assert(null));
 
-test('With name', catchAll(
-    fn() => v::named('Options', v::iterableType())->assert(null),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Options must be iterable')
-        ->and($fullMessage)->toBe('- Options must be iterable')
-        ->and($messages)->toBe(['iterableType' => 'Options must be iterable']),
-));
+        self::assertSame('`null` must be iterable', $exception->getMessage());
+        self::assertSame('- `null` must be iterable', $exception->getFullMessage());
+        self::assertSame(['iterableType' => '`null` must be iterable'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_iterable_type_is_valid_on_negated_rule(): void
+    {
+        $exception = self::catch(fn() => v::not(v::iterableType())->assert([1, 2, 3]));
+
+        self::assertSame('`[1, 2, 3]` must not iterable', $exception->getMessage());
+        self::assertSame('- `[1, 2, 3]` must not iterable', $exception->getFullMessage());
+        self::assertSame(['notIterableType' => '`[1, 2, 3]` must not iterable'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_iterable_type_is_invalid_with_template(): void
+    {
+        $exception = self::catch(fn() => v::iterableType()->assert(null, 'Not an iterable at all'));
+
+        self::assertSame('Not an iterable at all', $exception->getMessage());
+        self::assertSame('- Not an iterable at all', $exception->getFullMessage());
+        self::assertSame(['iterableType' => 'Not an iterable at all'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_iterable_type_is_invalid_with_name(): void
+    {
+        $exception = self::catch(fn() => v::named('Options', v::iterableType())->assert(null));
+
+        self::assertSame('Options must be iterable', $exception->getMessage());
+        self::assertSame('- Options must be iterable', $exception->getFullMessage());
+        self::assertSame(['iterableType' => 'Options must be iterable'], $exception->getMessages());
+    }
+}

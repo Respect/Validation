@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::luhn()->assert('2222400041240021'),
-    fn(string $message) => expect($message)->toBe('"2222400041240021" must be a Luhn number'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::luhn())->assert('2223000048400011'),
-    fn(string $message) => expect($message)->toBe('"2223000048400011" must not be a Luhn number'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::luhn()->assert('340316193809334'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "340316193809334" must be a Luhn number'),
-));
+final class LuhnTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_luhn_is_invalid(): void
+    {
+        self::assertSame(
+            '"2222400041240021" must be a Luhn number',
+            self::catch(fn() => v::luhn()->assert('2222400041240021'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::luhn())->assert('6011000990139424'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "6011000990139424" must not be a Luhn number'),
-));
+    #[Test]
+    public function should_render_message_when_luhn_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"2223000048400011" must not be a Luhn number',
+            self::catch(fn() => v::not(v::luhn())->assert('2223000048400011'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_luhn_is_invalid(): void
+    {
+        self::assertSame(
+            '- "340316193809334" must be a Luhn number',
+            self::catch(fn() => v::luhn()->assert('340316193809334'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_luhn_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "6011000990139424" must not be a Luhn number',
+            self::catch(fn() => v::not(v::luhn())->assert('6011000990139424'))->getFullMessage(),
+        );
+    }
+}

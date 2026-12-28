@@ -9,22 +9,48 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::json()->assert(false),
-    fn(string $message) => expect($message)->toBe('`false` must be a JSON string'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::json())->assert('{"foo": "bar", "number":1}'),
-    fn(string $message) => expect($message)->toBe('"{\\"foo\\": \\"bar\\", \\"number\\":1}" must not be a JSON string'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+use stdClass;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::json()->assert(new stdClass()),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `stdClass {}` must be a JSON string'),
-));
+final class JsonTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_json_is_invalid(): void
+    {
+        self::assertSame(
+            '`false` must be a JSON string',
+            self::catch(fn() => v::json()->assert(false))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::json())->assert('{}'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "{}" must not be a JSON string'),
-));
+    #[Test]
+    public function should_render_message_when_json_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"{\"foo\": \"bar\", \"number\":1}" must not be a JSON string',
+            self::catch(fn() => v::not(v::json())->assert('{"foo": "bar", "number":1}'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_json_is_invalid(): void
+    {
+        self::assertSame(
+            '- `stdClass {}` must be a JSON string',
+            self::catch(fn() => v::json()->assert(new stdClass()))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_json_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "{}" must not be a JSON string',
+            self::catch(fn() => v::not(v::json())->assert('{}'))->getFullMessage(),
+        );
+    }
+}

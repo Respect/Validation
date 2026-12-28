@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::hexRgbColor()->assert('invalid'),
-    fn(string $message) => expect($message)->toBe('"invalid" must be a hex RGB color'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::hexRgbColor())->assert('#808080'),
-    fn(string $message) => expect($message)->toBe('"#808080" must not be a hex RGB color'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::hexRgbColor()->assert('invalid'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "invalid" must be a hex RGB color'),
-));
+final class HexRgbColorTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_hex_rgb_color_is_invalid(): void
+    {
+        self::assertSame(
+            '"invalid" must be a hex RGB color',
+            self::catch(fn() => v::hexRgbColor()->assert('invalid'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::hexRgbColor())->assert('#808080'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "#808080" must not be a hex RGB color'),
-));
+    #[Test]
+    public function should_render_message_when_hex_rgb_color_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"#808080" must not be a hex RGB color',
+            self::catch(fn() => v::not(v::hexRgbColor())->assert('#808080'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_hex_rgb_color_is_invalid(): void
+    {
+        self::assertSame(
+            '- "invalid" must be a hex RGB color',
+            self::catch(fn() => v::hexRgbColor()->assert('invalid'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_hex_rgb_color_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "#808080" must not be a hex RGB color',
+            self::catch(fn() => v::not(v::hexRgbColor())->assert('#808080'))->getFullMessage(),
+        );
+    }
+}

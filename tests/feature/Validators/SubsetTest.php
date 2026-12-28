@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::subset([1, 2])->assert([1, 2, 3]),
-    fn(string $message) => expect($message)->toBe('`[1, 2, 3]` must be subset of `[1, 2]`'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::subset([1, 2, 3]))->assert([1, 2]),
-    fn(string $message) => expect($message)->toBe('`[1, 2]` must not be subset of `[1, 2, 3]`'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::subset(['A', 'B'])->assert(['B', 'C']),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `["B", "C"]` must be subset of `["A", "B"]`'),
-));
+final class SubsetTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_subset_is_invalid(): void
+    {
+        self::assertSame(
+            '`[1, 2, 3]` must be subset of `[1, 2]`',
+            self::catch(fn() => v::subset([1, 2])->assert([1, 2, 3]))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::subset(['A']))->assert(['A']),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `["A"]` must not be subset of `["A"]`'),
-));
+    #[Test]
+    public function should_render_message_when_subset_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '`[1, 2]` must not be subset of `[1, 2, 3]`',
+            self::catch(fn() => v::not(v::subset([1, 2, 3]))->assert([1, 2]))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_subset_is_invalid(): void
+    {
+        self::assertSame(
+            '- `["B", "C"]` must be subset of `["A", "B"]`',
+            self::catch(fn() => v::subset(['A', 'B'])->assert(['B', 'C']))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_subset_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- `["A"]` must not be subset of `["A"]`',
+            self::catch(fn() => v::not(v::subset(['A']))->assert(['A']))->getFullMessage(),
+        );
+    }
+}

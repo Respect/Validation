@@ -9,18 +9,49 @@
 
 declare(strict_types=1);
 
-test('default template', catchAll(
-    fn() => v::emoji()->assert('☎︎'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"☎︎" must be an emoji')
-        ->and($fullMessage)->toBe('- "☎︎" must be an emoji')
-        ->and($messages)->toBe(['emoji' => '"☎︎" must be an emoji']),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('inverted template', catchAll(
-    fn() => v::not(v::emoji())->assert('🐼'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"🐼" must not be an emoji')
-        ->and($fullMessage)->toBe('- "🐼" must not be an emoji')
-        ->and($messages)->toBe(['notEmoji' => '"🐼" must not be an emoji']),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+
+final class EmojiTest extends TestCase
+{
+    #[Test]
+    public function should_render_all_messages_when_emoji_is_invalid(): void
+    {
+        $exception = self::catch(fn() => v::emoji()->assert('☎︎'));
+
+        self::assertSame(
+            '"☎︎" must be an emoji',
+            $exception->getMessage(),
+        );
+        self::assertSame(
+            '- "☎︎" must be an emoji',
+            $exception->getFullMessage(),
+        );
+        self::assertSame(
+            ['emoji' => '"☎︎" must be an emoji'],
+            $exception->getMessages(),
+        );
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_emoji_is_valid_on_negated_rule(): void
+    {
+        $exception = self::catch(fn() => v::not(v::emoji())->assert('🐼'));
+
+        self::assertSame(
+            '"🐼" must not be an emoji',
+            $exception->getMessage(),
+        );
+        self::assertSame(
+            '- "🐼" must not be an emoji',
+            $exception->getFullMessage(),
+        );
+        self::assertSame(
+            ['notEmoji' => '"🐼" must not be an emoji'],
+            $exception->getMessages(),
+        );
+    }
+}

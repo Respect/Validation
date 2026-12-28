@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::stringType()->assert(42),
-    fn(string $message) => expect($message)->toBe('42 must be a string'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::stringType())->assert('foo'),
-    fn(string $message) => expect($message)->toBe('"foo" must not be a string'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::stringType()->assert(true),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `true` must be a string'),
-));
+final class StringTypeTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_string_type_is_invalid(): void
+    {
+        self::assertSame(
+            '42 must be a string',
+            self::catch(fn() => v::stringType()->assert(42))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::stringType())->assert('bar'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "bar" must not be a string'),
-));
+    #[Test]
+    public function should_render_message_when_string_type_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"foo" must not be a string',
+            self::catch(fn() => v::not(v::stringType())->assert('foo'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_string_type_is_invalid(): void
+    {
+        self::assertSame(
+            '- `true` must be a string',
+            self::catch(fn() => v::stringType()->assert(true))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_string_type_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "bar" must not be a string',
+            self::catch(fn() => v::not(v::stringType())->assert('bar'))->getFullMessage(),
+        );
+    }
+}

@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::nullType()->assert(''),
-    fn(string $message) => expect($message)->toBe('"" must be null'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::nullType())->assert(null),
-    fn(string $message) => expect($message)->toBe('`null` must not be null'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::nullType()->assert(false),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `false` must be null'),
-));
+final class NullTypeTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_null_type_is_invalid(): void
+    {
+        self::assertSame(
+            '"" must be null',
+            self::catch(fn() => v::nullType()->assert(''))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::nullType())->assert(null),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `null` must not be null'),
-));
+    #[Test]
+    public function should_render_message_when_null_type_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '`null` must not be null',
+            self::catch(fn() => v::not(v::nullType())->assert(null))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_null_type_is_invalid(): void
+    {
+        self::assertSame(
+            '- `false` must be null',
+            self::catch(fn() => v::nullType()->assert(false))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_null_type_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- `null` must not be null',
+            self::catch(fn() => v::not(v::nullType())->assert(null))->getFullMessage(),
+        );
+    }
+}

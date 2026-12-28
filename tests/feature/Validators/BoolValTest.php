@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::boolVal()->assert('ok'),
-    fn(string $message) => expect($message)->toBe('"ok" must be a boolean'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::boolVal())->assert('yes'),
-    fn(string $message) => expect($message)->toBe('"yes" must not be a boolean'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::boolVal()->assert('yep'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "yep" must be a boolean'),
-));
+final class BoolValTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_bool_val_is_invalid(): void
+    {
+        self::assertSame(
+            '"ok" must be a boolean',
+            self::catch(fn() => v::boolVal()->assert('ok'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::boolVal())->assert('on'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "on" must not be a boolean'),
-));
+    #[Test]
+    public function should_render_message_when_bool_val_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"yes" must not be a boolean',
+            self::catch(fn() => v::not(v::boolVal())->assert('yes'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_bool_val_is_invalid(): void
+    {
+        self::assertSame(
+            '- "yep" must be a boolean',
+            self::catch(fn() => v::boolVal()->assert('yep'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_bool_val_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "on" must not be a boolean',
+            self::catch(fn() => v::not(v::boolVal())->assert('on'))->getFullMessage(),
+        );
+    }
+}

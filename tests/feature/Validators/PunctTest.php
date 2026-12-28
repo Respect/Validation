@@ -9,42 +9,83 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::punct()->assert('a'),
-    fn(string $message) => expect($message)->toBe('"a" must consist only of punctuation characters'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::punct('c')->assert('b'),
-    fn(string $message) => expect($message)->toBe('"b" must consist only of punctuation characters or "c"'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchMessage(
-    fn() => v::not(v::punct())->assert('.'),
-    fn(string $message) => expect($message)->toBe('"." must not consist only of punctuation characters'),
-));
+final class PunctTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_punct_is_invalid(): void
+    {
+        self::assertSame(
+            '"a" must consist only of punctuation characters',
+            self::catch(fn() => v::punct()->assert('a'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchMessage(
-    fn() => v::not(v::punct('d'))->assert('?'),
-    fn(string $message) => expect($message)->toBe('"?" must not consist only of punctuation characters or "d"'),
-));
+    #[Test]
+    public function should_render_message_when_punct_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"." must not consist only of punctuation characters',
+            self::catch(fn() => v::not(v::punct())->assert('.'))->getMessage(),
+        );
+    }
 
-test('Scenario #5', catchFullMessage(
-    fn() => v::punct()->assert('e'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "e" must consist only of punctuation characters'),
-));
+    #[Test]
+    public function should_render_message_when_punct_is_invalid_with_extra_characters(): void
+    {
+        self::assertSame(
+            '"b" must consist only of punctuation characters or "c"',
+            self::catch(fn() => v::punct('c')->assert('b'))->getMessage(),
+        );
+    }
 
-test('Scenario #6', catchFullMessage(
-    fn() => v::punct('f')->assert('g'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "g" must consist only of punctuation characters or "f"'),
-));
+    #[Test]
+    public function should_render_message_when_punct_is_valid_on_negated_rule_with_extra_characters(): void
+    {
+        self::assertSame(
+            '"?" must not consist only of punctuation characters or "d"',
+            self::catch(fn() => v::not(v::punct('d'))->assert('?'))->getMessage(),
+        );
+    }
 
-test('Scenario #7', catchFullMessage(
-    fn() => v::not(v::punct())->assert('!'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "!" must not consist only of punctuation characters'),
-));
+    #[Test]
+    public function should_render_full_message_when_punct_is_invalid(): void
+    {
+        self::assertSame(
+            '- "e" must consist only of punctuation characters',
+            self::catch(fn() => v::punct()->assert('e'))->getFullMessage(),
+        );
+    }
 
-test('Scenario #8', catchFullMessage(
-    fn() => v::not(v::punct('h'))->assert(';'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- ";" must not consist only of punctuation characters or "h"'),
-));
+    #[Test]
+    public function should_render_full_message_when_punct_is_invalid_with_extra_characters(): void
+    {
+        self::assertSame(
+            '- "g" must consist only of punctuation characters or "f"',
+            self::catch(fn() => v::punct('f')->assert('g'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_punct_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "!" must not consist only of punctuation characters',
+            self::catch(fn() => v::not(v::punct())->assert('!'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_punct_is_valid_on_negated_rule_with_extra_characters(): void
+    {
+        self::assertSame(
+            '- ";" must not consist only of punctuation characters or "h"',
+            self::catch(fn() => v::not(v::punct('h'))->assert(';'))->getFullMessage(),
+        );
+    }
+}

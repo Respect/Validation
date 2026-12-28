@@ -9,22 +9,48 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::regex('/^w+$/')->assert('w poiur'),
-    fn(string $message) => expect($message)->toBe('"w poiur" must match the `/^w+$/` pattern'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::regex('/^[a-z]+$/'))->assert('wpoiur'),
-    fn(string $message) => expect($message)->toBe('"wpoiur" must not match the `/^[a-z]+$/` pattern'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+use stdClass;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::regex('/^w+$/')->assert(new stdClass()),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `stdClass {}` must match the `/^w+$/` pattern'),
-));
+final class RegexTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_regex_is_invalid(): void
+    {
+        self::assertSame(
+            '"w poiur" must match the `/^w+$/` pattern',
+            self::catch(fn() => v::regex('/^w+$/')->assert('w poiur'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::regex('/^[a-z]+$/i'))->assert('wPoiur'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "wPoiur" must not match the `/^[a-z]+$/i` pattern'),
-));
+    #[Test]
+    public function should_render_message_when_regex_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"wpoiur" must not match the `/^[a-z]+$/` pattern',
+            self::catch(fn() => v::not(v::regex('/^[a-z]+$/'))->assert('wpoiur'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_regex_is_invalid(): void
+    {
+        self::assertSame(
+            '- `stdClass {}` must match the `/^w+$/` pattern',
+            self::catch(fn() => v::regex('/^w+$/')->assert(new stdClass()))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_regex_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "wPoiur" must not match the `/^[a-z]+$/i` pattern',
+            self::catch(fn() => v::not(v::regex('/^[a-z]+$/i'))->assert('wPoiur'))->getFullMessage(),
+        );
+    }
+}

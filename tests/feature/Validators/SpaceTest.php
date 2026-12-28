@@ -9,42 +9,83 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::space()->assert('ab'),
-    fn(string $message) => expect($message)->toBe('"ab" must consist only of space characters'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::space('c')->assert('cd'),
-    fn(string $message) => expect($message)->toBe('"cd" must consist only of space characters or "c"'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchMessage(
-    fn() => v::not(v::space())->assert("\t"),
-    fn(string $message) => expect($message)->toBe('"\\t" must not consist only of space characters'),
-));
+final class SpaceTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_space_is_invalid(): void
+    {
+        self::assertSame(
+            '"ab" must consist only of space characters',
+            self::catch(fn() => v::space()->assert('ab'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchMessage(
-    fn() => v::not(v::space('def'))->assert("\r"),
-    fn(string $message) => expect($message)->toBe('"\\r" must not consist only of space characters or "def"'),
-));
+    #[Test]
+    public function should_render_message_when_space_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"\\t" must not consist only of space characters',
+            self::catch(fn() => v::not(v::space())->assert("\t"))->getMessage(),
+        );
+    }
 
-test('Scenario #5', catchFullMessage(
-    fn() => v::space()->assert('ef'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "ef" must consist only of space characters'),
-));
+    #[Test]
+    public function should_render_message_when_space_is_invalid_with_extra_characters(): void
+    {
+        self::assertSame(
+            '"cd" must consist only of space characters or "c"',
+            self::catch(fn() => v::space('c')->assert('cd'))->getMessage(),
+        );
+    }
 
-test('Scenario #6', catchFullMessage(
-    fn() => v::space('e')->assert('gh'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "gh" must consist only of space characters or "e"'),
-));
+    #[Test]
+    public function should_render_message_when_space_is_valid_on_negated_rule_with_extra_characters(): void
+    {
+        self::assertSame(
+            '"\\r" must not consist only of space characters or "def"',
+            self::catch(fn() => v::not(v::space('def'))->assert("\r"))->getMessage(),
+        );
+    }
 
-test('Scenario #7', catchFullMessage(
-    fn() => v::not(v::space())->assert("\n"),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "\\n" must not consist only of space characters'),
-));
+    #[Test]
+    public function should_render_full_message_when_space_is_invalid(): void
+    {
+        self::assertSame(
+            '- "ef" must consist only of space characters',
+            self::catch(fn() => v::space()->assert('ef'))->getFullMessage(),
+        );
+    }
 
-test('Scenario #8', catchFullMessage(
-    fn() => v::not(v::space('yk'))->assert(' k'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- " k" must not consist only of space characters or "yk"'),
-));
+    #[Test]
+    public function should_render_full_message_when_space_is_invalid_with_extra_characters(): void
+    {
+        self::assertSame(
+            '- "gh" must consist only of space characters or "e"',
+            self::catch(fn() => v::space('e')->assert('gh'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_space_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "\\n" must not consist only of space characters',
+            self::catch(fn() => v::not(v::space())->assert("\n"))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_space_is_valid_on_negated_rule_with_extra_characters(): void
+    {
+        self::assertSame(
+            '- " k" must not consist only of space characters or "yk"',
+            self::catch(fn() => v::not(v::space('yk'))->assert(' k'))->getFullMessage(),
+        );
+    }
+}

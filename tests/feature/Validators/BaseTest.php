@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::base(61)->assert('Z01xSsg5675hic20dj'),
-    fn(string $message) => expect($message)->toBe('"Z01xSsg5675hic20dj" must be a number in base 61'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchFullMessage(
-    fn() => v::base(2)->assert(''),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "" must be a number in base 2'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchMessage(
-    fn() => v::not(v::base(2))->assert('011010001'),
-    fn(string $message) => expect($message)->toBe('"011010001" must not be a number in base 2'),
-));
+final class BaseTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_base_is_invalid(): void
+    {
+        self::assertSame(
+            '"Z01xSsg5675hic20dj" must be a number in base 61',
+            self::catch(fn() => v::base(61)->assert('Z01xSsg5675hic20dj'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::base(2))->assert('011010001'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "011010001" must not be a number in base 2'),
-));
+    #[Test]
+    public function should_render_full_message_when_base_is_invalid(): void
+    {
+        self::assertSame(
+            '- "" must be a number in base 2',
+            self::catch(fn() => v::base(2)->assert(''))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_message_when_base_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"011010001" must not be a number in base 2',
+            self::catch(fn() => v::not(v::base(2))->assert('011010001'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_base_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "011010001" must not be a number in base 2',
+            self::catch(fn() => v::not(v::base(2))->assert('011010001'))->getFullMessage(),
+        );
+    }
+}

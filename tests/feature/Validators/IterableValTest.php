@@ -9,22 +9,48 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::iterableVal()->assert(3),
-    fn(string $message) => expect($message)->toBe('3 must be iterable'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::iterableVal())->assert([2, 3]),
-    fn(string $message) => expect($message)->toBe('`[2, 3]` must not be iterable'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+use stdClass;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::iterableVal()->assert('String'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "String" must be iterable'),
-));
+final class IterableValTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_iterable_val_is_invalid(): void
+    {
+        self::assertSame(
+            '3 must be iterable',
+            self::catch(fn() => v::iterableVal()->assert(3))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::iterableVal())->assert(new stdClass()),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `stdClass {}` must not be iterable'),
-));
+    #[Test]
+    public function should_render_message_when_iterable_val_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '`[2, 3]` must not be iterable',
+            self::catch(fn() => v::not(v::iterableVal())->assert([2, 3]))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_iterable_val_is_invalid(): void
+    {
+        self::assertSame(
+            '- "String" must be iterable',
+            self::catch(fn() => v::iterableVal()->assert('String'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_iterable_val_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- `stdClass {}` must not be iterable',
+            self::catch(fn() => v::not(v::iterableVal())->assert(new stdClass()))->getFullMessage(),
+        );
+    }
+}

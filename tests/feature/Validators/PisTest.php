@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::pis()->assert('this thing'),
-    fn(string $message) => expect($message)->toBe('"this thing" must be a PIS number'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::pis())->assert('120.6671.406-4'),
-    fn(string $message) => expect($message)->toBe('"120.6671.406-4" must not be a PIS number'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::pis()->assert('your mother'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "your mother" must be a PIS number'),
-));
+final class PisTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_pis_is_invalid(): void
+    {
+        self::assertSame(
+            '"this thing" must be a PIS number',
+            self::catch(fn() => v::pis()->assert('this thing'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::pis())->assert('120.9378.174-5'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "120.9378.174-5" must not be a PIS number'),
-));
+    #[Test]
+    public function should_render_message_when_pis_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"120.6671.406-4" must not be a PIS number',
+            self::catch(fn() => v::not(v::pis())->assert('120.6671.406-4'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_pis_is_invalid(): void
+    {
+        self::assertSame(
+            '- "your mother" must be a PIS number',
+            self::catch(fn() => v::pis()->assert('your mother'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_pis_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "120.9378.174-5" must not be a PIS number',
+            self::catch(fn() => v::not(v::pis())->assert('120.9378.174-5'))->getFullMessage(),
+        );
+    }
+}

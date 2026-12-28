@@ -8,26 +8,41 @@
 
 declare(strict_types=1);
 
-test('Given condition matches, then fails', catchAll(
-    fn() => v::given(v::intVal(), v::positive())->assert(-1),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('-1 must be a positive number')
-        ->and($fullMessage)->toBe('- -1 must be a positive number')
-        ->and($messages)->toBe(['positive' => '-1 must be a positive number']),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Given condition matches, then fails, using single template', catchAll(
-    fn() => v::given(v::intVal(), v::positive())->assert(-1, 'That did not go as planned'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('That did not go as planned')
-        ->and($fullMessage)->toBe('- That did not go as planned')
-        ->and($messages)->toBe(['positive' => 'That did not go as planned']),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Given condition matches, then fails, using array template', catchAll(
-    fn() => v::given(v::intVal(), v::positive())->assert(-1, ['positive' => 'Not a positive number']),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Not a positive number')
-        ->and($fullMessage)->toBe('- Not a positive number')
-        ->and($messages)->toBe(['positive' => 'Not a positive number']),
-));
+final class GivenTest extends TestCase
+{
+    #[Test]
+    public function should_render_all_messages_when_given_condition_matches_and_then_fails(): void
+    {
+        $exception = self::catch(fn() => v::given(v::intVal(), v::positive())->assert(-1));
+
+        self::assertSame('-1 must be a positive number', $exception->getMessage());
+        self::assertSame('- -1 must be a positive number', $exception->getFullMessage());
+        self::assertSame(['positive' => '-1 must be a positive number'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_given_condition_matches_and_then_fails_with_single_template(): void
+    {
+        $exception = self::catch(fn() => v::given(v::intVal(), v::positive())->assert(-1, 'That did not go as planned'));
+
+        self::assertSame('That did not go as planned', $exception->getMessage());
+        self::assertSame('- That did not go as planned', $exception->getFullMessage());
+        self::assertSame(['positive' => 'That did not go as planned'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_given_condition_matches_and_then_fails_with_array_template(): void
+    {
+        $exception = self::catch(fn() => v::given(v::intVal(), v::positive())->assert(-1, ['positive' => 'Not a positive number']));
+
+        self::assertSame('Not a positive number', $exception->getMessage());
+        self::assertSame('- Not a positive number', $exception->getFullMessage());
+        self::assertSame(['positive' => 'Not a positive number'], $exception->getMessages());
+    }
+}

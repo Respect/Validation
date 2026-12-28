@@ -9,42 +9,83 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::sorted('ASC')->assert([1, 3, 2]),
-    fn(string $message) => expect($message)->toBe('`[1, 3, 2]` must be sorted in ascending order'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::sorted('DESC')->assert([1, 2, 3]),
-    fn(string $message) => expect($message)->toBe('`[1, 2, 3]` must be sorted in descending order'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchMessage(
-    fn() => v::not(v::sorted('ASC'))->assert([1, 2, 3]),
-    fn(string $message) => expect($message)->toBe('`[1, 2, 3]` must not be sorted in ascending order'),
-));
+final class SortedTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_sorted_in_ascending_order_is_invalid(): void
+    {
+        self::assertSame(
+            '`[1, 3, 2]` must be sorted in ascending order',
+            self::catch(fn() => v::sorted('ASC')->assert([1, 3, 2]))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchMessage(
-    fn() => v::not(v::sorted('DESC'))->assert([3, 2, 1]),
-    fn(string $message) => expect($message)->toBe('`[3, 2, 1]` must not be sorted in descending order'),
-));
+    #[Test]
+    public function should_render_message_when_sorted_in_descending_order_is_invalid(): void
+    {
+        self::assertSame(
+            '`[1, 2, 3]` must be sorted in descending order',
+            self::catch(fn() => v::sorted('DESC')->assert([1, 2, 3]))->getMessage(),
+        );
+    }
 
-test('Scenario #5', catchFullMessage(
-    fn() => v::sorted('ASC')->assert([3, 2, 1]),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `[3, 2, 1]` must be sorted in ascending order'),
-));
+    #[Test]
+    public function should_render_message_when_sorted_in_ascending_order_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '`[1, 2, 3]` must not be sorted in ascending order',
+            self::catch(fn() => v::not(v::sorted('ASC'))->assert([1, 2, 3]))->getMessage(),
+        );
+    }
 
-test('Scenario #6', catchFullMessage(
-    fn() => v::sorted('DESC')->assert([1, 2, 3]),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `[1, 2, 3]` must be sorted in descending order'),
-));
+    #[Test]
+    public function should_render_message_when_sorted_in_descending_order_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '`[3, 2, 1]` must not be sorted in descending order',
+            self::catch(fn() => v::not(v::sorted('DESC'))->assert([3, 2, 1]))->getMessage(),
+        );
+    }
 
-test('Scenario #7', catchFullMessage(
-    fn() => v::not(v::sorted('ASC'))->assert([1, 2, 3]),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `[1, 2, 3]` must not be sorted in ascending order'),
-));
+    #[Test]
+    public function should_render_full_message_when_sorted_in_ascending_order_is_invalid(): void
+    {
+        self::assertSame(
+            '- `[3, 2, 1]` must be sorted in ascending order',
+            self::catch(fn() => v::sorted('ASC')->assert([3, 2, 1]))->getFullMessage(),
+        );
+    }
 
-test('Scenario #8', catchFullMessage(
-    fn() => v::not(v::sorted('DESC'))->assert([3, 2, 1]),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- `[3, 2, 1]` must not be sorted in descending order'),
-));
+    #[Test]
+    public function should_render_full_message_when_sorted_in_descending_order_is_invalid(): void
+    {
+        self::assertSame(
+            '- `[1, 2, 3]` must be sorted in descending order',
+            self::catch(fn() => v::sorted('DESC')->assert([1, 2, 3]))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_sorted_in_ascending_order_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- `[1, 2, 3]` must not be sorted in ascending order',
+            self::catch(fn() => v::not(v::sorted('ASC'))->assert([1, 2, 3]))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_sorted_in_descending_order_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- `[3, 2, 1]` must not be sorted in descending order',
+            self::catch(fn() => v::not(v::sorted('DESC'))->assert([3, 2, 1]))->getFullMessage(),
+        );
+    }
+}

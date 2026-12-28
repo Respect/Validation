@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::countryCode()->assert('1'),
-    fn(string $message) => expect($message)->toBe('"1" must be a country code'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::countryCode())->assert('BR'),
-    fn(string $message) => expect($message)->toBe('"BR" must not be a country code'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::countryCode()->assert('1'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "1" must be a country code'),
-));
+final class CountryCodeTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_country_code_is_invalid(): void
+    {
+        self::assertSame(
+            '"1" must be a country code',
+            self::catch(fn() => v::countryCode()->assert('1'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::countryCode())->assert('BR'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "BR" must not be a country code'),
-));
+    #[Test]
+    public function should_render_message_when_country_code_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"BR" must not be a country code',
+            self::catch(fn() => v::not(v::countryCode())->assert('BR'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_country_code_is_invalid(): void
+    {
+        self::assertSame(
+            '- "1" must be a country code',
+            self::catch(fn() => v::countryCode()->assert('1'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_country_code_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "BR" must not be a country code',
+            self::catch(fn() => v::not(v::countryCode())->assert('BR'))->getFullMessage(),
+        );
+    }
+}

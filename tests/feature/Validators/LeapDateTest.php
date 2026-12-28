@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::leapDate('Y-m-d')->assert('1989-02-29'),
-    fn(string $message) => expect($message)->toBe('"1989-02-29" must be a leap date'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::leapDate('Y-m-d'))->assert('1988-02-29'),
-    fn(string $message) => expect($message)->toBe('"1988-02-29" must not be a leap date'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::leapDate('Y-m-d')->assert('1990-02-29'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "1990-02-29" must be a leap date'),
-));
+final class LeapDateTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_leap_date_is_invalid(): void
+    {
+        self::assertSame(
+            '"1989-02-29" must be a leap date',
+            self::catch(fn() => v::leapDate('Y-m-d')->assert('1989-02-29'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::leapDate('Y-m-d'))->assert('1992-02-29'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "1992-02-29" must not be a leap date'),
-));
+    #[Test]
+    public function should_render_message_when_leap_date_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"1988-02-29" must not be a leap date',
+            self::catch(fn() => v::not(v::leapDate('Y-m-d'))->assert('1988-02-29'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_leap_date_is_invalid(): void
+    {
+        self::assertSame(
+            '- "1990-02-29" must be a leap date',
+            self::catch(fn() => v::leapDate('Y-m-d')->assert('1990-02-29'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_leap_date_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "1992-02-29" must not be a leap date',
+            self::catch(fn() => v::not(v::leapDate('Y-m-d'))->assert('1992-02-29'))->getFullMessage(),
+        );
+    }
+}

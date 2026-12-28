@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::version()->assert('1.3.7--'),
-    fn(string $message) => expect($message)->toBe('"1.3.7--" must be a version number'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::version())->assert('1.0.0-alpha'),
-    fn(string $message) => expect($message)->toBe('"1.0.0-alpha" must not be a version number'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::version()->assert('1.2.3.4-beta'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "1.2.3.4-beta" must be a version number'),
-));
+final class VersionTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_version_is_invalid(): void
+    {
+        self::assertSame(
+            '"1.3.7--" must be a version number',
+            self::catch(fn() => v::version()->assert('1.3.7--'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::version())->assert('1.3.7-rc.1'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "1.3.7-rc.1" must not be a version number'),
-));
+    #[Test]
+    public function should_render_message_when_version_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"1.0.0-alpha" must not be a version number',
+            self::catch(fn() => v::not(v::version())->assert('1.0.0-alpha'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_version_is_invalid(): void
+    {
+        self::assertSame(
+            '- "1.2.3.4-beta" must be a version number',
+            self::catch(fn() => v::version()->assert('1.2.3.4-beta'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_version_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "1.3.7-rc.1" must not be a version number',
+            self::catch(fn() => v::not(v::version())->assert('1.3.7-rc.1'))->getFullMessage(),
+        );
+    }
+}

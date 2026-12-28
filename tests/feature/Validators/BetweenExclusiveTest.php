@@ -9,34 +9,65 @@
 
 declare(strict_types=1);
 
-test('Default', catchAll(
-    fn() => v::betweenExclusive(1, 10)->assert(12),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('12 must be greater than 1 and less than 10')
-        ->and($fullMessage)->toBe('- 12 must be greater than 1 and less than 10')
-        ->and($messages)->toBe(['betweenExclusive' => '12 must be greater than 1 and less than 10']),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Inverted', catchAll(
-    fn() => v::not(v::betweenExclusive(1, 10))->assert(5),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('5 must not be greater than 1 or less than 10')
-        ->and($fullMessage)->toBe('- 5 must not be greater than 1 or less than 10')
-        ->and($messages)->toBe(['notBetweenExclusive' => '5 must not be greater than 1 or less than 10']),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('With template', catchAll(
-    fn() => v::templated('Bewildered bees buzzed between blooming begonias', v::betweenExclusive(1, 10))->assert(12),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Bewildered bees buzzed between blooming begonias')
-        ->and($fullMessage)->toBe('- Bewildered bees buzzed between blooming begonias')
-        ->and($messages)->toBe(['betweenExclusive' => 'Bewildered bees buzzed between blooming begonias']),
-));
+final class BetweenExclusiveTest extends TestCase
+{
+    #[Test]
+    public function should_render_all_messages_when_between_exclusive_is_invalid(): void
+    {
+        $exception = self::catch(fn() => v::betweenExclusive(1, 10)->assert(12));
 
-test('With name', catchAll(
-    fn() => v::named('Range', v::betweenExclusive(1, 10))->assert(10),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Range must be greater than 1 and less than 10')
-        ->and($fullMessage)->toBe('- Range must be greater than 1 and less than 10')
-        ->and($messages)->toBe(['betweenExclusive' => 'Range must be greater than 1 and less than 10']),
-));
+        self::assertSame('12 must be greater than 1 and less than 10', $exception->getMessage());
+        self::assertSame('- 12 must be greater than 1 and less than 10', $exception->getFullMessage());
+        self::assertSame(
+            ['betweenExclusive' => '12 must be greater than 1 and less than 10'],
+            $exception->getMessages(),
+        );
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_between_exclusive_is_valid_on_negated_rule(): void
+    {
+        $exception = self::catch(fn() => v::not(v::betweenExclusive(1, 10))->assert(5));
+
+        self::assertSame('5 must not be greater than 1 or less than 10', $exception->getMessage());
+        self::assertSame('- 5 must not be greater than 1 or less than 10', $exception->getFullMessage());
+        self::assertSame(
+            ['notBetweenExclusive' => '5 must not be greater than 1 or less than 10'],
+            $exception->getMessages(),
+        );
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_between_exclusive_has_a_template(): void
+    {
+        $exception = self::catch(
+            fn() => v::templated('Bewildered bees buzzed between blooming begonias', v::betweenExclusive(1, 10))->assert(12),
+        );
+
+        self::assertSame('Bewildered bees buzzed between blooming begonias', $exception->getMessage());
+        self::assertSame('- Bewildered bees buzzed between blooming begonias', $exception->getFullMessage());
+        self::assertSame(
+            ['betweenExclusive' => 'Bewildered bees buzzed between blooming begonias'],
+            $exception->getMessages(),
+        );
+    }
+
+    #[Test]
+    public function should_render_all_messages_when_between_exclusive_has_a_name(): void
+    {
+        $exception = self::catch(fn() => v::named('Range', v::betweenExclusive(1, 10))->assert(10));
+
+        self::assertSame('Range must be greater than 1 and less than 10', $exception->getMessage());
+        self::assertSame('- Range must be greater than 1 and less than 10', $exception->getFullMessage());
+        self::assertSame(
+            ['betweenExclusive' => 'Range must be greater than 1 and less than 10'],
+            $exception->getMessages(),
+        );
+    }
+}

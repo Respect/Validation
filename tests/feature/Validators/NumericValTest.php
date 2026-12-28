@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::numericVal()->assert('a'),
-    fn(string $message) => expect($message)->toBe('"a" must be numeric'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::numericVal())->assert('1'),
-    fn(string $message) => expect($message)->toBe('"1" must not be numeric'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::numericVal()->assert('a'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "a" must be numeric'),
-));
+final class NumericValTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_numeric_val_is_invalid(): void
+    {
+        self::assertSame(
+            '"a" must be numeric',
+            self::catch(fn() => v::numericVal()->assert('a'))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::numericVal())->assert('1'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "1" must not be numeric'),
-));
+    #[Test]
+    public function should_render_message_when_numeric_val_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '"1" must not be numeric',
+            self::catch(fn() => v::not(v::numericVal())->assert('1'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_numeric_val_is_invalid(): void
+    {
+        self::assertSame(
+            '- "a" must be numeric',
+            self::catch(fn() => v::numericVal()->assert('a'))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_numeric_val_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- "1" must not be numeric',
+            self::catch(fn() => v::not(v::numericVal())->assert('1'))->getFullMessage(),
+        );
+    }
+}

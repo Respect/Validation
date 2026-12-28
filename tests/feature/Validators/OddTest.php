@@ -9,22 +9,47 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::odd()->assert(2),
-    fn(string $message) => expect($message)->toBe('2 must be an odd number'),
-));
+namespace Respect\Validation\Feature\Validators;
 
-test('Scenario #2', catchMessage(
-    fn() => v::not(v::odd())->assert(7),
-    fn(string $message) => expect($message)->toBe('7 must be an even number'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Scenario #3', catchFullMessage(
-    fn() => v::odd()->assert(2),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- 2 must be an odd number'),
-));
+final class OddTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_odd_is_invalid(): void
+    {
+        self::assertSame(
+            '2 must be an odd number',
+            self::catch(fn() => v::odd()->assert(2))->getMessage(),
+        );
+    }
 
-test('Scenario #4', catchFullMessage(
-    fn() => v::not(v::odd())->assert(9),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- 9 must be an even number'),
-));
+    #[Test]
+    public function should_render_message_when_odd_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '7 must be an even number',
+            self::catch(fn() => v::not(v::odd())->assert(7))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_odd_is_invalid(): void
+    {
+        self::assertSame(
+            '- 2 must be an odd number',
+            self::catch(fn() => v::odd()->assert(2))->getFullMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_odd_is_valid_on_negated_rule(): void
+    {
+        self::assertSame(
+            '- 9 must be an even number',
+            self::catch(fn() => v::not(v::odd())->assert(9))->getFullMessage(),
+        );
+    }
+}
