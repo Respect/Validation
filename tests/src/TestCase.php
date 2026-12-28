@@ -14,14 +14,18 @@ namespace Respect\Validation\Test;
 
 use ArrayAccess;
 use ArrayObject;
+use Closure;
 use PHPUnit\Framework\TestCase as PHPUnitTestCase;
+use Respect\Validation\Exceptions\ValidationException;
 use Respect\Validation\Test\Stubs\WithProperties;
 use Respect\Validation\Test\Stubs\WithStaticProperties;
 use Respect\Validation\Test\Stubs\WithUninitialized;
 use Respect\Validation\Validator;
 use stdClass;
+use Throwable;
 
 use function implode;
+use function is_a;
 use function ltrim;
 use function realpath;
 use function Respect\Stringifier\stringify;
@@ -39,6 +43,28 @@ abstract class TestCase extends PHPUnitTestCase
         }
 
         return implode('/', $parts);
+    }
+
+    /**
+     * @param class-string<T> $throwable
+     *
+     * @return T
+     *
+     * @template T of Throwable
+     */
+    public static function catch(Closure $call, string $throwable = ValidationException::class): Throwable
+    {
+        try {
+            $call();
+        } catch (Throwable $exception) {
+            if (is_a($exception, $throwable)) {
+                return $exception;
+            }
+
+            self::fail('Expected a ' . $throwable . ', got ' . $exception::class);
+        }
+
+        self::fail('Expected a ' . $throwable);
     }
 
     public static function assertValidInput(Validator $validator, mixed $input): void

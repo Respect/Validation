@@ -76,6 +76,7 @@
         "psr-4": {
             "Respect\\Dev\\": "src-dev/",
             "Respect\\Validation\\": "tests/unit/",
+            "Respect\\Validation\\Feature\\": "tests/feature/",
             "Respect\\Validation\\Test\\": "tests/src/"
         }
     },
