@@ -9,10 +9,21 @@
 
 declare(strict_types=1);
 
-test('https://github.com/Respect/Validation/issues/739', catchAll(
-    fn() => v::when(v::alwaysInvalid(), v::alwaysValid())->assert('foo'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"foo" is invalid')
-        ->and($fullMessage)->toBe('- "foo" is invalid')
-        ->and($messages)->toBe(['alwaysInvalid' => '"foo" is invalid']),
-));
+namespace Respect\Validation\Feature\Issues;
+
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+
+final class Issue739Test extends TestCase
+{
+    #[Test]
+    public function should_render_the_message_of_the_first_rule_when_a_conditional_rule_fails(): void
+    {
+        $exception = self::catch(fn() => v::when(v::alwaysInvalid(), v::alwaysValid())->assert('foo'));
+
+        self::assertSame('"foo" is invalid', $exception->getMessage());
+        self::assertSame('- "foo" is invalid', $exception->getFullMessage());
+        self::assertSame(['alwaysInvalid' => '"foo" is invalid'], $exception->getMessages());
+    }
+}

@@ -9,76 +9,128 @@
 
 declare(strict_types=1);
 
-date_default_timezone_set('UTC');
+namespace Respect\Validation\Feature\Transformers;
 
-test('All', catchAll(
-    fn() => v::allStringType()->assert(['foo', 12, 'bar']),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('Every item in `["foo", 12, "bar"]` must be a string')
-        ->and($fullMessage)->toBe('- Every item in `["foo", 12, "bar"]` must be a string')
-        ->and($messages)->toBe(['allStringType' => 'Every item in `["foo", 12, "bar"]` must be a string']),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Key', catchAll(
-    fn() => v::keyEquals('foo', 12)->assert(['foo' => 10]),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`.foo` must be equal to 12')
-        ->and($fullMessage)->toBe('- `.foo` must be equal to 12')
-        ->and($messages)->toBe(['foo' => '`.foo` must be equal to 12']),
-));
+use function date_default_timezone_set;
 
-test('Length', catchAll(
-    fn() => v::lengthGreaterThan(3)->assert('foo'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('The length of "foo" must be greater than 3')
-        ->and($fullMessage)->toBe('- The length of "foo" must be greater than 3')
-        ->and($messages)->toBe(['lengthGreaterThan' => 'The length of "foo" must be greater than 3']),
-));
+final class PrefixTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
 
-test('Max', catchAll(
-    fn() => v::maxOdd()->assert([1, 2, 3, 4]),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('The maximum of `[1, 2, 3, 4]` must be an odd number')
-        ->and($fullMessage)->toBe('- The maximum of `[1, 2, 3, 4]` must be an odd number')
-        ->and($messages)->toBe(['maxOdd' => 'The maximum of `[1, 2, 3, 4]` must be an odd number']),
-));
+        date_default_timezone_set('UTC');
+    }
 
-test('Min', catchAll(
-    fn() => v::minEven()->assert([1, 2, 3]),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('The minimum of `[1, 2, 3]` must be an even number')
-        ->and($fullMessage)->toBe('- The minimum of `[1, 2, 3]` must be an even number')
-        ->and($messages)->toBe(['minEven' => 'The minimum of `[1, 2, 3]` must be an even number']),
-));
+    #[Test]
+    public function should_render_all_messages_with_all_prefix(): void
+    {
+        $exception = self::catch(fn() => v::allStringType()->assert(['foo', 12, 'bar']));
 
-test('Not', catchAll(
-    fn() => v::notBetween(1, 3)->assert(2),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('2 must not be between 1 and 3')
-        ->and($fullMessage)->toBe('- 2 must not be between 1 and 3')
-        ->and($messages)->toBe(['notBetween' => '2 must not be between 1 and 3']),
-));
+        self::assertSame('Every item in `["foo", 12, "bar"]` must be a string', $exception->getMessage());
+        self::assertSame('- Every item in `["foo", 12, "bar"]` must be a string', $exception->getFullMessage());
+        self::assertSame(
+            ['allStringType' => 'Every item in `["foo", 12, "bar"]` must be a string'],
+            $exception->getMessages(),
+        );
+    }
 
-test('NullOr', catchAll(
-    fn() => v::nullOrBoolType()->assert('string'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"string" must be a boolean or must be null')
-        ->and($fullMessage)->toBe('- "string" must be a boolean or must be null')
-        ->and($messages)->toBe(['nullOrBoolType' => '"string" must be a boolean or must be null']),
-));
+    #[Test]
+    public function should_render_all_messages_with_key_prefix(): void
+    {
+        $exception = self::catch(fn() => v::keyEquals('foo', 12)->assert(['foo' => 10]));
 
-test('Property', catchAll(
-    fn() => v::propertyBetween('foo', 1, 3)->assert((object) ['foo' => 5]),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`.foo` must be between 1 and 3')
-        ->and($fullMessage)->toBe('- `.foo` must be between 1 and 3')
-        ->and($messages)->toBe(['foo' => '`.foo` must be between 1 and 3']),
-));
+        self::assertSame('`.foo` must be equal to 12', $exception->getMessage());
+        self::assertSame('- `.foo` must be equal to 12', $exception->getFullMessage());
+        self::assertSame(['foo' => '`.foo` must be equal to 12'], $exception->getMessages());
+    }
 
-test('UndefOr', catchAll(
-    fn() => v::undefOrUrl()->assert('string'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"string" must be a URL or must be undefined')
-        ->and($fullMessage)->toBe('- "string" must be a URL or must be undefined')
-        ->and($messages)->toBe(['undefOrUrl' => '"string" must be a URL or must be undefined']),
-));
+    #[Test]
+    public function should_render_all_messages_with_length_prefix(): void
+    {
+        $exception = self::catch(fn() => v::lengthGreaterThan(3)->assert('foo'));
+
+        self::assertSame('The length of "foo" must be greater than 3', $exception->getMessage());
+        self::assertSame('- The length of "foo" must be greater than 3', $exception->getFullMessage());
+        self::assertSame(
+            ['lengthGreaterThan' => 'The length of "foo" must be greater than 3'],
+            $exception->getMessages(),
+        );
+    }
+
+    #[Test]
+    public function should_render_all_messages_with_max_prefix(): void
+    {
+        $exception = self::catch(fn() => v::maxOdd()->assert([1, 2, 3, 4]));
+
+        self::assertSame('The maximum of `[1, 2, 3, 4]` must be an odd number', $exception->getMessage());
+        self::assertSame('- The maximum of `[1, 2, 3, 4]` must be an odd number', $exception->getFullMessage());
+        self::assertSame(
+            ['maxOdd' => 'The maximum of `[1, 2, 3, 4]` must be an odd number'],
+            $exception->getMessages(),
+        );
+    }
+
+    #[Test]
+    public function should_render_all_messages_with_min_prefix(): void
+    {
+        $exception = self::catch(fn() => v::minEven()->assert([1, 2, 3]));
+
+        self::assertSame('The minimum of `[1, 2, 3]` must be an even number', $exception->getMessage());
+        self::assertSame('- The minimum of `[1, 2, 3]` must be an even number', $exception->getFullMessage());
+        self::assertSame(
+            ['minEven' => 'The minimum of `[1, 2, 3]` must be an even number'],
+            $exception->getMessages(),
+        );
+    }
+
+    #[Test]
+    public function should_render_all_messages_with_not_prefix(): void
+    {
+        $exception = self::catch(fn() => v::notBetween(1, 3)->assert(2));
+
+        self::assertSame('2 must not be between 1 and 3', $exception->getMessage());
+        self::assertSame('- 2 must not be between 1 and 3', $exception->getFullMessage());
+        self::assertSame(['notBetween' => '2 must not be between 1 and 3'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_with_null_or_prefix(): void
+    {
+        $exception = self::catch(fn() => v::nullOrBoolType()->assert('string'));
+
+        self::assertSame('"string" must be a boolean or must be null', $exception->getMessage());
+        self::assertSame('- "string" must be a boolean or must be null', $exception->getFullMessage());
+        self::assertSame(
+            ['nullOrBoolType' => '"string" must be a boolean or must be null'],
+            $exception->getMessages(),
+        );
+    }
+
+    #[Test]
+    public function should_render_all_messages_with_property_prefix(): void
+    {
+        $exception = self::catch(fn() => v::propertyBetween('foo', 1, 3)->assert((object) ['foo' => 5]));
+
+        self::assertSame('`.foo` must be between 1 and 3', $exception->getMessage());
+        self::assertSame('- `.foo` must be between 1 and 3', $exception->getFullMessage());
+        self::assertSame(['foo' => '`.foo` must be between 1 and 3'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_all_messages_with_undef_or_prefix(): void
+    {
+        $exception = self::catch(fn() => v::undefOrUrl()->assert('string'));
+
+        self::assertSame('"string" must be a URL or must be undefined', $exception->getMessage());
+        self::assertSame('- "string" must be a URL or must be undefined', $exception->getFullMessage());
+        self::assertSame(
+            ['undefOrUrl' => '"string" must be a URL or must be undefined'],
+            $exception->getMessages(),
+        );
+    }
+}

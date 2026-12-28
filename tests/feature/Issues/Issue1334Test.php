@@ -9,24 +9,35 @@
 
 declare(strict_types=1);
 
-test('https://github.com/Respect/Validation/issues/1334', catchAll(
-    function (): void {
-        v::notBlank()->iterableType()->each(
+namespace Respect\Validation\Feature\Issues;
+
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+
+final class Issue1334Test extends TestCase
+{
+    #[Test]
+    public function should_render_all_messages_when_nested_keys_fail(): void
+    {
+        $validator = v::notBlank()->iterableType()->each(
             v::key('street', v::stringType()->notBlank())
                 ->key('region', v::stringType()->notBlank())
                 ->key('country', v::stringType()->notBlank())
                 ->keyOptional('other', v::nullOr(v::notBlank()->stringType())),
-        )->assert(
-            [
-                ['region' => 'Oregon', 'country' => 'USA', 'other' => 123],
-                ['street' => '', 'region' => 'Oregon', 'country' => 'USA'],
-                ['street' => 123, 'region' => 'Oregon', 'country' => 'USA'],
-            ],
         );
-    },
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`.0.street` must be present')
-        ->and($fullMessage)->toBe(<<<'FULL_MESSAGE'
+
+        $input = [
+            ['region' => 'Oregon', 'country' => 'USA', 'other' => 123],
+            ['street' => '', 'region' => 'Oregon', 'country' => 'USA'],
+            ['street' => 123, 'region' => 'Oregon', 'country' => 'USA'],
+        ];
+
+        $exception = self::catch(fn() => $validator->assert($input));
+
+        self::assertSame('`.0.street` must be present', $exception->getMessage());
+        self::assertSame(
+            <<<'FULL_MESSAGE'
             - Each item in `[["region": "Oregon", "country": "USA", "other": 123], ["street": "", "region": "Oregon", "country": "USA"], ["s ... ]` must be valid
               - `.0` must pass the rules
                 - `.0.street` must be present
@@ -36,8 +47,10 @@ test('https://github.com/Respect/Validation/issues/1334', catchAll(
                 - `.1.street` must not be blank
               - `.2` must pass the rules
                 - `.2.street` must be a string
-            FULL_MESSAGE)
-        ->and($messages)->toBe([
+            FULL_MESSAGE,
+            $exception->getFullMessage(),
+        );
+        self::assertSame([
             'each' => [
                 '__root__' => 'Each item in `[["region": "Oregon", "country": "USA", "other": 123], ["street": "", "region": "Oregon", "country": "USA"], ["s ... ]` must be valid',
                 0 => [
@@ -48,5 +61,6 @@ test('https://github.com/Respect/Validation/issues/1334', catchAll(
                 1 => '`.1.street` must not be blank',
                 2 => '`.2.street` must be a string',
             ],
-        ]),
-));
+        ], $exception->getMessages());
+    }
+}

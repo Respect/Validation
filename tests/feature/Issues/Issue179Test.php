@@ -9,34 +9,48 @@
 
 declare(strict_types=1);
 
-test('https://github.com/Respect/Validation/issues/179', catchAll(
-    function (): void {
-        $config = [
-            'host' => 1,
-            'password' => 'my_password',
-            'schema' => 'my_schema',
-        ];
+namespace Respect\Validation\Feature\Issues;
 
-        $validator = v::named(
-            'Settings',
-            v::arrayType()
-                ->key('host', v::stringType())
-                ->key('user', v::stringType())
-                ->key('password', v::stringType())
-                ->key('schema', v::stringType()),
-        );
-        $validator->assert($config);
-    },
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`.host` (<- Settings) must be a string')
-        ->and($fullMessage)->toBe(<<<'FULL_MESSAGE'
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+
+final class Issue179Test extends TestCase
+{
+    #[Test]
+    public function should_render_all_messages_when_a_named_rule_fails(): void
+    {
+        $exception = self::catch(function (): void {
+            $config = [
+                'host' => 1,
+                'password' => 'my_password',
+                'schema' => 'my_schema',
+            ];
+
+            $validator = v::named(
+                'Settings',
+                v::arrayType()
+                    ->key('host', v::stringType())
+                    ->key('user', v::stringType())
+                    ->key('password', v::stringType())
+                    ->key('schema', v::stringType()),
+            );
+            $validator->assert($config);
+        });
+
+        self::assertSame('`.host` (<- Settings) must be a string', $exception->getMessage());
+        self::assertSame(
+            <<<'FULL_MESSAGE'
             - Settings must pass the rules
               - `.host` must be a string
               - `.user` must be present
-            FULL_MESSAGE)
-        ->and($messages)->toBe([
+            FULL_MESSAGE,
+            $exception->getFullMessage(),
+        );
+        self::assertSame([
             '__root__' => 'Settings must pass the rules',
             'host' => '`.host` must be a string',
             'user' => '`.user` must be present',
-        ]),
-));
+        ], $exception->getMessages());
+    }
+}

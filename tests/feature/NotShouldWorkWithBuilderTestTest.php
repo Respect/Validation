@@ -9,7 +9,17 @@
 
 declare(strict_types=1);
 
-test(
-    'not() should work by builder',
-    fn() => expect(v::not(v::intVal())->isValid(10))->toBeFalse(),
-);
+namespace Respect\Validation\Feature;
+
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+
+final class NotShouldWorkWithBuilderTestTest extends TestCase
+{
+    #[Test]
+    public function should_work_by_builder_when_using_not(): void
+    {
+        self::assertFalse(v::not(v::intVal())->isValid(10));
+    }
+}

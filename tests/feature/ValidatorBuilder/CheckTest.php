@@ -8,103 +8,188 @@
 
 declare(strict_types=1);
 
+namespace Respect\Validation\Feature\ValidatorBuilder;
+
+use DomainException;
+use PHPUnit\Framework\Attributes\Test;
 use Respect\Validation\Exceptions\ValidationException;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+use RuntimeException;
 
-test('It should not throw an exception when a single validator passes', function (): void {
-    v::intType()->check(42);
-})->throwsNoExceptions();
+final class CheckTest extends TestCase
+{
+    #[Test]
+    public function should_not_throw_an_exception_when_a_single_validator_passes(): void
+    {
+        $this->expectNotToPerformAssertions();
 
-test('It should not throw an exception when all chained validators pass', function (): void {
-    v::intType()->positive()->check(42);
-})->throwsNoExceptions();
+        v::intType()->check(42);
+    }
 
-test('It should throw an exception when a single validator fails', catchMessage(
-    fn() => v::intType()->check('not an integer'),
-    fn(string $message) => expect($message)->toBe('"not an integer" must be an integer'),
-));
+    #[Test]
+    public function should_not_throw_an_exception_when_all_chained_validators_pass(): void
+    {
+        $this->expectNotToPerformAssertions();
 
-test('It should stop at the first failure with multiple validators', catchMessage(
-    fn() => v::intType()->positive()->check('not valid'),
-    fn(string $message) => expect($message)->toBe('"not valid" must be an integer'),
-));
+        v::intType()->positive()->check(42);
+    }
 
-test('It should report the second validator when only it fails', catchMessage(
-    fn() => v::intType()->positive()->check(-5),
-    fn(string $message) => expect($message)->toBe('-5 must be a positive number'),
-));
+    #[Test]
+    public function should_throw_an_exception_when_a_single_validator_fails(): void
+    {
+        self::assertSame(
+            '"not an integer" must be an integer',
+            self::catch(fn() => v::intType()->check('not an integer'))->getMessage(),
+        );
+    }
 
-test('It should only report the first failing key', catchMessage(
-    fn() => v::key('name', v::stringType())->key('age', v::intType())->check(['name' => 123, 'age' => 'old']),
-    fn(string $message) => expect($message)->toBe('`.name` must be a string'),
-));
+    #[Test]
+    public function should_stop_at_the_first_failure_with_multiple_validators(): void
+    {
+        self::assertSame(
+            '"not valid" must be an integer',
+            self::catch(fn() => v::intType()->positive()->check('not valid'))->getMessage(),
+        );
+    }
 
-test('It should report the second key when the first passes', catchMessage(
-    fn() => v::key('name', v::stringType())->key('age', v::intType())->check(['name' => 'John', 'age' => 'old']),
-    fn(string $message) => expect($message)->toBe('`.age` must be an integer'),
-));
+    #[Test]
+    public function should_report_the_second_validator_when_only_it_fails(): void
+    {
+        self::assertSame(
+            '-5 must be a positive number',
+            self::catch(fn() => v::intType()->positive()->check(-5))->getMessage(),
+        );
+    }
 
-test('It should use a string template to override the message', catchMessage(
-    fn() => v::intType()->check('test', 'The input must be a number'),
-    fn(string $message) => expect($message)->toBe('The input must be a number'),
-));
+    #[Test]
+    public function should_only_report_the_first_failing_key(): void
+    {
+        self::assertSame(
+            '`.name` must be a string',
+            self::catch(fn() => v::key('name', v::stringType())->key('age', v::intType())->check(['name' => 123, 'age' => 'old']))->getMessage(),
+        );
+    }
 
-test('It should use an array template to override specific validator messages', catchMessage(
-    fn() => v::intType()->positive()->check('test', ['intType' => 'Must be a whole number']),
-    fn(string $message) => expect($message)->toBe('Must be a whole number'),
-));
+    #[Test]
+    public function should_report_the_second_key_when_the_first_passes(): void
+    {
+        self::assertSame(
+            '`.age` must be an integer',
+            self::catch(fn() => v::key('name', v::stringType())->key('age', v::intType())->check(['name' => 'John', 'age' => 'old']))->getMessage(),
+        );
+    }
 
-test('It should throw a custom Throwable when provided as template', function (): void {
-    $exception = new RuntimeException('Custom error');
+    #[Test]
+    public function should_use_a_string_template_to_override_the_message(): void
+    {
+        self::assertSame(
+            'The input must be a number',
+            self::catch(fn() => v::intType()->check('test', 'The input must be a number'))->getMessage(),
+        );
+    }
 
-    expect(fn() => v::intType()->check('test', $exception))->toThrow($exception);
-});
+    #[Test]
+    public function should_use_an_array_template_to_override_specific_validator_messages(): void
+    {
+        self::assertSame(
+            'Must be a whole number',
+            self::catch(fn() => v::intType()->positive()->check('test', ['intType' => 'Must be a whole number']))->getMessage(),
+        );
+    }
 
-test('It should not throw a custom Throwable when validation passes', function (): void {
-    v::intType()->check(42, new RuntimeException('Custom error'));
-})->throwsNoExceptions();
+    #[Test]
+    public function should_throw_a_custom_throwable_when_provided_as_template(): void
+    {
+        $customException = new RuntimeException('Custom error');
 
-test('It should use a callable template to transform the exception', function (): void {
-    expect(fn() => v::intType()->check(
-        'test',
-        fn(ValidationException $e) => new DomainException($e->getMessage()),
-    ),)->toThrow(new DomainException('"test" must be an integer'));
-});
+        $exception = self::catch(
+            fn() => v::intType()->check('test', $customException),
+            RuntimeException::class,
+        );
 
-test('It should provide full message with single failure', catchFullMessage(
-    fn() => v::intType()->check('test'),
-    fn(string $fullMessage) => expect($fullMessage)->toBe('- "test" must be an integer'),
-));
+        self::assertSame('Custom error', $exception->getMessage());
+    }
 
-test('It should provide messages array with single failure', catchMessages(
-    fn() => v::intType()->check('test'),
-    fn(array $messages) => expect($messages)->toBe(['intType' => '"test" must be an integer']),
-));
+    #[Test]
+    public function should_not_throw_a_custom_throwable_when_validation_passes(): void
+    {
+        $this->expectNotToPerformAssertions();
 
-test('It should provide all exception details on short-circuited failure', catchAll(
-    fn() => v::intType()->positive()->check('test'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('"test" must be an integer')
-        ->and($fullMessage)->toBe('- "test" must be an integer')
-        ->and($messages)->toBe(['intType' => '"test" must be an integer']),
-));
+        v::intType()->check(42, new RuntimeException('Custom error'));
+    }
 
-test('It should not throw when validating a present key', function (): void {
-    v::key('name', v::stringType())->check(['name' => 'John']);
+    #[Test]
+    public function should_use_a_callable_template_to_transform_the_exception(): void
+    {
+        $exception = self::catch(
+            fn() => v::intType()->check('test', fn(ValidationException $e) => new DomainException($e->getMessage())),
+            DomainException::class,
+        );
 
-    expect(true)->toBeTrue();
-});
+        self::assertSame('"test" must be an integer', $exception->getMessage());
+    }
 
-test('It should throw when a required key is missing', catchMessage(
-    fn() => v::key('name', v::stringType())->check([]),
-    fn(string $message) => expect($message)->toBe('`.name` must be present'),
-));
+    #[Test]
+    public function should_provide_full_message_with_single_failure(): void
+    {
+        self::assertSame(
+            '- "test" must be an integer',
+            self::catch(fn() => v::intType()->check('test'))->getFullMessage(),
+        );
+    }
 
-test('It should work with named validators', catchMessage(
-    fn() => v::named('user age', v::intType())->check('old'),
-    fn(string $message) => expect($message)->toBe('user age must be an integer'),
-));
+    #[Test]
+    public function should_provide_messages_array_with_single_failure(): void
+    {
+        self::assertSame(
+            ['intType' => '"test" must be an integer'],
+            self::catch(fn() => v::intType()->check('test'))->getMessages(),
+        );
+    }
 
-test('It should work with negated validators', catchMessage(
-    fn() => v::not(v::intType())->check(42),
-    fn(string $message) => expect($message)->toBe('42 must not be an integer'),
-));
+    #[Test]
+    public function should_provide_all_exception_details_on_short_circuited_failure(): void
+    {
+        $exception = self::catch(fn() => v::intType()->positive()->check('test'));
+
+        self::assertSame('"test" must be an integer', $exception->getMessage());
+        self::assertSame('- "test" must be an integer', $exception->getFullMessage());
+        self::assertSame(['intType' => '"test" must be an integer'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_not_throw_when_validating_a_present_key(): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        v::key('name', v::stringType())->check(['name' => 'John']);
+    }
+
+    #[Test]
+    public function should_throw_when_a_required_key_is_missing(): void
+    {
+        self::assertSame(
+            '`.name` must be present',
+            self::catch(fn() => v::key('name', v::stringType())->check([]))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_work_with_named_validators(): void
+    {
+        self::assertSame(
+            'user age must be an integer',
+            self::catch(fn() => v::named('user age', v::intType())->check('old'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_work_with_negated_validators(): void
+    {
+        self::assertSame(
+            '42 must not be an integer',
+            self::catch(fn() => v::not(v::intType())->check(42))->getMessage(),
+        );
+    }
+}

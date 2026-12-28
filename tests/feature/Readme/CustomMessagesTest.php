@@ -9,19 +9,34 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessages(
-    fn() => v::alnum()
-        ->notSpaced()
-        ->length(v::between(1, 15))
-        ->assert('really messed up screen#name', [
+namespace Respect\Validation\Feature\Readme;
+
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+
+final class CustomMessagesTest extends TestCase
+{
+    #[Test]
+    public function should_render_custom_messages_when_the_rules_are_chained(): void
+    {
+        $validator = v::alnum()
+            ->notSpaced()
+            ->length(v::between(1, 15));
+
+        $customMessages = [
             'alnum' => '{{subject}} must contain only letters and digits',
             'notSpaced' => '{{subject}} cannot contain spaces',
             'length' => '{{subject}} must not have more than 15 chars',
-        ]),
-    fn(array $messages) => expect($messages)->toBe([
-        '__root__' => '"really messed up screen#name" must pass all the rules',
-        'alnum' => '"really messed up screen#name" must contain only letters and digits',
-        'notSpaced' => '"really messed up screen#name" cannot contain spaces',
-        'lengthBetween' => 'The length of "really messed up screen#name" must be between 1 and 15',
-    ]),
-));
+        ];
+
+        $exception = self::catch(fn() => $validator->assert('really messed up screen#name', $customMessages));
+
+        self::assertSame([
+            '__root__' => '"really messed up screen#name" must pass all the rules',
+            'alnum' => '"really messed up screen#name" must contain only letters and digits',
+            'notSpaced' => '"really messed up screen#name" cannot contain spaces',
+            'lengthBetween' => 'The length of "really messed up screen#name" must be between 1 and 15',
+        ], $exception->getMessages());
+    }
+}

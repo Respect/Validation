@@ -9,10 +9,21 @@
 
 declare(strict_types=1);
 
-test('https://github.com/Respect/Validation/issues/1244', catchAll(
-    fn() => v::key('firstname', v::named('First Name', v::notBlank()))->assert([]),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('First Name must be present')
-        ->and($fullMessage)->toBe('- First Name must be present')
-        ->and($messages)->toBe(['firstname' => 'First Name must be present']),
-));
+namespace Respect\Validation\Feature\Issues;
+
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+
+final class Issue1244Test extends TestCase
+{
+    #[Test]
+    public function should_render_the_named_message_when_a_named_key_is_missing(): void
+    {
+        $exception = self::catch(fn() => v::key('firstname', v::named('First Name', v::notBlank()))->assert([]));
+
+        self::assertSame('First Name must be present', $exception->getMessage());
+        self::assertSame('- First Name must be present', $exception->getFullMessage());
+        self::assertSame(['firstname' => 'First Name must be present'], $exception->getMessages());
+    }
+}

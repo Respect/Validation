@@ -9,36 +9,59 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchMessage(
-    fn() => v::not(
-        v::not(
-            v::not(
-                v::not(
-                    v::not(
-                        v::intVal()->positive(),
-                    ),
-                ),
-            ),
-        ),
-    )->assert(2),
-    fn(string $message) => expect($message)->toBe('2 must not be an integer'),
-));
+namespace Respect\Validation\Feature;
 
-test('Scenario #2', catchFullMessage(
-    fn() => v::not(
-        v::not(
-            v::not(
-                v::not(
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+
+final class NotWithRecursionTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_not_is_used_with_recursion(): void
+    {
+        self::assertSame(
+            '2 must not be an integer',
+            self::catch(function (): void {
+                $validator = v::not(
                     v::not(
-                        v::intVal()->positive(),
+                        v::not(
+                            v::not(
+                                v::not(
+                                    v::intVal()->positive(),
+                                ),
+                            ),
+                        ),
                     ),
-                ),
-            ),
-        ),
-    )->assert(2),
-    fn(string $fullMessage) => expect($fullMessage)->toBe(<<<'FULL_MESSAGE'
-        - 2 must pass the rules
-          - 2 must not be an integer
-          - 2 must not be a positive number
-        FULL_MESSAGE),
-));
+                );
+                $validator->assert(2);
+            })->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_full_message_when_not_is_used_with_recursion(): void
+    {
+        self::assertSame(
+            <<<'FULL_MESSAGE'
+            - 2 must pass the rules
+              - 2 must not be an integer
+              - 2 must not be a positive number
+            FULL_MESSAGE,
+            self::catch(function (): void {
+                $validator = v::not(
+                    v::not(
+                        v::not(
+                            v::not(
+                                v::not(
+                                    v::intVal()->positive(),
+                                ),
+                            ),
+                        ),
+                    ),
+                );
+                $validator->assert(2);
+            })->getFullMessage(),
+        );
+    }
+}

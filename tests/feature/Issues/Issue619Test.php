@@ -9,10 +9,22 @@
 
 declare(strict_types=1);
 
-test('https://github.com/Respect/Validation/issues/619', catchAll(
-    fn() => v::templated('invalid object', v::instance(stdClass::class))->assert('test'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('invalid object')
-        ->and($fullMessage)->toBe('- invalid object')
-        ->and($messages)->toBe(['instance' => 'invalid object']),
-));
+namespace Respect\Validation\Feature\Issues;
+
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+use stdClass;
+
+final class Issue619Test extends TestCase
+{
+    #[Test]
+    public function should_render_the_custom_template_when_the_instance_rule_fails(): void
+    {
+        $exception = self::catch(fn() => v::templated('invalid object', v::instance(stdClass::class))->assert('test'));
+
+        self::assertSame('invalid object', $exception->getMessage());
+        self::assertSame('- invalid object', $exception->getFullMessage());
+        self::assertSame(['instance' => 'invalid object'], $exception->getMessages());
+    }
+}

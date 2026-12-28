@@ -9,40 +9,59 @@
 
 declare(strict_types=1);
 
+namespace Respect\Validation\Feature\Issues;
+
+use PHPUnit\Framework\Attributes\Test;
 use Respect\Validation\Test\Stubs\CountableStub;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-$input = 'http://www.google.com/search?q=respect.github.com';
+use function parse_url;
 
-test('https://github.com/Respect/Validation/issues/799 | #1', catchAll(
-    fn() => v::init()
-        ->after(
-            [new CountableStub(1), 'count'],
-            v::arrayVal()->key('scheme', v::startsWith('https')),
-        )
-        ->assert($input),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('1 must be an array')
-        ->and($fullMessage)->toBe(<<<'FULL_MESSAGE'
+final class Issue799Test extends TestCase
+{
+    private const string INPUT = 'http://www.google.com/search?q=respect.github.com';
+
+    #[Test]
+    public function should_render_all_messages_when_after_uses_a_countable_callback(): void
+    {
+        $validator = v::init()
+            ->after(
+                [new CountableStub(1), 'count'],
+                v::arrayVal()->key('scheme', v::startsWith('https')),
+            );
+
+        $exception = self::catch(fn() => $validator->assert(self::INPUT));
+
+        self::assertSame('1 must be an array', $exception->getMessage());
+        self::assertSame(
+            <<<'FULL_MESSAGE'
             - 1 must pass all the rules
               - 1 must be an array
               - `.scheme` must be present
-            FULL_MESSAGE)
-        ->and($messages)->toBe([
+            FULL_MESSAGE,
+            $exception->getFullMessage(),
+        );
+        self::assertSame([
             '__root__' => '1 must pass all the rules',
             'arrayVal' => '1 must be an array',
             'scheme' => '`.scheme` must be present',
-        ]),
-));
+        ], $exception->getMessages());
+    }
 
-test('https://github.com/Respect/Validation/issues/799 | #2', catchAll(
-    fn() => v::init()
-        ->after(
-            fn($url) => parse_url((string) $url),
-            v::arrayVal()->key('scheme', v::startsWith('https')),
-        )
-        ->assert($input),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`.scheme` must start with "https"')
-        ->and($fullMessage)->toBe('- `.scheme` must start with "https"')
-        ->and($messages)->toBe(['scheme' => '`.scheme` must start with "https"']),
-));
+    #[Test]
+    public function should_render_all_messages_when_after_uses_a_closure_callback(): void
+    {
+        $validator = v::init()
+            ->after(
+                fn($url) => parse_url((string) $url),
+                v::arrayVal()->key('scheme', v::startsWith('https')),
+            );
+
+        $exception = self::catch(fn() => $validator->assert(self::INPUT));
+
+        self::assertSame('`.scheme` must start with "https"', $exception->getMessage());
+        self::assertSame('- `.scheme` must start with "https"', $exception->getFullMessage());
+        self::assertSame(['scheme' => '`.scheme` must start with "https"'], $exception->getMessages());
+    }
+}

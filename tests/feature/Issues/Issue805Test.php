@@ -9,10 +9,21 @@
 
 declare(strict_types=1);
 
-test('https://github.com/Respect/Validation/issues/805', catchAll(
-    fn() => v::key('email', v::templated('WRONG EMAIL!!!!!!', v::email()))->assert(['email' => 'qwe']),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('WRONG EMAIL!!!!!!')
-        ->and($fullMessage)->toBe('- WRONG EMAIL!!!!!!')
-        ->and($messages)->toBe(['email' => 'WRONG EMAIL!!!!!!']),
-));
+namespace Respect\Validation\Feature\Issues;
+
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+
+final class Issue805Test extends TestCase
+{
+    #[Test]
+    public function should_render_the_custom_template_when_a_key_rule_fails(): void
+    {
+        $exception = self::catch(fn() => v::key('email', v::templated('WRONG EMAIL!!!!!!', v::email()))->assert(['email' => 'qwe']));
+
+        self::assertSame('WRONG EMAIL!!!!!!', $exception->getMessage());
+        self::assertSame('- WRONG EMAIL!!!!!!', $exception->getFullMessage());
+        self::assertSame(['email' => 'WRONG EMAIL!!!!!!'], $exception->getMessages());
+    }
+}

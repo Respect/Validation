@@ -9,9 +9,20 @@
 
 declare(strict_types=1);
 
-use Respect\Validation\ValidatorBuilder;
+namespace Respect\Validation\Feature;
 
-test('Scenario #1', catchMessage(function (): void {
-    v::templated('{{subject}} is not tasty', ValidatorBuilder::satisfies('is_int')->between(1, 2))->assert('something');
-},
-fn(string $message) => expect($message)->toBe('"something" is not tasty')));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+
+final class SetTemplateWithMultipleValidatorsShouldUseTemplateAsMainMessageTest extends TestCase
+{
+    #[Test]
+    public function should_use_template_as_main_message_with_multiple_validators(): void
+    {
+        self::assertSame(
+            '"something" is not tasty',
+            self::catch(fn() => v::templated('{{subject}} is not tasty', v::satisfies('is_int')->between(1, 2))->assert('something'))->getMessage(),
+        );
+    }
+}

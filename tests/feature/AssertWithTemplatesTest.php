@@ -9,34 +9,51 @@
 
 declare(strict_types=1);
 
-test('Template as a string in the chain', catchAll(
-    fn() => v::templated('My string template in the chain', v::alwaysInvalid())->assert(1),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('My string template in the chain')
-        ->and($fullMessage)->toBe('- My string template in the chain')
-        ->and($messages)->toBe(['alwaysInvalid' => 'My string template in the chain']),
-));
+namespace Respect\Validation\Feature;
 
-test('Template as an array in the chain', catchAll(
-    fn() => v::alwaysInvalid()->assert(1, ['alwaysInvalid' => 'My array template in the chain']),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('My array template in the chain')
-        ->and($fullMessage)->toBe('- My array template in the chain')
-        ->and($messages)->toBe(['alwaysInvalid' => 'My array template in the chain']),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('Runtime template as string', catchAll(
-    fn() => v::alwaysInvalid()->assert(1, 'My runtime template as string'),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('My runtime template as string')
-        ->and($fullMessage)->toBe('- My runtime template as string')
-        ->and($messages)->toBe(['alwaysInvalid' => 'My runtime template as string']),
-));
+final class AssertWithTemplatesTest extends TestCase
+{
+    #[Test]
+    public function should_render_template_as_a_string_in_the_chain(): void
+    {
+        $exception = self::catch(fn() => v::templated('My string template in the chain', v::alwaysInvalid())->assert(1));
 
-test('Runtime template as an array', catchAll(
-    fn() => v::alwaysInvalid()->assert(1, ['alwaysInvalid' => 'My runtime template an array']),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('My runtime template an array')
-        ->and($fullMessage)->toBe('- My runtime template an array')
-        ->and($messages)->toBe(['alwaysInvalid' => 'My runtime template an array']),
-));
+        self::assertSame('My string template in the chain', $exception->getMessage());
+        self::assertSame('- My string template in the chain', $exception->getFullMessage());
+        self::assertSame(['alwaysInvalid' => 'My string template in the chain'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_template_as_an_array_in_the_chain(): void
+    {
+        $exception = self::catch(fn() => v::alwaysInvalid()->assert(1, ['alwaysInvalid' => 'My array template in the chain']));
+
+        self::assertSame('My array template in the chain', $exception->getMessage());
+        self::assertSame('- My array template in the chain', $exception->getFullMessage());
+        self::assertSame(['alwaysInvalid' => 'My array template in the chain'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_runtime_template_as_string(): void
+    {
+        $exception = self::catch(fn() => v::alwaysInvalid()->assert(1, 'My runtime template as string'));
+
+        self::assertSame('My runtime template as string', $exception->getMessage());
+        self::assertSame('- My runtime template as string', $exception->getFullMessage());
+        self::assertSame(['alwaysInvalid' => 'My runtime template as string'], $exception->getMessages());
+    }
+
+    #[Test]
+    public function should_render_runtime_template_as_an_array(): void
+    {
+        $exception = self::catch(fn() => v::alwaysInvalid()->assert(1, ['alwaysInvalid' => 'My runtime template an array']));
+
+        self::assertSame('My runtime template an array', $exception->getMessage());
+        self::assertSame('- My runtime template an array', $exception->getFullMessage());
+        self::assertSame(['alwaysInvalid' => 'My runtime template an array'], $exception->getMessages());
+    }
+}

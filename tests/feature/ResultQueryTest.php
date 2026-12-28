@@ -8,129 +8,162 @@
 
 declare(strict_types=1);
 
-test('findByPath with nested keys', function (): void {
-    $validator = v::key('user', v::key('email', v::email()))
-        ->key('items', v::each(v::positive()));
+namespace Respect\Validation\Feature;
 
-    $result = $validator->validate([
-        'user' => ['email' => 'invalid'],
-        'items' => [10, -5, 20],
-    ]);
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-    $emailResult = $result->findByPath('user.email');
-    expect()
-        ->and($emailResult)->not->toBeNull()
-        ->and($emailResult?->hasFailed())->toBeTrue()
-        ->and($emailResult?->getMessage())->toBe('`.user.email` must be an email address');
-});
+final class ResultQueryTest extends TestCase
+{
+    #[Test]
+    public function should_find_by_path_with_nested_keys(): void
+    {
+        $validator = v::key('user', v::key('email', v::email()))
+            ->key('items', v::each(v::positive()));
 
-test('findByPath with array index', function (): void {
-    $validator = v::key('items', v::each(v::positive()));
+        $result = $validator->validate([
+            'user' => ['email' => 'invalid'],
+            'items' => [10, -5, 20],
+        ]);
 
-    $result = $validator->validate([
-        'items' => [10, -5, 20],
-    ]);
+        $emailResult = $result->findByPath('user.email');
 
-    $itemResult = $result->findByPath('items.1');
-    expect()
-        ->and($itemResult)->not->toBeNull()
-        ->and($itemResult?->hasFailed())->toBeTrue()
-        ->and($itemResult?->getMessage())->toBe('`.items.1` must be a positive number');
-});
+        self::assertNotNull($emailResult);
+        self::assertTrue($emailResult->hasFailed());
+        self::assertSame('`.user.email` must be an email address', $emailResult->getMessage());
+    }
 
-test('findByName with named validator', function (): void {
-    $result = v::named('User Email', v::email())->validate('bad');
+    #[Test]
+    public function should_find_by_path_with_array_index(): void
+    {
+        $validator = v::key('items', v::each(v::positive()));
 
-    $namedResult = $result->findByName('User Email');
-    expect()
-        ->and($namedResult)->not->toBeNull()
-        ->and($namedResult?->hasFailed())->toBeTrue()
-        ->and($namedResult?->getMessage())->toBe('User Email must be an email address');
-});
+        $result = $validator->validate([
+            'items' => [10, -5, 20],
+        ]);
 
-test('findById with validator id', function (): void {
-    $result = v::stringType()->email()->validate(123);
+        $itemResult = $result->findByPath('items.1');
 
-    $stringResult = $result->findById('stringType');
-    expect()
-        ->and($stringResult)->not->toBeNull()
-        ->and($stringResult?->hasFailed())->toBeTrue()
-        ->and($stringResult?->getMessage())->toBe('123 must be a string');
-});
+        self::assertNotNull($itemResult);
+        self::assertTrue($itemResult->hasFailed());
+        self::assertSame('`.items.1` must be a positive number', $itemResult->getMessage());
+    }
 
-test('findByPath returns null when path not found', function (): void {
-    $result = v::key('user', v::email())->validate(['user' => 'bad']);
+    #[Test]
+    public function should_find_by_name_with_named_validator(): void
+    {
+        $result = v::named('User Email', v::email())->validate('bad');
 
-    expect($result->findByPath('nonexistent'))->toBeNull();
-});
+        $namedResult = $result->findByName('User Email');
 
-test('findByName returns null when name not found', function (): void {
-    $result = v::email()->validate('bad');
+        self::assertNotNull($namedResult);
+        self::assertTrue($namedResult->hasFailed());
+        self::assertSame('User Email must be an email address', $namedResult->getMessage());
+    }
 
-    expect($result->findByName('Nonexistent'))->toBeNull();
-});
+    #[Test]
+    public function should_find_by_id_with_validator_id(): void
+    {
+        $result = v::stringType()->email()->validate(123);
 
-test('findById returns null when id not found', function (): void {
-    $result = v::email()->validate('bad');
+        $stringResult = $result->findById('stringType');
 
-    expect($result->findById('nonexistent'))->toBeNull();
-});
+        self::assertNotNull($stringResult);
+        self::assertTrue($stringResult->hasFailed());
+        self::assertSame('123 must be a string', $stringResult->getMessage());
+    }
 
-test('findByPath with wildcard matches first item', function (): void {
-    $validator = v::key('items', v::each(v::stringType()));
+    #[Test]
+    public function should_return_null_when_finding_by_path_that_does_not_exist(): void
+    {
+        $result = v::key('user', v::email())->validate(['user' => 'bad']);
 
-    $result = $validator->validate([
-        'items' => ['valid', 123, 'also-valid'],
-    ]);
+        self::assertNull($result->findByPath('nonexistent'));
+    }
 
-    $firstMatch = $result->findByPath('items.*');
+    #[Test]
+    public function should_return_null_when_finding_by_name_that_does_not_exist(): void
+    {
+        $result = v::email()->validate('bad');
 
-    expect($firstMatch?->getMessage())->toBe('`.items.1` must be a string');
-});
+        self::assertNull($result->findByName('Nonexistent'));
+    }
 
-test('findByPath with wildcard at start matches prefix', function (): void {
-    $validator = v::key('user', v::key('email', v::email()))
-        ->key('admin', v::key('email', v::email()));
+    #[Test]
+    public function should_return_null_when_finding_by_id_that_does_not_exist(): void
+    {
+        $result = v::email()->validate('bad');
 
-    $result = $validator->validate([
-        'user' => ['email' => 'invalid'],
-        'admin' => ['email' => 'bad'],
-    ]);
+        self::assertNull($result->findById('nonexistent'));
+    }
 
-    $firstMatch = $result->findByPath('*.email');
+    #[Test]
+    public function should_find_by_path_with_wildcard_matching_the_first_item(): void
+    {
+        $validator = v::key('items', v::each(v::stringType()));
 
-    expect($firstMatch?->getMessage())->toBe('`.user.email` must be an email address');
-});
+        $result = $validator->validate([
+            'items' => ['valid', 123, 'also-valid'],
+        ]);
 
-test('findByPath with wildcard in middle of path', function (): void {
-    $validator = v::key('data', v::key('items', v::each(v::positive())));
+        $firstMatch = $result->findByPath('items.*');
 
-    $result = $validator->validate([
-        'data' => ['items' => [10, -5, 20]],
-    ]);
+        self::assertSame('`.items.1` must be a string', $firstMatch?->getMessage());
+    }
 
-    $firstMatch = $result->findByPath('data.items.*');
+    #[Test]
+    public function should_find_by_path_with_wildcard_at_the_start_matching_the_prefix(): void
+    {
+        $validator = v::key('user', v::key('email', v::email()))
+            ->key('admin', v::key('email', v::email()));
 
-    expect($firstMatch?->getMessage())->toBe('`.data.items.1` must be a positive number');
-});
+        $result = $validator->validate([
+            'user' => ['email' => 'invalid'],
+            'admin' => ['email' => 'bad'],
+        ]);
 
-test('findByPath with nested wildcards', function (): void {
-    $validator = v::key('groups', v::each(v::key('items', v::each(v::stringType()))));
+        $firstMatch = $result->findByPath('*.email');
 
-    $result = $validator->validate([
-        'groups' => [
-            ['items' => ['valid', 123]],
-            ['items' => ['ok', 456]],
-        ],
-    ]);
+        self::assertSame('`.user.email` must be an email address', $firstMatch?->getMessage());
+    }
 
-    $firstMatch = $result->findByPath('groups.*.*');
+    #[Test]
+    public function should_find_by_path_with_wildcard_in_the_middle_of_the_path(): void
+    {
+        $validator = v::key('data', v::key('items', v::each(v::positive())));
 
-    expect($firstMatch?->getMessage())->toBe('`.groups.0.items.1` must be a string');
-});
+        $result = $validator->validate([
+            'data' => ['items' => [10, -5, 20]],
+        ]);
 
-test('findByPath with wildcard returns null when no matches', function (): void {
-    $result = v::key('user', v::email())->validate(['user' => 'bad']);
+        $firstMatch = $result->findByPath('data.items.*');
 
-    expect($result->findByPath('nonexistent.*'))->toBeNull();
-});
+        self::assertSame('`.data.items.1` must be a positive number', $firstMatch?->getMessage());
+    }
+
+    #[Test]
+    public function should_find_by_path_with_nested_wildcards(): void
+    {
+        $validator = v::key('groups', v::each(v::key('items', v::each(v::stringType()))));
+
+        $result = $validator->validate([
+            'groups' => [
+                ['items' => ['valid', 123]],
+                ['items' => ['ok', 456]],
+            ],
+        ]);
+
+        $firstMatch = $result->findByPath('groups.*.*');
+
+        self::assertSame('`.groups.0.items.1` must be a string', $firstMatch?->getMessage());
+    }
+
+    #[Test]
+    public function should_return_null_when_finding_by_path_with_a_wildcard_and_no_matches(): void
+    {
+        $result = v::key('user', v::email())->validate(['user' => 'bad']);
+
+        self::assertNull($result->findByPath('nonexistent.*'));
+    }
+}

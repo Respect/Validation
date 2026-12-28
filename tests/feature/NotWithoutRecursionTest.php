@@ -9,10 +9,23 @@
 
 declare(strict_types=1);
 
-use Respect\Validation\ValidatorBuilder;
+namespace Respect\Validation\Feature;
 
-test('Scenario #1', catchMessage(function (): void {
-    $validator = ValidatorBuilder::not(ValidatorBuilder::intVal()->positive());
-    $validator->assert(2);
-},
-fn(string $message) => expect($message)->toBe('2 must not be an integer')));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+
+final class NotWithoutRecursionTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_when_negated_validator_is_created_without_recursion(): void
+    {
+        self::assertSame(
+            '2 must not be an integer',
+            self::catch(function (): void {
+                $validator = v::not(v::intVal()->positive());
+                $validator->assert(2);
+            })->getMessage(),
+        );
+    }
+}

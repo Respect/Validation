@@ -8,67 +8,128 @@
 
 declare(strict_types=1);
 
-test('uppercase modifier', catchMessage(
-    fn() => v::templated('{{input|uppercase}} is not valid', v::email())->assert('not an email'),
-    fn(string $message) => expect($message)->toBe('NOT AN EMAIL is not valid'),
-));
+namespace Respect\Validation\Feature;
 
-test('lowercase modifier', catchMessage(
-    fn() => v::templated('{{input|lowercase}} is not valid', v::email())->assert('NOT AN EMAIL'),
-    fn(string $message) => expect($message)->toBe('not an email is not valid'),
-));
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 
-test('mask modifier', catchMessage(
-    fn() => v::templated('{{input|mask:1-4}} is masked', v::alwaysInvalid())->assert('secret'),
-    fn(string $message) => expect($message)->toBe('****et is masked'),
-));
+final class FormatterModifierTest extends TestCase
+{
+    #[Test]
+    public function should_render_message_with_uppercase_modifier(): void
+    {
+        self::assertSame(
+            'NOT AN EMAIL is not valid',
+            self::catch(fn() => v::templated('{{input|uppercase}} is not valid', v::email())->assert('not an email'))->getMessage(),
+        );
+    }
 
-test('mask modifier with custom replacement', catchMessage(
-    fn() => v::templated('{{input|mask:1-4:X}} is masked', v::alwaysInvalid())->assert('secret'),
-    fn(string $message) => expect($message)->toBe('XXXXet is masked'),
-));
+    #[Test]
+    public function should_render_message_with_lowercase_modifier(): void
+    {
+        self::assertSame(
+            'not an email is not valid',
+            self::catch(fn() => v::templated('{{input|lowercase}} is not valid', v::email())->assert('NOT AN EMAIL'))->getMessage(),
+        );
+    }
 
-test('pattern modifier', catchMessage(
-    fn() => v::templated('Formatted: {{input|pattern:###-####}}', v::alwaysInvalid())->assert('1234567'),
-    fn(string $message) => expect($message)->toBe('Formatted: 123-4567'),
-));
+    #[Test]
+    public function should_render_message_with_mask_modifier(): void
+    {
+        self::assertSame(
+            '****et is masked',
+            self::catch(fn() => v::templated('{{input|mask:1-4}} is masked', v::alwaysInvalid())->assert('secret'))->getMessage(),
+        );
+    }
 
-test('date modifier', catchMessage(
-    fn() => v::templated('Date: {{input|date:d/m/Y}}', v::alwaysInvalid())->assert('2024-01-15'),
-    fn(string $message) => expect($message)->toBe('Date: 15/01/2024'),
-));
+    #[Test]
+    public function should_render_message_with_mask_modifier_and_custom_replacement(): void
+    {
+        self::assertSame(
+            'XXXXet is masked',
+            self::catch(fn() => v::templated('{{input|mask:1-4:X}} is masked', v::alwaysInvalid())->assert('secret'))->getMessage(),
+        );
+    }
 
-test('number modifier', catchMessage(
-    fn() => v::templated('Value: {{input|number:2}}', v::alwaysInvalid())->assert('1234567.89'),
-    fn(string $message) => expect($message)->toBe('Value: 1,234,567.89'),
-));
+    #[Test]
+    public function should_render_message_with_pattern_modifier(): void
+    {
+        self::assertSame(
+            'Formatted: 123-4567',
+            self::catch(fn() => v::templated('Formatted: {{input|pattern:###-####}}', v::alwaysInvalid())->assert('1234567'))->getMessage(),
+        );
+    }
 
-test('creditCard modifier', catchMessage(
-    fn() => v::templated('Card: {{input|creditCard}}', v::alwaysInvalid())->assert('4532015112830366'),
-    fn(string $message) => expect($message)->toBe('Card: 4532 0151 1283 0366'),
-));
+    #[Test]
+    public function should_render_message_with_date_modifier(): void
+    {
+        self::assertSame(
+            'Date: 15/01/2024',
+            self::catch(fn() => v::templated('Date: {{input|date:d/m/Y}}', v::alwaysInvalid())->assert('2024-01-15'))->getMessage(),
+        );
+    }
 
-test('secureCreditCard modifier', catchMessage(
-    fn() => v::templated('Card: {{input|secureCreditCard}}', v::alwaysInvalid())->assert('4532015112830366'),
-    fn(string $message) => expect($message)->toBe('Card: 4532 **** **** 0366'),
-));
+    #[Test]
+    public function should_render_message_with_number_modifier(): void
+    {
+        self::assertSame(
+            'Value: 1,234,567.89',
+            self::catch(fn() => v::templated('Value: {{input|number:2}}', v::alwaysInvalid())->assert('1234567.89'))->getMessage(),
+        );
+    }
 
-test('trim modifier', catchMessage(
-    fn() => v::templated('{{input|trim}} is not valid', v::email())->assert('  not-email  '),
-    fn(string $message) => expect($message)->toBe('not-email is not valid'),
-));
+    #[Test]
+    public function should_render_message_with_credit_card_modifier(): void
+    {
+        self::assertSame(
+            'Card: 4532 0151 1283 0366',
+            self::catch(fn() => v::templated('Card: {{input|creditCard}}', v::alwaysInvalid())->assert('4532015112830366'))->getMessage(),
+        );
+    }
 
-test('metric modifier', catchMessage(
-    fn() => v::templated('Distance: {{input|metric:mm}}', v::alwaysInvalid())->assert('5000'),
-    fn(string $message) => expect($message)->toBe('Distance: 5m'),
-));
+    #[Test]
+    public function should_render_message_with_secure_credit_card_modifier(): void
+    {
+        self::assertSame(
+            'Card: 4532 **** **** 0366',
+            self::catch(fn() => v::templated('Card: {{input|secureCreditCard}}', v::alwaysInvalid())->assert('4532015112830366'))->getMessage(),
+        );
+    }
 
-test('custom parameter with modifier', catchMessage(
-    fn() => v::templated('Name: {{name|uppercase}}', v::alwaysInvalid(), ['name' => 'john'])->assert(1),
-    fn(string $message) => expect($message)->toBe('Name: JOHN'),
-));
+    #[Test]
+    public function should_render_message_with_trim_modifier(): void
+    {
+        self::assertSame(
+            'not-email is not valid',
+            self::catch(fn() => v::templated('{{input|trim}} is not valid', v::email())->assert('  not-email  '))->getMessage(),
+        );
+    }
 
-test('chained modifiers', catchMessage(
-    fn() => v::templated('{{input|mask:1-4|uppercase}}', v::alwaysInvalid())->assert('secret'),
-    fn(string $message) => expect($message)->toBe('****ET'),
-));
+    #[Test]
+    public function should_render_message_with_metric_modifier(): void
+    {
+        self::assertSame(
+            'Distance: 5m',
+            self::catch(fn() => v::templated('Distance: {{input|metric:mm}}', v::alwaysInvalid())->assert('5000'))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_message_with_custom_parameter_and_modifier(): void
+    {
+        self::assertSame(
+            'Name: JOHN',
+            self::catch(fn() => v::templated('Name: {{name|uppercase}}', v::alwaysInvalid(), ['name' => 'john'])->assert(1))->getMessage(),
+        );
+    }
+
+    #[Test]
+    public function should_render_message_with_chained_modifiers(): void
+    {
+        self::assertSame(
+            '****ET',
+            self::catch(fn() => v::templated('{{input|mask:1-4|uppercase}}', v::alwaysInvalid())->assert('secret'))->getMessage(),
+        );
+    }
+}

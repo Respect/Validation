@@ -9,37 +9,39 @@
 
 declare(strict_types=1);
 
-test('Scenario #1', catchFullMessage(
-    fn() => v::named('the given data', v::init()
-        ->key(
-            'mysql',
-            v::init()
-                ->key('host', v::stringType())
-                ->key('user', v::stringType())
-                ->key('password', v::stringType())
-                ->key('schema', v::stringType()),
-        )
-        ->key(
-            'postgresql',
-            v::init()
-                ->key('host', v::stringType())
-                ->key('user', v::stringType())
-                ->key('password', v::stringType())
-                ->key('schema', v::stringType()),
-        ))
-        ->assert([
-            'mysql' => [
-                'host' => 42,
-                'schema' => 42,
-            ],
-            'postgresql' => [
-                'user' => 42,
-                'password' => 42,
-            ],
-        ]),
-    // This is failing because the paths now have name.
-    // the name should not be displayed on the children if the parent is being displayed.
-    fn(string $fullMessage) => expect($fullMessage)->toBe(<<<'FULL_MESSAGE'
+namespace Respect\Validation\Feature;
+
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+
+final class AssertWithKeysTest extends TestCase
+{
+    #[Test]
+    public function should_render_full_message_when_asserting_with_keys(): void
+    {
+        $validator = v::named('the given data', v::init()
+            ->key(
+                'mysql',
+                v::init()
+                    ->key('host', v::stringType())
+                    ->key('user', v::stringType())
+                    ->key('password', v::stringType())
+                    ->key('schema', v::stringType()),
+            )
+            ->key(
+                'postgresql',
+                v::init()
+                    ->key('host', v::stringType())
+                    ->key('user', v::stringType())
+                    ->key('password', v::stringType())
+                    ->key('schema', v::stringType()),
+            ));
+
+        // This is failing because the paths now have name.
+        // the name should not be displayed on the children if the parent is being displayed.
+        self::assertSame(
+            <<<'FULL_MESSAGE'
             - the given data must pass all the rules
               - `.mysql` must pass all the rules
                 - `.mysql.host` must be a string
@@ -51,5 +53,8 @@ test('Scenario #1', catchFullMessage(
                 - `.postgresql.user` must be a string
                 - `.postgresql.password` must be a string
                 - `.postgresql.schema` must be present
-            FULL_MESSAGE),
-));
+            FULL_MESSAGE,
+            self::catch(fn() => $validator->assert(['mysql' => ['host' => 42, 'schema' => 42], 'postgresql' => ['user' => 42, 'password' => 42]]))->getFullMessage(),
+        );
+    }
+}

@@ -9,23 +9,35 @@
 
 declare(strict_types=1);
 
+namespace Respect\Validation\Feature\Issues;
+
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
 use Respect\Validation\Validators\Core\Simple;
 
-test('https://github.com/Respect/Validation/issues/1477', catchAll(
-    fn() => v::key(
-        'Address',
-        v::templated(
-            '{{subject}} is not good!',
-            new class extends Simple {
-                public function isValid(mixed $input): bool
-                {
-                    return false;
-                }
-            },
-        ),
-    )->assert(['Address' => 'cvejvn']),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`.Address` is not good!')
-        ->and($fullMessage)->toBe('- `.Address` is not good!')
-        ->and($messages)->toBe(['Address' => '`.Address` is not good!']),
-));
+final class Issue1477Test extends TestCase
+{
+    #[Test]
+    public function should_render_the_custom_template_when_a_custom_rule_fails(): void
+    {
+        $validator = v::key(
+            'Address',
+            v::templated(
+                '{{subject}} is not good!',
+                new class extends Simple {
+                    public function isValid(mixed $input): bool
+                    {
+                        return false;
+                    }
+                },
+            ),
+        );
+
+        $exception = self::catch(fn() => $validator->assert(['Address' => 'cvejvn']));
+
+        self::assertSame('`.Address` is not good!', $exception->getMessage());
+        self::assertSame('- `.Address` is not good!', $exception->getFullMessage());
+        self::assertSame(['Address' => '`.Address` is not good!'], $exception->getMessages());
+    }
+}

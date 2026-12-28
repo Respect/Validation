@@ -9,15 +9,26 @@
 
 declare(strict_types=1);
 
-test('https://github.com/Respect/Validation/issues/425', catchAll(
-    function (): void {
-        $validator = v::init()
-            ->key('age', v::intType()->notBlank()->noneOf(v::stringType(), v::arrayType()))
-            ->key('reference', v::stringType()->notBlank()->lengthBetween(1, 50));
-        $validator->assert(['age' => 1]);
-    },
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`.reference` must be present')
-        ->and($fullMessage)->toBe('- `.reference` must be present')
-        ->and($messages)->toBe(['reference' => '`.reference` must be present']),
-));
+namespace Respect\Validation\Feature\Issues;
+
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+
+final class Issue425Test extends TestCase
+{
+    #[Test]
+    public function should_render_all_messages_when_a_key_is_missing(): void
+    {
+        $exception = self::catch(function (): void {
+            $validator = v::init()
+                ->key('age', v::intType()->notBlank()->noneOf(v::stringType(), v::arrayType()))
+                ->key('reference', v::stringType()->notBlank()->lengthBetween(1, 50));
+            $validator->assert(['age' => 1]);
+        });
+
+        self::assertSame('`.reference` must be present', $exception->getMessage());
+        self::assertSame('- `.reference` must be present', $exception->getFullMessage());
+        self::assertSame(['reference' => '`.reference` must be present'], $exception->getMessages());
+    }
+}

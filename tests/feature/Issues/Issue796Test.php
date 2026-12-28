@@ -10,25 +10,36 @@
 
 declare(strict_types=1);
 
-test('https://github.com/Respect/Validation/issues/796', catchAll(
-    fn() => v::named('the given data', v::init()
-        ->key(
-            'mysql',
-            v::init()
-                ->key('host', v::stringType())
-                ->key('user', v::stringType())
-                ->key('password', v::stringType())
-                ->key('schema', v::stringType()),
-        )
-        ->key(
-            'postgresql',
-            v::init()
-                ->key('host', v::stringType())
-                ->key('user', v::stringType())
-                ->key('password', v::stringType())
-                ->key('schema', v::stringType()),
-        ))
-        ->assert([
+namespace Respect\Validation\Feature\Issues;
+
+use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\TestCase;
+use Respect\Validation\ValidatorBuilder as v;
+
+final class Issue796Test extends TestCase
+{
+    #[Test]
+    public function should_render_all_messages_when_nested_keys_of_a_named_rule_fail(): void
+    {
+        $validator = v::named('the given data', v::init()
+            ->key(
+                'mysql',
+                v::init()
+                    ->key('host', v::stringType())
+                    ->key('user', v::stringType())
+                    ->key('password', v::stringType())
+                    ->key('schema', v::stringType()),
+            )
+            ->key(
+                'postgresql',
+                v::init()
+                    ->key('host', v::stringType())
+                    ->key('user', v::stringType())
+                    ->key('password', v::stringType())
+                    ->key('schema', v::stringType()),
+            ));
+
+        $input = [
             'mysql' => [
                 'host' => 42,
                 'user' => 'user',
@@ -41,17 +52,23 @@ test('https://github.com/Respect/Validation/issues/796', catchAll(
                 'password' => 'password',
                 'schema' => 'schema',
             ],
-        ]),
-    fn(string $message, string $fullMessage, array $messages) => expect()
-        ->and($message)->toBe('`.mysql.host` (<- the given data) must be a string')
-        ->and($fullMessage)->toBe(<<<'FULL_MESSAGE'
+        ];
+
+        $exception = self::catch(fn() => $validator->assert($input));
+
+        self::assertSame('`.mysql.host` (<- the given data) must be a string', $exception->getMessage());
+        self::assertSame(
+            <<<'FULL_MESSAGE'
             - the given data must pass all the rules
               - `.mysql.host` must be a string
               - `.postgresql.user` must be a string
-            FULL_MESSAGE)
-        ->and($messages)->toBe([
+            FULL_MESSAGE,
+            $exception->getFullMessage(),
+        );
+        self::assertSame([
             '__root__' => 'the given data must pass all the rules',
             'mysql' => '`.mysql.host` must be a string',
             'postgresql' => '`.postgresql.user` must be a string',
-        ]),
-));
+        ], $exception->getMessages());
+    }
+}
