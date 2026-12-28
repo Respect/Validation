@@ -26,8 +26,6 @@ jobs:
           php-version: ${{ matrix.php-version }}
 
       - run: composer phpunit
-      - run: composer pest
-      - run: composer inference
 
   code-coverage:
     name: Code Coverage
@@ -40,7 +38,7 @@ jobs:
           coverage: pcov
 
       - name: Generating Code Coverage Report
-        run: ./vendor/bin/pest --compact --coverage-clover=coverage.xml
+        run: vendor/bin/phpunit --coverage-clover=coverage.xml
 
       - name: Send Code Coverage Report to Codecov.io
         uses: codecov/codecov-action@v5

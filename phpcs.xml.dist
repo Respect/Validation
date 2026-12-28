@@ -24,9 +24,6 @@
     <rule ref="Squiz.Arrays.ArrayDeclaration.ValueNoNewline">
         <exclude-pattern>src/Validators/Tld.php</exclude-pattern>
     </rule>
-    <rule ref="Squiz.Functions.GlobalFunction">
-        <exclude-pattern>tests/Pest.php</exclude-pattern>
-    </rule>
     <rule ref="Generic.Files.LineLength.TooLong">
         <exclude-pattern>src/Mixins/</exclude-pattern>
         <exclude-pattern>tests/.+Test.php</exclude-pattern>
@@ -47,11 +44,9 @@
         <exclude-pattern>src/Mixins/</exclude-pattern>
     </rule>
     <rule ref="SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic">
-        <exclude-pattern>tests/Pest.php</exclude-pattern>
         <exclude-pattern>tests/feature</exclude-pattern>
     </rule>
     <rule ref="SlevomatCodingStandard.Classes.ClassStructure">
-        <exclude-pattern>tests/Pest.php</exclude-pattern>
         <exclude-pattern>tests/feature</exclude-pattern>
     </rule>
 </ruleset>
