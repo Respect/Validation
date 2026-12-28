@@ -3,6 +3,6 @@
 // SPDX-License-Identifier: MPL-2.0-no-copyleft-exception
 return [
     'exceptions' => [],
-    'rules' => ['CLOUD66.WS', 'COM.WS', 'DYNDNS.WS', 'EDU.WS', 'GOV.WS', 'MYPETS.WS', 'NET.WS', 'ORG.WS'],
+    'rules' => ['CLOUD66.WS', 'COM.WS', 'DYNDNS.WS', 'EDU.WS', 'GOV.WS', 'MYPETS.WS', 'NET.WS', 'ORG.WS', 'POEHALI.WS'],
     'wildcards' => ['ADVISOR.WS'],
 ];
