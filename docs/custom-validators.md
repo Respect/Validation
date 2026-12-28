@@ -11,8 +11,11 @@ You can also create and use your own validators. To do this, you will need to cr
 a validator and an exception to go with the validator.
 
 To create a validator, you need to create a class that implements the `Validator` interface
-and is within the Validators `namespace`. It is convenient to just extend the `Simple` or
-`Standard` class. When the validator is called the logic inside the validate method will be
+and is within the Validators `namespace`. It is convenient to just extend one of the base
+classes from the `Respect\Validation\Validators\Core` namespace.
+
+When your validator has its own logic to say whether an input is valid, extend the `Simple`
+class: when the validator is called the logic inside the `isValid()` method will be
 executed. Here's how the class should look:
 
 ```php
@@ -36,6 +39,29 @@ final class Something extends Simple
 
 The `'{{subject}} is not something` message would be used when you call the validator
 with the `not()`.
+
+When your validator only runs another validator, extend the `Wrapper` class instead. It
+holds the wrapped validator, evaluates the input with it and passes the result through, so
+your class only has to say which validator it wraps:
+
+```php
+namespace My\Validation\Validators;
+
+use Respect\Validation\Validators\AnyOf;
+use Respect\Validation\Validators\Cnpj;
+use Respect\Validation\Validators\Core\Wrapper;
+use Respect\Validation\Validators\Cpf;
+
+final class BrazilianDocument extends Wrapper
+{
+    public function __construct()
+    {
+        parent::__construct(new AnyOf(new Cpf(), new Cnpj()));
+    }
+}
+```
+
+Because `Wrapper` passes the result through, the messages come from the wrapped validators.
 
 All classes in Validation are created by the `Factory` class. If you want
 Validation to execute your validator (or validators) in the chain, you must overwrite the
