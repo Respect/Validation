@@ -7,8 +7,7 @@ SPDX-FileContributor: Henrique Moody <henriquemoody@gmail.com>
 
 # Custom validators
 
-You can also create and use your own validators. To do this, you will need to create
-a validator and an exception to go with the validator.
+You can also create and use your own validators.
 
 To create a validator, you need to create a class that implements the `Validator` interface
 and is within the Validators `namespace`. It is convenient to just extend one of the base
@@ -62,6 +61,10 @@ final class BrazilianDocument extends Wrapper
 ```
 
 Because `Wrapper` passes the result through, the messages come from the wrapped validators.
+
+This is the shape of the in-house `NotBlank` validator: it wraps `Not(Blank())`
+so the composition can be used as a PHP attribute (`#[NotBlank]`), while the
+messages keep coming from `Blank` (see [NotBlank](validators/NotBlank.md)).
 
 All classes in Validation are created by the `Factory` class. If you want
 Validation to execute your validator (or validators) in the chain, you must overwrite the

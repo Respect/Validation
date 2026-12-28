@@ -368,6 +368,9 @@ interface Chain extends Validator, AllChain, KeyChain, LengthChain, MaxChain, Mi
     public function not(Validator $validator): Chain;
 
     /** @return Chain<TSure> */
+    public function notBlank(): Chain;
+
+    /** @return Chain<TSure> */
     public function nullOr(Validator $validator): Chain;
 
     /** @return Chain<TSure> */

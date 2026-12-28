@@ -327,6 +327,9 @@ interface AllChain
     public function allNot(Validator $validator): Chain;
 
     /** @return Chain<mixed> */
+    public function allNotBlank(): Chain;
+
+    /** @return Chain<mixed> */
     public function allNullType(): Chain;
 
     /** @return Chain<mixed> */

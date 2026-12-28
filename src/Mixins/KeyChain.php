@@ -330,6 +330,9 @@ interface KeyChain
     public function keyNot(int|string $key, Validator $validator): Chain;
 
     /** @return Chain<mixed> */
+    public function keyNotBlank(int|string $key): Chain;
+
+    /** @return Chain<mixed> */
     public function keyNullType(int|string $key): Chain;
 
     /** @return Chain<mixed> */

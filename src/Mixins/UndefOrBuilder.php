@@ -344,6 +344,9 @@ interface UndefOrBuilder
     /** @return Chain<mixed> */
     public static function undefOrNot(Validator $validator): Chain;
 
+    /** @return Chain<mixed> */
+    public static function undefOrNotBlank(): Chain;
+
     /** @return Chain<null|''> */
     public static function undefOrNullType(): Chain;
 

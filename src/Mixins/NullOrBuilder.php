@@ -347,6 +347,9 @@ interface NullOrBuilder
     /** @return Chain<mixed> */
     public static function nullOrNot(Validator $validator): Chain;
 
+    /** @return Chain<mixed> */
+    public static function nullOrNotBlank(): Chain;
+
     /** @return Chain<null> */
     public static function nullOrNullType(): Chain;
 

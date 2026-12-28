@@ -405,6 +405,10 @@ Or use the prefixed shortcut (see [New Features](#prefixed-shortcuts)):
 v::notBlank()->assert($input);
 ```
 
+Since 3.2, `NotBlank` is back as a class: a pure wrapper for `Not(Blank())` that
+exists so the composition can be used as a PHP attribute on properties (see
+[NotBlank](validators/NotBlank.md)).
+
 ##### `NotEmpty` renamed to `Falsy`
 
 The `NotEmpty` validator was renamed to `Falsy` with inverted logic:

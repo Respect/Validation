@@ -38,6 +38,16 @@ final class ValidatorBuilderTest extends TestCase
     }
 
     #[Test]
+    public function should_throw_component_exception_when_the_name_is_a_forbidden_composition(): void
+    {
+        $this->expectException(ComponentException::class);
+        $this->expectExceptionMessage('"nullOrBlank" is not a valid rule name');
+
+        // @phpstan-ignore-next-line
+        ValidatorBuilder::nullOrBlank();
+    }
+
+    #[Test]
     public function should_return_validator_instance_when_the_not_rule_is_called_with_arguments(): void
     {
         $validator = ValidatorBuilder::init();

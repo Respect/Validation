@@ -131,6 +131,7 @@ trait SmokeTestProvider
         yield 'Nip' => [new vs\Nip(), '1645865777'];
         yield 'NoneOf' => [new vs\NoneOf(new vs\IntVal(), new vs\FloatVal()), 'foo'];
         yield 'Not' => [new vs\Not(new vs\TrueVal()), false];
+        yield 'NotBlank' => [new vs\NotBlank(), 'foo'];
         yield 'NullOr' => [new vs\NullOr(new vs\IntVal()), null];
         yield 'Number' => [new vs\Number(), '123'];
         yield 'NullType' => [new vs\NullType(), null];

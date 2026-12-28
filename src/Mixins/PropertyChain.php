@@ -330,6 +330,9 @@ interface PropertyChain
     public function propertyNot(string $propertyName, Validator $validator): Chain;
 
     /** @return Chain<mixed> */
+    public function propertyNotBlank(string $propertyName): Chain;
+
+    /** @return Chain<mixed> */
     public function propertyNullType(string $propertyName): Chain;
 
     /** @return Chain<mixed> */

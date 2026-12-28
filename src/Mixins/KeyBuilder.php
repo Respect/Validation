@@ -330,6 +330,9 @@ interface KeyBuilder
     public static function keyNot(int|string $key, Validator $validator): Chain;
 
     /** @return Chain<array|\ArrayAccess> */
+    public static function keyNotBlank(int|string $key): Chain;
+
+    /** @return Chain<array|\ArrayAccess> */
     public static function keyNullType(int|string $key): Chain;
 
     /** @return Chain<array|\ArrayAccess> */

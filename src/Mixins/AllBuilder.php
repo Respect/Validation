@@ -326,6 +326,9 @@ interface AllBuilder
     /** @return Chain<iterable> */
     public static function allNot(Validator $validator): Chain;
 
+    /** @return Chain<iterable> */
+    public static function allNotBlank(): Chain;
+
     /** @return Chain<iterable<null>> */
     public static function allNullType(): Chain;
 

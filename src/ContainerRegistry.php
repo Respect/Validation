@@ -90,7 +90,11 @@ final class ContainerRegistry
                 return new FluentValidatorFactory(
                     new AutowiringLookup(
                         $lookup,
-                        new ComposableMap(PrefixConstants::COMPOSABLE, PrefixConstants::COMPOSABLE_WITH_ARGUMENT),
+                        new ComposableMap(
+                            PrefixConstants::COMPOSABLE,
+                            PrefixConstants::COMPOSABLE_WITH_ARGUMENT,
+                            PrefixConstants::FORBIDDEN,
+                        ),
                         $container->get(Resolver::class),
                     ),
                 );

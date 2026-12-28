@@ -348,6 +348,9 @@ interface NullOrChain
     public function nullOrNot(Validator $validator): Chain;
 
     /** @return Chain<mixed> */
+    public function nullOrNotBlank(): Chain;
+
+    /** @return Chain<mixed> */
     public function nullOrNullType(): Chain;
 
     /** @return Chain<mixed> */

@@ -41,7 +41,7 @@ In this page you will find a list of validators by their category.
 
 **Math**: [Factor][] - [Finite][] - [Infinite][] - [Multiple][] - [Negative][] - [Positive][]
 
-**Miscellaneous**: [Blank][] - [Falsy][] - [Named][] - [Templated][] - [Undef][]
+**Miscellaneous**: [Blank][] - [Falsy][] - [Named][] - [NotBlank][] - [Templated][] - [Undef][]
 
 **Nesting**: [After][] - [AllOf][] - [AnyOf][] - [Each][] - [EachKey][] - [Factory][] - [Given][] - [Key][] - [KeySet][] - [NoneOf][] - [Not][] - [NullOr][] - [OneOf][] - [Property][] - [PropertyOptional][] - [ShortCircuit][] - [UndefOr][] - [When][]
 
@@ -164,6 +164,7 @@ In this page you will find a list of validators by their category.
 - [Nip][] - `v::nip()->assert('1645865777');`
 - [NoneOf][] - `v::noneOf(v::intVal(), v::floatVal())->assert('foo');`
 - [Not][] - `v::not(v::ip())->assert('foo');`
+- [NotBlank][] - `v::notBlank()->assert('foo');`
 - [NullOr][] - `v::nullOr(v::email())->assert(null);`
 - [NullType][] - `v::nullType()->assert(null);`
 - [Number][] - `v::number()->assert(42);`
@@ -324,6 +325,7 @@ In this page you will find a list of validators by their category.
 [Nip]: validators/Nip.md "Validates whether the input is a Polish VAT identification number (NIP)."
 [NoneOf]: validators/NoneOf.md "Validates if NONE of the given validators validate:"
 [Not]: validators/Not.md "Negates any validator."
+[NotBlank]: validators/NotBlank.md "Validates if the given input is not a blank value."
 [NullOr]: validators/NullOr.md "Validates the input using a defined validator when the input is not `null`."
 [NullType]: validators/NullType.md "Validates whether the input is null."
 [Number]: validators/Number.md "Validates if the input is a number."

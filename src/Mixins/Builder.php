@@ -368,6 +368,9 @@ interface Builder extends AllBuilder, KeyBuilder, LengthBuilder, MaxBuilder, Min
     public static function not(Validator $validator): Chain;
 
     /** @return Chain<mixed> */
+    public static function notBlank(): Chain;
+
+    /** @return Chain<mixed> */
     public static function nullOr(Validator $validator): Chain;
 
     /** @return Chain<null> */
