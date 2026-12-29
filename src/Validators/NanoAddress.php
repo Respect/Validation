@@ -76,7 +76,7 @@ final class NanoAddress extends Simple
 
         $bytes = '';
         foreach (str_split(substr($bits, 4), 8) as $byte) {
-            $bytes .= chr((int) bindec($byte));
+            $bytes .= chr((int) bindec($byte) & 0xFF);
         }
 
         return hash_equals(strrev(self::blake2b(substr($bytes, 0, 32), 5)), substr($bytes, 32));
