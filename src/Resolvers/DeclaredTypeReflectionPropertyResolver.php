@@ -13,11 +13,12 @@ namespace Respect\Validation\Resolvers;
 use ReflectionIntersectionType;
 use ReflectionNamedType;
 use ReflectionProperty;
+use ReflectionType;
 use ReflectionUnionType;
 use Respect\Validation\Validator;
 use Respect\Validation\Validators\Attributes;
 use Respect\Validation\Validators\Given;
-use Respect\Validation\Validators\Instance;
+use Respect\Validation\Validators\ObjectType;
 
 final class DeclaredTypeReflectionPropertyResolver implements ReflectionPropertyResolver
 {
@@ -32,32 +33,46 @@ final class DeclaredTypeReflectionPropertyResolver implements ReflectionProperty
         $attributes = $overwrites[Attributes::class] ?? new Attributes();
 
         if ($type instanceof ReflectionNamedType) {
-            if ($type->isBuiltin()) {
-                return [];
-            }
-
-            return [$attributes];
+            return $type->isBuiltin() ? [] : [$attributes];
         }
 
         if ($type instanceof ReflectionIntersectionType) {
             return [$attributes];
         }
 
-        if ($type instanceof ReflectionUnionType) {
-            $validators = [];
-            foreach ($type->getTypes() as $innerType) {
-                if (!$innerType instanceof ReflectionNamedType || $innerType->isBuiltin()) {
-                    continue;
-                }
+        if (!$type instanceof ReflectionUnionType) {
+            return [];
+        }
 
-                /** @var class-string $class */
-                $class = $innerType->getName();
-                $validators[] = new Given(new Instance($class), $attributes);
+        foreach ($type->getTypes() as $innerType) {
+            if (self::mayHoldObject($innerType)) {
+                return [new Given(new ObjectType(), $attributes)];
             }
-
-            return $validators;
         }
 
         return [];
+    }
+
+    private static function mayHoldObject(ReflectionType $type): bool
+    {
+        if ($type instanceof ReflectionNamedType) {
+            return !$type->isBuiltin();
+        }
+
+        if ($type instanceof ReflectionIntersectionType) {
+            return true;
+        }
+
+        if (!$type instanceof ReflectionUnionType) {
+            return false;
+        }
+
+        foreach ($type->getTypes() as $innerType) {
+            if (self::mayHoldObject($innerType)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

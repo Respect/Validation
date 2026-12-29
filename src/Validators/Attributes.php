@@ -13,8 +13,13 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use Attribute;
+use Respect\Fluent\Attributes\Assurance;
 use Respect\Fluent\Attributes\Composable;
+use Respect\Parameter\Resolver;
 use Respect\Validation\BypassResolver;
+use Respect\Validation\Id;
+use Respect\Validation\Message\Template;
+use Respect\Validation\Reflection\ReflectionProvider;
 use Respect\Validation\Resolvers\CompositeReflectionClassResolver;
 use Respect\Validation\Resolvers\CompositeReflectionPropertyResolver;
 use Respect\Validation\Resolvers\DeclaredTypeReflectionPropertyResolver;
@@ -22,13 +27,11 @@ use Respect\Validation\Resolvers\ExplicitAttributeReflectionClassResolver;
 use Respect\Validation\Resolvers\ExplicitAttributeReflectionPropertyResolver;
 use Respect\Validation\Resolvers\PropertiesReflectionClassResolver;
 use Respect\Validation\Resolvers\ReflectionClassResolver;
-use Respect\Validation\Id;
-use Respect\Validation\Message\Template;
-use Respect\Validation\Reflection\ReflectionProvider;
 use Respect\Validation\Result;
 use Respect\Validation\Validator;
 use Respect\Validation\Validators\Core\Reducer;
-use WeakMap;
+
+use function spl_object_id;
 
 #[Composable(without: [All::class, Key::class, Property::class, Not::class, UndefOr::class])]
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::IS_REPEATABLE)]
@@ -37,31 +40,35 @@ use WeakMap;
     '{{subject}} must contain a circular reference',
     Attributes::TEMPLATE_CIRCULAR_REFERENCE,
 )]
-final class Attributes implements Validator
+#[Assurance(type: 'object')]
+final readonly class Attributes implements Validator
 {
     public const string TEMPLATE_CIRCULAR_REFERENCE = '__circular_reference__';
 
-    /** @var WeakMap<object, true> */
-    private WeakMap $visited;
+    /** @var array<int, true> */
+    private array $path;
 
-    private ReflectionClassResolver $classExtractor;
+    private readonly ReflectionProvider $reflectionProvider;
+
+    private readonly ReflectionClassResolver $classExtractor;
 
     public function __construct(
+        private readonly Resolver|null $resolver = null,
         ReflectionClassResolver|null $reflectionClassResolver = null,
     ) {
-        $resolver = new BypassResolver();
-        $reflectionProvider = new ReflectionProvider();
+        $parameterResolver = $this->resolver ?? new BypassResolver();
+        $this->reflectionProvider = new ReflectionProvider();
         $this->classExtractor = $reflectionClassResolver ?? new CompositeReflectionClassResolver(
-            new ExplicitAttributeReflectionClassResolver($resolver, $reflectionProvider),
+            new ExplicitAttributeReflectionClassResolver($parameterResolver, $this->reflectionProvider),
             new PropertiesReflectionClassResolver(
                 new CompositeReflectionPropertyResolver(
-                    new ExplicitAttributeReflectionPropertyResolver($resolver, $reflectionProvider),
+                    new ExplicitAttributeReflectionPropertyResolver($parameterResolver, $this->reflectionProvider),
                     new DeclaredTypeReflectionPropertyResolver(),
                 ),
-                $reflectionProvider,
+                $this->reflectionProvider,
             ),
         );
-        $this->visited = new WeakMap();
+        $this->path = self::rootPath();
     }
 
     public function evaluate(mixed $input): Result
@@ -72,28 +79,26 @@ final class Attributes implements Validator
             return $objectType->withId($id);
         }
 
-        if ($this->visited->offsetExists($input)) {
+        $objectId = spl_object_id($input);
+        if (isset($this->path[$objectId])) {
             return Result::failed($input, $this, [], self::TEMPLATE_CIRCULAR_REFERENCE)->withId($id);
         }
 
-        $this->visited->offsetSet($input, true);
+        $path = $this->path + [$objectId => true];
+        $child = clone ($this, ['path' => $path]);
 
-        $validators = $this->classExtractor->resolve($input::class, [self::class => $this]);
-        if ($validators === []) {
-            return (new AlwaysValid())->evaluate($input)->withId($id);
-        }
+        $validators = $child->classExtractor->resolve(
+            $child->reflectionProvider->getClass($input::class),
+            [self::class => $child],
+        );
+        $rule = $validators === [] ? new AlwaysValid() : new Reducer(...$validators);
 
-        return (new Reducer(...$validators))->evaluate($input)->withId($id);
+        return $rule->evaluate($input)->withId($id);
     }
 
-    /** @return list<string> */
-    public function __sleep(): array
+    /** @return array<int, true> */
+    private static function rootPath(): array
     {
-        return ['classExtractor'];
-    }
-
-    public function __wakeup(): void
-    {
-        $this->visited = new WeakMap();
+        return [];
     }
 }
