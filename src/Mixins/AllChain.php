@@ -309,6 +309,9 @@ interface AllChain
     public function allMultiple(int $multipleOf): Chain;
 
     /** @return Chain<mixed> */
+    public function allNanoAddress(): Chain;
+
+    /** @return Chain<mixed> */
     public function allNegative(): Chain;
 
     /** @return Chain<mixed> */

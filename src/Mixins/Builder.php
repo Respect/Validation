@@ -349,6 +349,9 @@ interface Builder extends AllBuilder, KeyBuilder, LengthBuilder, MaxBuilder, Min
     /** @return Chain<mixed> */
     public static function named(Name|string $name, Validator $validator): Chain;
 
+    /** @return Chain<string> */
+    public static function nanoAddress(): Chain;
+
     /** @return Chain<int|float|numeric-string> */
     public static function negative(): Chain;
 

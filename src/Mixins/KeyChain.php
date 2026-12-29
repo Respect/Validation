@@ -312,6 +312,9 @@ interface KeyChain
     public function keyMultiple(int|string $key, int $multipleOf): Chain;
 
     /** @return Chain<mixed> */
+    public function keyNanoAddress(int|string $key): Chain;
+
+    /** @return Chain<mixed> */
     public function keyNegative(int|string $key): Chain;
 
     /** @return Chain<mixed> */

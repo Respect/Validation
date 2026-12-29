@@ -312,6 +312,9 @@ interface PropertyBuilder
     public static function propertyMultiple(string $propertyName, int $multipleOf): Chain;
 
     /** @return Chain<object> */
+    public static function propertyNanoAddress(string $propertyName): Chain;
+
+    /** @return Chain<object> */
     public static function propertyNegative(string $propertyName): Chain;
 
     /** @return Chain<object> */

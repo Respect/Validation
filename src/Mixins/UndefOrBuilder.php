@@ -326,6 +326,9 @@ interface UndefOrBuilder
     /** @return Chain<mixed> */
     public static function undefOrMultiple(int $multipleOf): Chain;
 
+    /** @return Chain<string|null|''> */
+    public static function undefOrNanoAddress(): Chain;
+
     /** @return Chain<int|float|numeric-string|null|''> */
     public static function undefOrNegative(): Chain;
 

@@ -329,6 +329,9 @@ interface NullOrBuilder
     /** @return Chain<mixed> */
     public static function nullOrMultiple(int $multipleOf): Chain;
 
+    /** @return Chain<string|null> */
+    public static function nullOrNanoAddress(): Chain;
+
     /** @return Chain<int|float|numeric-string|null> */
     public static function nullOrNegative(): Chain;
 

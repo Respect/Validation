@@ -327,6 +327,9 @@ interface UndefOrChain
     public function undefOrMultiple(int $multipleOf): Chain;
 
     /** @return Chain<mixed> */
+    public function undefOrNanoAddress(): Chain;
+
+    /** @return Chain<mixed> */
     public function undefOrNegative(): Chain;
 
     /** @return Chain<mixed> */

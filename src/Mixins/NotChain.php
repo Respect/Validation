@@ -330,6 +330,9 @@ interface NotChain
     public function notMultiple(int $multipleOf): Chain;
 
     /** @return Chain<mixed> */
+    public function notNanoAddress(): Chain;
+
+    /** @return Chain<mixed> */
     public function notNegative(): Chain;
 
     /** @return Chain<mixed> */

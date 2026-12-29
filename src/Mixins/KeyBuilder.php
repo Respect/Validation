@@ -312,6 +312,9 @@ interface KeyBuilder
     public static function keyMultiple(int|string $key, int $multipleOf): Chain;
 
     /** @return Chain<array|\ArrayAccess> */
+    public static function keyNanoAddress(int|string $key): Chain;
+
+    /** @return Chain<array|\ArrayAccess> */
     public static function keyNegative(int|string $key): Chain;
 
     /** @return Chain<array|\ArrayAccess> */

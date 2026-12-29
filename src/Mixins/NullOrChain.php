@@ -330,6 +330,9 @@ interface NullOrChain
     public function nullOrMultiple(int $multipleOf): Chain;
 
     /** @return Chain<mixed> */
+    public function nullOrNanoAddress(): Chain;
+
+    /** @return Chain<mixed> */
     public function nullOrNegative(): Chain;
 
     /** @return Chain<mixed> */

@@ -33,7 +33,7 @@ In this page you will find a list of validators by their category.
 
 **ISO codes**: [CountryCode][] - [CurrencyCode][] - [LanguageCode][] - [SubdivisionCode][]
 
-**Identifications**: [Bsn][] - [Cnh][] - [Cnpj][] - [Cpf][] - [Hetu][] - [Imei][] - [Isbn][] - [Luhn][] - [MacAddress][] - [NfeAccessKey][] - [Nif][] - [Nip][] - [Pesel][] - [Pis][] - [PolishIdCard][] - [PortugueseNif][]
+**Identifications**: [Bsn][] - [Cnh][] - [Cnpj][] - [Cpf][] - [Hetu][] - [Imei][] - [Isbn][] - [Luhn][] - [MacAddress][] - [NanoAddress][] - [NfeAccessKey][] - [Nif][] - [Nip][] - [Pesel][] - [Pis][] - [PolishIdCard][] - [PortugueseNif][]
 
 **Internet**: [Domain][] - [Email][] - [Ip][] - [PublicDomainSuffix][] - [Tld][] - [Url][]
 
@@ -158,6 +158,7 @@ In this page you will find a list of validators by their category.
 - [Min][] - `v::min(v::equals(10))->assert([10, 20, 30]);`
 - [Multiple][] - `v::intVal()->multiple(3)->assert(9);`
 - [Named][] - `v::named('Your email', v::email())->assert('foo@example.com');`
+- [NanoAddress][] - `v::nanoAddress()->assert('nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3');`
 - [Negative][] - `v::numericVal()->negative()->assert(-15);`
 - [NfeAccessKey][] - `v::nfeAccessKey()->assert('52060433009911002506550120000007800267301615');`
 - [Nif][] - `v::nif()->assert('49294492H');`
@@ -318,6 +319,7 @@ In this page you will find a list of validators by their category.
 [Min]: validators/Min.md "Validates the minimum value of the input against a given validator."
 [Multiple]: validators/Multiple.md "Validates if the input is a multiple of the given parameter"
 [Named]: validators/Named.md "Validates the input with the given validator, and uses the custom name in the error message."
+[NanoAddress]: validators/NanoAddress.md "Validates whether the input is a Nano (XNO) account address, including its checksum."
 [Negative]: validators/Negative.md "Validates whether the input is a negative number."
 [NfeAccessKey]: validators/NfeAccessKey.md "Validates the access key of the Brazilian electronic invoice (NFe)."
 [Nif]: validators/Nif.md "Validates Spain's fiscal identification number (NIF)."

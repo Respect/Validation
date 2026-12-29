@@ -350,6 +350,9 @@ interface Chain extends Validator, AllChain, KeyChain, LengthChain, MaxChain, Mi
     public function named(Name|string $name, Validator $validator): Chain;
 
     /** @return Chain<TSure> */
+    public function nanoAddress(): Chain;
+
+    /** @return Chain<TSure> */
     public function negative(): Chain;
 
     /** @return Chain<TSure> */

@@ -308,6 +308,9 @@ interface AllBuilder
     /** @return Chain<iterable> */
     public static function allMultiple(int $multipleOf): Chain;
 
+    /** @return Chain<iterable<string>> */
+    public static function allNanoAddress(): Chain;
+
     /** @return Chain<iterable<int|float|numeric-string>> */
     public static function allNegative(): Chain;
 
