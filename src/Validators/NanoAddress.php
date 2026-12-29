@@ -153,7 +153,7 @@ final class NanoAddress extends Simple
 
     private static function rotr(int $x, int $n): int
     {
-        return (($x >> $n) & (PHP_INT_MAX >> ($n - 1))) | ($x << (64 - $n));
+        return $x >> $n & PHP_INT_MAX >> $n - 1 | $x << 64 - $n;
     }
 
     private static function word(int $high, int $low): int
