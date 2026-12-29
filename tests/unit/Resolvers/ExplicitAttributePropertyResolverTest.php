@@ -8,30 +8,30 @@
 
 declare(strict_types=1);
 
-namespace Respect\Validation\Validators\Attributes;
+namespace Respect\Validation\Resolvers;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
+use Respect\Validation\BypassResolver;
 use Respect\Validation\Test\Stubs\WithExplicitAttributesAttributeProperty;
 use Respect\Validation\Test\Stubs\WithExplicitStringTypeProperty;
 use Respect\Validation\Test\Stubs\WithNoValidatorAttributes;
 use Respect\Validation\Test\TestCase;
-use Respect\Validation\Validators\Attributes;
 use Respect\Validation\Validators\StringType;
 
 use function in_array;
 
 #[Group('rule')]
-#[CoversClass(ExplicitAttributePropertyResolver::class)]
+#[CoversClass(ExplicitAttributeReflectionPropertyResolver::class)]
 final class ExplicitAttributePropertyResolverTest extends TestCase
 {
-    private ExplicitAttributePropertyResolver $resolver;
+    private ExplicitAttributeReflectionPropertyResolver $resolver;
 
     protected function setUp(): void
     {
-        $this->resolver = new ExplicitAttributePropertyResolver();
+        $this->resolver = new ExplicitAttributeReflectionPropertyResolver(new BypassResolver());
     }
 
     #[Test]

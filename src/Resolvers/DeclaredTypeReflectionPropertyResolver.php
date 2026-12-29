@@ -8,7 +8,7 @@
 
 declare(strict_types=1);
 
-namespace Respect\Validation\Validators\Attributes;
+namespace Respect\Validation\Resolvers;
 
 use ReflectionIntersectionType;
 use ReflectionNamedType;
@@ -19,12 +19,17 @@ use Respect\Validation\Validators\Attributes;
 use Respect\Validation\Validators\Given;
 use Respect\Validation\Validators\Instance;
 
-final class DeclaredTypePropertyResolver implements PropertyResolver
+final class DeclaredTypeReflectionPropertyResolver implements ReflectionPropertyResolver
 {
-    /** @return array<Validator> */
-    public function resolve(ReflectionProperty $property, Attributes $attributes): array
+    /**
+     * @param array<class-string<Validator>, Validator> $overwrites
+     *
+     * @return array<Validator>
+     */
+    public function resolve(ReflectionProperty $property, array $overwrites): array
     {
         $type = $property->getType();
+        $attributes = $overwrites[Attributes::class] ?? new Attributes();
 
         if ($type instanceof ReflectionNamedType) {
             if ($type->isBuiltin()) {

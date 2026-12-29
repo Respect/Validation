@@ -8,21 +8,20 @@
 
 declare(strict_types=1);
 
-namespace Respect\Validation\Validators\Attributes;
+namespace Respect\Validation\Resolvers;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
-use Respect\Validation\Test\Stubs\StubPropertyResolver;
+use Respect\Validation\Test\Stubs\StubReflectionPropertyResolver;
 use Respect\Validation\Test\Stubs\WithMixedProperty;
 use Respect\Validation\Test\TestCase;
-use Respect\Validation\Validators\Attributes;
 use Respect\Validation\Validators\IntType;
 use Respect\Validation\Validators\StringType;
 
 #[Group('rule')]
-#[CoversClass(CompositePropertyResolver::class)]
+#[CoversClass(CompositeReflectionPropertyResolver::class)]
 final class CompositePropertyResolverTest extends TestCase
 {
     private ReflectionProperty $property;
@@ -39,7 +38,7 @@ final class CompositePropertyResolverTest extends TestCase
     #[Test]
     public function shouldReturnEmptyWhenNoResolversProvided(): void
     {
-        $resolver = new CompositePropertyResolver();
+        $resolver = new CompositeReflectionPropertyResolver();
 
         $result = $resolver->resolve($this->property, $this->attributes);
 
@@ -49,9 +48,9 @@ final class CompositePropertyResolverTest extends TestCase
     #[Test]
     public function shouldReturnEmptyWhenAllResolversReturnEmpty(): void
     {
-        $empty = new StubPropertyResolver();
+        $empty = new StubReflectionPropertyResolver();
 
-        $resolver = new CompositePropertyResolver($empty, $empty);
+        $resolver = new CompositeReflectionPropertyResolver($empty, $empty);
 
         $result = $resolver->resolve($this->property, $this->attributes);
 
@@ -61,10 +60,10 @@ final class CompositePropertyResolverTest extends TestCase
     #[Test]
     public function shouldConcatenateResultsFromAllResolvers(): void
     {
-        $first = new StubPropertyResolver(new StringType());
-        $second = new StubPropertyResolver(new IntType());
+        $first = new StubReflectionPropertyResolver(new StringType());
+        $second = new StubReflectionPropertyResolver(new IntType());
 
-        $resolver = new CompositePropertyResolver($first, $second);
+        $resolver = new CompositeReflectionPropertyResolver($first, $second);
 
         $result = $resolver->resolve($this->property, $this->attributes);
 
@@ -78,10 +77,10 @@ final class CompositePropertyResolverTest extends TestCase
     {
         $attributes = $this->attributes;
 
-        $terminal = new StubPropertyResolver($attributes);
-        $other = new StubPropertyResolver(new StringType());
+        $terminal = new StubReflectionPropertyResolver($attributes);
+        $other = new StubReflectionPropertyResolver(new StringType());
 
-        $resolver = new CompositePropertyResolver($terminal, $other);
+        $resolver = new CompositeReflectionPropertyResolver($terminal, $other);
 
         $result = $resolver->resolve($this->property, $attributes);
 
@@ -99,10 +98,10 @@ final class CompositePropertyResolverTest extends TestCase
         // class-typed property annotated with #[Attributes] (DeclaredType and
         // ExplicitAttribute each return [$attributes]). The composite must
         // collapse them so the nested Attributes validator runs only once.
-        $first = new StubPropertyResolver($attributes);
-        $second = new StubPropertyResolver($attributes);
+        $first = new StubReflectionPropertyResolver($attributes);
+        $second = new StubReflectionPropertyResolver($attributes);
 
-        $resolver = new CompositePropertyResolver($first, $second);
+        $resolver = new CompositeReflectionPropertyResolver($first, $second);
 
         $result = $resolver->resolve($this->property, $attributes);
 

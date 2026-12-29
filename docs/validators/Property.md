@@ -8,6 +8,7 @@ SPDX-FileContributor: Henrique Moody <henriquemoody@gmail.com>
 # Property
 
 - `Property(string $propertyName, Validator $validator)`
+- `Property(string $propertyName, Validator $validator, ReflectionProvider $reflectionProvider)`
 
 Validates an object property against a given validator.
 

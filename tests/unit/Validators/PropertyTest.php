@@ -16,6 +16,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\Stubs\WithDynamicProperties;
 use Respect\Validation\Test\TestCase;
 use Respect\Validation\Test\Validators\Stub;
 use stdClass;
@@ -64,5 +65,42 @@ final class PropertyTest extends TestCase
         $validator->evaluate($object);
 
         self::assertEquals([$object->foo], $wrapped->inputs);
+    }
+
+    #[Test]
+    public function itShouldValidateDynamicPropertyOnStdClass(): void
+    {
+        $object = new stdClass();
+        $object->dynamic = 'value';
+
+        $wrapped = Stub::pass(1);
+
+        $validator = new Property('dynamic', $wrapped);
+        $validator->evaluate($object);
+
+        self::assertEquals(['value'], $wrapped->inputs);
+    }
+
+    #[Test]
+    public function itShouldValidateDynamicPropertyOnAllowDynamicPropertiesClass(): void
+    {
+        $object = new WithDynamicProperties();
+        $object->dynamic = 'value';
+
+        $wrapped = Stub::pass(1);
+
+        $validator = new Property('dynamic', $wrapped);
+        $validator->evaluate($object);
+
+        self::assertEquals(['value'], $wrapped->inputs);
+    }
+
+    #[Test]
+    public function itShouldInvalidateDynamicPropertyWhenWrappedRuleFails(): void
+    {
+        $object = new stdClass();
+        $object->dynamic = 'value';
+
+        self::assertInvalidInput(new Property('dynamic', Stub::fail(1)), $object);
     }
 }

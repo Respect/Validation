@@ -11,13 +11,12 @@ declare(strict_types=1);
 namespace Respect\Validation\Test\Stubs;
 
 use ReflectionProperty;
+use Respect\Validation\Resolvers\ReflectionPropertyResolver;
 use Respect\Validation\Validator;
-use Respect\Validation\Validators\Attributes;
-use Respect\Validation\Validators\Attributes\PropertyResolver;
 
 use function array_values;
 
-final class StubPropertyResolver implements PropertyResolver
+final class StubReflectionPropertyResolver implements ReflectionPropertyResolver
 {
     /** @var list<Validator> */
     private readonly array $validators;
@@ -27,8 +26,12 @@ final class StubPropertyResolver implements PropertyResolver
         $this->validators = array_values($validators);
     }
 
-    /** @return list<Validator> */
-    public function resolve(ReflectionProperty $property, Attributes $attributes): array
+    /**
+     * @param array<class-string<Validator>, Validator> $overwrites
+     *
+     * @return array<Validator>
+     */
+    public function resolve(ReflectionProperty $property, array $overwrites): array
     {
         return $this->validators;
     }

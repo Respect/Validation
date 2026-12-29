@@ -11,10 +11,10 @@ declare(strict_types=1);
 
 namespace Respect\Validation;
 
-use ReflectionClass;
 use ReflectionException;
 use Respect\Validation\Exceptions\ComponentException;
 use Respect\Validation\Exceptions\InvalidClassException;
+use Respect\Validation\Reflection\ReflectionProvider;
 use Respect\Validation\Transformers\Transformer;
 use Respect\Validation\Transformers\ValidatorSpec;
 
@@ -35,6 +35,7 @@ final readonly class NamespacedValidatorFactory implements ValidatorFactory
     public function __construct(
         private Transformer $transformer,
         private array $rulesNamespaces,
+        private readonly ReflectionProvider $reflectionProvider = new ReflectionProvider(),
     ) {
     }
 
@@ -71,7 +72,7 @@ final readonly class NamespacedValidatorFactory implements ValidatorFactory
             try {
                 /** @var class-string<Validator> $name */
                 $name = $namespace . '\\' . ucfirst($ruleName);
-                $reflection = new ReflectionClass($name);
+                $reflection = $this->reflectionProvider->getClass($name);
                 if (!$reflection->isSubclassOf(Validator::class)) {
                     throw new InvalidClassException(
                         sprintf('"%s" must be an instance of "%s"', $name, Validator::class),

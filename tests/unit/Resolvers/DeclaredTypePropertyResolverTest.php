@@ -8,7 +8,7 @@
 
 declare(strict_types=1);
 
-namespace Respect\Validation\Validators\Attributes;
+namespace Respect\Validation\Resolvers;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -20,20 +20,19 @@ use Respect\Validation\Test\Stubs\WithIntersectionTypeNested;
 use Respect\Validation\Test\Stubs\WithUnionTypeNested;
 use Respect\Validation\Test\Stubs\WithUntypedProperty;
 use Respect\Validation\Test\TestCase;
-use Respect\Validation\Validators\Attributes;
 use Respect\Validation\Validators\Given;
 
 use function in_array;
 
 #[Group('rule')]
-#[CoversClass(DeclaredTypePropertyResolver::class)]
+#[CoversClass(DeclaredTypeReflectionPropertyResolver::class)]
 final class DeclaredTypePropertyResolverTest extends TestCase
 {
-    private DeclaredTypePropertyResolver $resolver;
+    private DeclaredTypeReflectionPropertyResolver $resolver;
 
     protected function setUp(): void
     {
-        $this->resolver = new DeclaredTypePropertyResolver();
+        $this->resolver = new DeclaredTypeReflectionPropertyResolver();
     }
 
     #[Test]

@@ -8,43 +8,51 @@
 
 declare(strict_types=1);
 
-namespace Respect\Validation\Validators\Attributes;
+namespace Respect\Validation\Resolvers;
 
 use ReflectionAttribute;
-use ReflectionClass;
 use ReflectionProperty;
 use Respect\Parameter\Resolver;
+use Respect\Validation\Reflection\ReflectionProvider;
 use Respect\Validation\Validator;
-use Respect\Validation\Validators\Attributes;
 
-final class ExplicitAttributePropertyResolver implements PropertyResolver
+final readonly class ExplicitAttributeReflectionPropertyResolver implements ReflectionPropertyResolver
 {
     public function __construct(
-        private readonly Resolver $resolver,
+        private Resolver $resolver,
+        private ReflectionProvider $reflectionProvider,
     ) {
     }
 
-    /** @return array<Validator> */
-    public function resolve(ReflectionProperty $property, Attributes $attributes): array
+    /**
+     * @param array<class-string<Validator>, Validator> $overwrites
+     *
+     * @return array<Validator>
+     */
+    public function resolve(ReflectionProperty $property, array $overwrites): array
     {
         $validators = [];
         foreach ($property->getAttributes(Validator::class, ReflectionAttribute::IS_INSTANCEOF) as $attribute) {
-            $propertyValidator = $this->toValidator($attribute, $attributes);
+            $propertyValidator = $this->toValidator($attribute, $overwrites);
             $validators[] = $propertyValidator;
         }
 
         return $validators;
     }
 
-    private function toValidator(ReflectionAttribute $attribute, Attributes $attributes): Validator
+    /**
+     * @param ReflectionAttribute<Validator> $attribute
+     * @param array<class-string<Validator>, Validator> $overwrites
+     */
+    private function toValidator(ReflectionAttribute $attribute, array $overwrites): Validator
     {
         /** @var class-string<Validator> $name */
         $name = $attribute->getName();
-        if ($name === Attributes::class) {
-            return $attributes;
+        if (isset($overwrites[$name])) {
+            return $overwrites[$name];
         }
 
-        $reflection = new ReflectionClass($name);
+        $reflection = $this->reflectionProvider->getClass($name);
         $constructor = $reflection->getConstructor();
         if ($constructor === null) {
             return $attribute->newInstance();

@@ -8,6 +8,7 @@ SPDX-FileContributor: Henrique Moody <henriquemoody@gmail.com>
 # PropertyOptional
 
 - `PropertyOptional(string $propertyName, Validator $validator)`
+- `PropertyOptional(string $propertyName, Validator $validator, ReflectionProvider $reflectionProvider)`
 
 Validates an object property against a given validator only if the property exists.
 

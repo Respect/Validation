@@ -11,15 +11,22 @@ declare(strict_types=1);
 namespace Respect\Validation\Message;
 
 use InvalidArgumentException;
-use ReflectionClass;
+use Respect\Validation\Reflection\ReflectionProvider;
 use Respect\Validation\Validator;
 
 use function sprintf;
 
 final class TemplateRegistry
 {
+    private readonly ReflectionProvider $reflectionProvider;
+
     /** @var array<class-string<Validator>, array<Template>> */
     private array $templates = [];
+
+    public function __construct(ReflectionProvider|null $reflectionProvider = null)
+    {
+        $this->reflectionProvider = $reflectionProvider ?? new ReflectionProvider();
+    }
 
     /**
      * @param class-string<Validator> $validatorClass
@@ -29,7 +36,7 @@ final class TemplateRegistry
     public function getTemplates(string $validatorClass): array
     {
         if (!isset($this->templates[$validatorClass])) {
-            $reflection = new ReflectionClass($validatorClass);
+            $reflection = $this->reflectionProvider->getClass($validatorClass);
             foreach ($reflection->getAttributes(Template::class) as $attribute) {
                 $this->templates[$validatorClass][] = $attribute->newInstance();
             }

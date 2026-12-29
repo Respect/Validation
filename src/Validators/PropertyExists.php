@@ -12,12 +12,11 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use Attribute;
-use ReflectionClass;
-use ReflectionObject;
 use Respect\Fluent\Attributes\Assurance;
 use Respect\Fluent\Attributes\Composable;
 use Respect\Validation\Message\Template;
 use Respect\Validation\Path;
+use Respect\Validation\Reflection\ReflectionProvider;
 use Respect\Validation\Result;
 use Respect\Validation\Validator;
 
@@ -32,9 +31,13 @@ use function is_object;
 #[Assurance(type: 'object')]
 final readonly class PropertyExists implements Validator
 {
+    private ReflectionProvider $reflectionProvider;
+
     public function __construct(
         private string $propertyName,
+        ReflectionProvider|null $reflectionProvider = null,
     ) {
+        $this->reflectionProvider = $reflectionProvider ?? new ReflectionProvider();
     }
 
     public function evaluate(mixed $input): Result
@@ -45,15 +48,6 @@ final readonly class PropertyExists implements Validator
 
     private function hasProperty(object $object): bool
     {
-        $reflection = new ReflectionObject($object);
-        while ($reflection instanceof ReflectionClass) {
-            if ($reflection->hasProperty($this->propertyName)) {
-                return true;
-            }
-
-            $reflection = $reflection->getParentClass();
-        }
-
-        return false;
+        return $this->reflectionProvider->getObjectProperty($object, $this->propertyName) !== null;
     }
 }

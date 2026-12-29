@@ -17,14 +17,13 @@ declare(strict_types=1);
 namespace Respect\Validation\Validators;
 
 use Attribute;
-use ReflectionClass;
-use ReflectionObject;
 use Respect\Fluent\Attributes\Assurance;
 use Respect\Fluent\Attributes\AssuranceSubject;
 use Respect\Fluent\Attributes\AssuranceSubjectMode;
 use Respect\Fluent\Attributes\Composable;
 use Respect\Fluent\Attributes\ComposableParameter;
 use Respect\Validation\Path;
+use Respect\Validation\Reflection\ReflectionProvider;
 use Respect\Validation\Result;
 use Respect\Validation\Validator;
 
@@ -34,16 +33,20 @@ use Respect\Validation\Validator;
 #[AssuranceSubject(AssuranceSubjectMode::Container)]
 final readonly class Property implements Validator
 {
+    private ReflectionProvider $reflectionProvider;
+
     public function __construct(
         #[ComposableParameter]
         private string $propertyName,
         private Validator $validator,
+        ReflectionProvider|null $reflectionProvider = null,
     ) {
+        $this->reflectionProvider = $reflectionProvider ?? new ReflectionProvider();
     }
 
     public function evaluate(mixed $input): Result
     {
-        $propertyExistsResult = (new PropertyExists($this->propertyName))->evaluate($input);
+        $propertyExistsResult = (new PropertyExists($this->propertyName, $this->reflectionProvider))->evaluate($input);
         if (!$propertyExistsResult->hasPassed) {
             return $propertyExistsResult->withNameFrom($this->validator);
         }
@@ -55,19 +58,11 @@ final readonly class Property implements Validator
 
     private function getPropertyValue(object $object, string $propertyName): mixed
     {
-        $reflection = new ReflectionObject($object);
-        $value = null;
-        while ($reflection instanceof ReflectionClass) {
-            if ($reflection->hasProperty($propertyName)) {
-                $property = $reflection->getProperty($propertyName);
-
-                $value = $property->isInitialized($object) ? $property->getValue($object) : null;
-                break;
-            }
-
-            $reflection = $reflection->getParentClass();
+        $property = $this->reflectionProvider->getObjectProperty($object, $propertyName);
+        if ($property === null) {
+            return null;
         }
 
-        return $value;
+        return $property->isInitialized($object) ? $property->getValue($object) : null;
     }
 }
