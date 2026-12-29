@@ -16,13 +16,14 @@ use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
 use Respect\Validation\Test\Stubs\NestedAddress;
 use Respect\Validation\Test\Stubs\WithClassTypedProperty;
+use Respect\Validation\Test\Stubs\WithDnfUnionTypeNested;
 use Respect\Validation\Test\Stubs\WithIntersectionTypeNested;
 use Respect\Validation\Test\Stubs\WithUnionTypeNested;
 use Respect\Validation\Test\Stubs\WithUntypedProperty;
 use Respect\Validation\Test\TestCase;
+use Respect\Validation\Validators\Attributes;
 use Respect\Validation\Validators\Given;
-
-use function in_array;
+use Respect\Validation\Validators\ObjectType;
 
 #[Group('rule')]
 #[CoversClass(DeclaredTypeReflectionPropertyResolver::class)]
@@ -41,7 +42,7 @@ final class DeclaredTypePropertyResolverTest extends TestCase
         $property = new ReflectionProperty(WithClassTypedProperty::class, 'value');
         $attributes = new Attributes();
 
-        $result = $this->resolver->resolve($property, $attributes);
+        $result = $this->resolver->resolve($property, [Attributes::class => $attributes]);
 
         self::assertCount(1, $result);
         self::assertSame($attributes, $result[0]);
@@ -53,32 +54,59 @@ final class DeclaredTypePropertyResolverTest extends TestCase
         $property = new ReflectionProperty(WithIntersectionTypeNested::class, 'address');
         $attributes = new Attributes();
 
-        $result = $this->resolver->resolve($property, $attributes);
+        $result = $this->resolver->resolve($property, [Attributes::class => $attributes]);
 
         self::assertCount(1, $result);
         self::assertSame($attributes, $result[0]);
     }
 
     #[Test]
-    public function shouldReturnGivenValidatorsForUnionType(): void
+    public function shouldReturnSingleGivenValidatorForUnionType(): void
     {
         $property = new ReflectionProperty(WithUnionTypeNested::class, 'address');
         $attributes = new Attributes();
 
-        $result = $this->resolver->resolve($property, $attributes);
+        $result = $this->resolver->resolve($property, [Attributes::class => $attributes]);
 
         self::assertCount(1, $result);
         self::assertInstanceOf(Given::class, $result[0]);
-        self::assertFalse(in_array($attributes, $result, true));
+        self::assertSame($attributes, $this->givenThen($result[0]));
+        self::assertInstanceOf(ObjectType::class, $this->givenWhen($result[0]));
+    }
+
+    #[Test]
+    public function shouldReturnSingleGivenValidatorForDnfUnionType(): void
+    {
+        $property = new ReflectionProperty(WithDnfUnionTypeNested::class, 'address');
+        $attributes = new Attributes();
+
+        $result = $this->resolver->resolve($property, [Attributes::class => $attributes]);
+
+        self::assertCount(1, $result);
+        self::assertInstanceOf(Given::class, $result[0]);
+        self::assertSame($attributes, $this->givenThen($result[0]));
+        self::assertInstanceOf(ObjectType::class, $this->givenWhen($result[0]));
+    }
+
+    #[Test]
+    public function shouldReturnEmptyForBuiltinOnlyUnionType(): void
+    {
+        $object = new class {
+            public string|int $value = 42;
+        };
+        $property = new ReflectionProperty($object, 'value');
+
+        $result = $this->resolver->resolve($property, [Attributes::class => new Attributes()]);
+
+        self::assertSame([], $result);
     }
 
     #[Test]
     public function shouldReturnEmptyForBuiltinNamedType(): void
     {
         $property = new ReflectionProperty(NestedAddress::class, 'street');
-        $attributes = new Attributes();
 
-        $result = $this->resolver->resolve($property, $attributes);
+        $result = $this->resolver->resolve($property, [Attributes::class => new Attributes()]);
 
         self::assertSame([], $result);
     }
@@ -87,10 +115,19 @@ final class DeclaredTypePropertyResolverTest extends TestCase
     public function shouldReturnEmptyWhenPropertyHasNoDeclaredType(): void
     {
         $property = new ReflectionProperty(WithUntypedProperty::class, 'value');
-        $attributes = new Attributes();
 
-        $result = $this->resolver->resolve($property, $attributes);
+        $result = $this->resolver->resolve($property, [Attributes::class => new Attributes()]);
 
         self::assertSame([], $result);
+    }
+
+    private function givenWhen(Given $given): mixed
+    {
+        return (new ReflectionProperty(Given::class, 'when'))->getValue($given);
+    }
+
+    private function givenThen(Given $given): mixed
+    {
+        return (new ReflectionProperty(Given::class, 'then'))->getValue($given);
     }
 }

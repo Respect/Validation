@@ -15,13 +15,17 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
 use Respect\Validation\BypassResolver;
+use Respect\Validation\Reflection\ReflectionProvider;
 use Respect\Validation\Test\Stubs\WithExplicitAttributesAttributeProperty;
 use Respect\Validation\Test\Stubs\WithExplicitStringTypeProperty;
 use Respect\Validation\Test\Stubs\WithNoValidatorAttributes;
 use Respect\Validation\Test\TestCase;
+use Respect\Validation\Validators\Attributes;
 use Respect\Validation\Validators\StringType;
 
+
 use function in_array;
+
 
 #[Group('rule')]
 #[CoversClass(ExplicitAttributeReflectionPropertyResolver::class)]
@@ -31,7 +35,7 @@ final class ExplicitAttributePropertyResolverTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->resolver = new ExplicitAttributeReflectionPropertyResolver(new BypassResolver());
+        $this->resolver = new ExplicitAttributeReflectionPropertyResolver(new BypassResolver(), new ReflectionProvider());
     }
 
     #[Test]
@@ -40,7 +44,7 @@ final class ExplicitAttributePropertyResolverTest extends TestCase
         $property = new ReflectionProperty(WithNoValidatorAttributes::class, 'value');
         $attributes = new Attributes();
 
-        $result = $this->resolver->resolve($property, $attributes);
+        $result = $this->resolver->resolve($property, [Attributes::class => $attributes]);
 
         self::assertSame([], $result);
     }
@@ -51,7 +55,7 @@ final class ExplicitAttributePropertyResolverTest extends TestCase
         $property = new ReflectionProperty(WithExplicitStringTypeProperty::class, 'name');
         $attributes = new Attributes();
 
-        $result = $this->resolver->resolve($property, $attributes);
+        $result = $this->resolver->resolve($property, [Attributes::class => $attributes]);
 
         self::assertCount(1, $result);
         self::assertInstanceOf(StringType::class, $result[0]);
@@ -64,7 +68,7 @@ final class ExplicitAttributePropertyResolverTest extends TestCase
         $property = new ReflectionProperty(WithExplicitAttributesAttributeProperty::class, 'address');
         $attributes = new Attributes();
 
-        $result = $this->resolver->resolve($property, $attributes);
+        $result = $this->resolver->resolve($property, [Attributes::class => $attributes]);
 
         self::assertCount(1, $result);
         self::assertSame($attributes, $result[0]);

@@ -14,7 +14,9 @@ use ReflectionClass;
 use Respect\Validation\Resolvers\ReflectionClassResolver;
 use Respect\Validation\Validator;
 
+
 use function array_values;
+
 
 final class StubReflectionClassResolver implements ReflectionClassResolver
 {
@@ -26,8 +28,12 @@ final class StubReflectionClassResolver implements ReflectionClassResolver
         $this->validators = array_values($validators);
     }
 
-    /** @return list<Validator> */
-    public function resolve(ReflectionClass $class, Attributes $attributes): array
+    /**
+     * @param array<class-string<Validator>, Validator> $overwrites
+     *
+     * @return array<Validator>
+     */
+    public function resolve(ReflectionClass $class, array $overwrites): array
     {
         return $this->validators;
     }

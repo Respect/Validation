@@ -14,14 +14,17 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
+use Respect\Validation\Reflection\ReflectionProvider;
 use Respect\Validation\Test\Stubs\StubReflectionPropertyResolver;
 use Respect\Validation\Test\Stubs\WithAttributes;
 use Respect\Validation\Test\Stubs\WithMixedProperty;
 use Respect\Validation\Test\Stubs\WithNullableNestedAttributes;
 use Respect\Validation\Test\TestCase;
+use Respect\Validation\Validators\Attributes;
 use Respect\Validation\Validators\NullOr;
 use Respect\Validation\Validators\Property;
 use Respect\Validation\Validators\StringType;
+
 
 #[Group('rule')]
 #[CoversClass(PropertiesReflectionClassResolver::class)]
@@ -30,10 +33,10 @@ final class PropertiesClassResolverTest extends TestCase
     #[Test]
     public function shouldReturnEmptyWhenNoPropertiesHaveValidators(): void
     {
-        $resolver = new PropertiesReflectionClassResolver(new StubReflectionPropertyResolver());
+        $resolver = new PropertiesReflectionClassResolver(new StubReflectionPropertyResolver(), new ReflectionProvider());
         $class = new ReflectionClass(WithMixedProperty::class);
 
-        $result = $resolver->resolve($class, new Attributes());
+        $result = $resolver->resolve($class, [Attributes::class => new Attributes()]);
 
         self::assertSame([], $result);
     }
@@ -41,10 +44,10 @@ final class PropertiesClassResolverTest extends TestCase
     #[Test]
     public function shouldReturnPropertyValidatorsForEachResolvedProperty(): void
     {
-        $resolver = new PropertiesReflectionClassResolver(new StubReflectionPropertyResolver(new StringType()));
+        $resolver = new PropertiesReflectionClassResolver(new StubReflectionPropertyResolver(new StringType()), new ReflectionProvider());
         $class = new ReflectionClass(WithMixedProperty::class);
 
-        $result = $resolver->resolve($class, new Attributes());
+        $result = $resolver->resolve($class, [Attributes::class => new Attributes()]);
 
         self::assertCount(1, $result);
         self::assertInstanceOf(Property::class, $result[0]);
@@ -53,11 +56,11 @@ final class PropertiesClassResolverTest extends TestCase
     #[Test]
     public function shouldWrapInNullOrWhenPropertyAllowsNull(): void
     {
-        $resolver = new PropertiesReflectionClassResolver(new StubReflectionPropertyResolver(new StringType()));
+        $resolver = new PropertiesReflectionClassResolver(new StubReflectionPropertyResolver(new StringType()), new ReflectionProvider());
         // WithNullableNestedAttributes has a nullable `address` property.
         $class = new ReflectionClass(WithNullableNestedAttributes::class);
 
-        $result = $resolver->resolve($class, new Attributes());
+        $result = $resolver->resolve($class, [Attributes::class => new Attributes()]);
 
         self::assertCount(2, $result);
         self::assertInstanceOf(Property::class, $result[0]);
@@ -78,11 +81,11 @@ final class PropertiesClassResolverTest extends TestCase
     #[Test]
     public function shouldWalkParentClassProperties(): void
     {
-        $resolver = new PropertiesReflectionClassResolver(new StubReflectionPropertyResolver(new StringType()));
+        $resolver = new PropertiesReflectionClassResolver(new StubReflectionPropertyResolver(new StringType()), new ReflectionProvider());
         // WithAttributes extends ParentWithAttributes, both declare properties.
         $class = new ReflectionClass(WithAttributes::class);
 
-        $result = $resolver->resolve($class, new Attributes());
+        $result = $resolver->resolve($class, [Attributes::class => new Attributes()]);
 
         // name, birthdate (child) + email, phone, address (parent) = 5.
         self::assertCount(5, $result);

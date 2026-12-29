@@ -15,9 +15,12 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
 use Respect\Validation\Test\Stubs\StubReflectionPropertyResolver;
+use Respect\Validation\Test\Stubs\WithClassTypedProperty;
 use Respect\Validation\Test\Stubs\WithMixedProperty;
 use Respect\Validation\Test\TestCase;
+use Respect\Validation\Validators\Attributes;
 use Respect\Validation\Validators\IntType;
+use Respect\Validation\Validators\NullOr;
 use Respect\Validation\Validators\StringType;
 
 #[Group('rule')]
@@ -26,12 +29,15 @@ final class CompositePropertyResolverTest extends TestCase
 {
     private ReflectionProperty $property;
 
+    private ReflectionProperty $classTypedProperty;
+
     private Attributes $attributes;
 
     protected function setUp(): void
     {
         $object = new WithMixedProperty();
         $this->property = new ReflectionProperty($object::class, 'value');
+        $this->classTypedProperty = new ReflectionProperty(WithClassTypedProperty::class, 'value');
         $this->attributes = new Attributes();
     }
 
@@ -40,7 +46,7 @@ final class CompositePropertyResolverTest extends TestCase
     {
         $resolver = new CompositeReflectionPropertyResolver();
 
-        $result = $resolver->resolve($this->property, $this->attributes);
+        $result = $resolver->resolve($this->property, [Attributes::class => $this->attributes]);
 
         self::assertSame([], $result);
     }
@@ -52,7 +58,7 @@ final class CompositePropertyResolverTest extends TestCase
 
         $resolver = new CompositeReflectionPropertyResolver($empty, $empty);
 
-        $result = $resolver->resolve($this->property, $this->attributes);
+        $result = $resolver->resolve($this->property, [Attributes::class => $this->attributes]);
 
         self::assertSame([], $result);
     }
@@ -65,7 +71,7 @@ final class CompositePropertyResolverTest extends TestCase
 
         $resolver = new CompositeReflectionPropertyResolver($first, $second);
 
-        $result = $resolver->resolve($this->property, $this->attributes);
+        $result = $resolver->resolve($this->property, [Attributes::class => $this->attributes]);
 
         self::assertCount(2, $result);
         self::assertInstanceOf(StringType::class, $result[0]);
@@ -82,7 +88,7 @@ final class CompositePropertyResolverTest extends TestCase
 
         $resolver = new CompositeReflectionPropertyResolver($terminal, $other);
 
-        $result = $resolver->resolve($this->property, $attributes);
+        $result = $resolver->resolve($this->property, [Attributes::class => $attributes]);
 
         self::assertCount(2, $result);
         self::assertSame($attributes, $result[0]);
@@ -95,16 +101,46 @@ final class CompositePropertyResolverTest extends TestCase
         $attributes = $this->attributes;
 
         // Both resolvers emit the same Attributes instance, as happens for a
-        // class-typed property annotated with #[Attributes] (DeclaredType and
-        // ExplicitAttribute each return [$attributes]). The composite must
-        // collapse them so the nested Attributes validator runs only once.
+        // property that cannot hold an object annotated with #[Attributes].
+        // The composite must collapse them so the nested Attributes validator
+        // runs only once.
         $first = new StubReflectionPropertyResolver($attributes);
         $second = new StubReflectionPropertyResolver($attributes);
 
         $resolver = new CompositeReflectionPropertyResolver($first, $second);
 
-        $result = $resolver->resolve($this->property, $attributes);
+        $result = $resolver->resolve($this->property, [Attributes::class => $attributes]);
 
         self::assertSame([$attributes], $result);
+    }
+
+    #[Test]
+    public function shouldStopConsultingResolversOnceAttributesIsExplicit(): void
+    {
+        $attributes = $this->attributes;
+
+        $explicit = new StubReflectionPropertyResolver($attributes);
+        $other = new StubReflectionPropertyResolver(new IntType());
+
+        $resolver = new CompositeReflectionPropertyResolver($explicit, $other);
+
+        $result = $resolver->resolve($this->classTypedProperty, [Attributes::class => $attributes]);
+
+        self::assertSame([$attributes], $result);
+    }
+
+    #[Test]
+    public function shouldStopConsultingResolversWhenAttributesIsWrapped(): void
+    {
+        $wrapped = new NullOr(new Attributes());
+
+        $explicit = new StubReflectionPropertyResolver($wrapped);
+        $other = new StubReflectionPropertyResolver(new IntType());
+
+        $resolver = new CompositeReflectionPropertyResolver($explicit, $other);
+
+        $result = $resolver->resolve($this->classTypedProperty, [Attributes::class => $this->attributes]);
+
+        self::assertSame([$wrapped], $result);
     }
 }

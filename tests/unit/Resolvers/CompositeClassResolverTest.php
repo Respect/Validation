@@ -17,8 +17,10 @@ use ReflectionClass;
 use Respect\Validation\Test\Stubs\StubReflectionClassResolver;
 use Respect\Validation\Test\Stubs\WithMixedProperty;
 use Respect\Validation\Test\TestCase;
+use Respect\Validation\Validators\Attributes;
 use Respect\Validation\Validators\IntType;
 use Respect\Validation\Validators\StringType;
+
 
 #[Group('rule')]
 #[CoversClass(CompositeReflectionClassResolver::class)]
@@ -40,7 +42,7 @@ final class CompositeClassResolverTest extends TestCase
     {
         $resolver = new CompositeReflectionClassResolver();
 
-        $result = $resolver->resolve($this->class, $this->attributes);
+        $result = $resolver->resolve($this->class, [Attributes::class => $this->attributes]);
 
         self::assertSame([], $result);
     }
@@ -52,7 +54,7 @@ final class CompositeClassResolverTest extends TestCase
 
         $resolver = new CompositeReflectionClassResolver($empty, $empty);
 
-        $result = $resolver->resolve($this->class, $this->attributes);
+        $result = $resolver->resolve($this->class, [Attributes::class => $this->attributes]);
 
         self::assertSame([], $result);
     }
@@ -65,7 +67,7 @@ final class CompositeClassResolverTest extends TestCase
 
         $resolver = new CompositeReflectionClassResolver($first, $second);
 
-        $result = $resolver->resolve($this->class, $this->attributes);
+        $result = $resolver->resolve($this->class, [Attributes::class => $this->attributes]);
 
         self::assertCount(2, $result);
         self::assertInstanceOf(StringType::class, $result[0]);
@@ -82,7 +84,7 @@ final class CompositeClassResolverTest extends TestCase
 
         $resolver = new CompositeReflectionClassResolver($terminal, $other);
 
-        $result = $resolver->resolve($this->class, $attributes);
+        $result = $resolver->resolve($this->class, [Attributes::class => $attributes]);
 
         self::assertCount(2, $result);
         self::assertSame($attributes, $result[0]);
@@ -99,7 +101,7 @@ final class CompositeClassResolverTest extends TestCase
 
         $resolver = new CompositeReflectionClassResolver($first, $second);
 
-        $result = $resolver->resolve($this->class, $attributes);
+        $result = $resolver->resolve($this->class, [Attributes::class => $attributes]);
 
         self::assertSame([$attributes], $result);
     }

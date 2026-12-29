@@ -14,11 +14,15 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
+use Respect\Validation\BypassResolver;
+use Respect\Validation\Reflection\ReflectionProvider;
 use Respect\Validation\Test\Stubs\WithAttributes;
 use Respect\Validation\Test\Stubs\WithMixedProperty;
 use Respect\Validation\Test\Stubs\WithNoValidatorAttributes;
 use Respect\Validation\Test\TestCase;
 use Respect\Validation\Validators\AnyOf;
+use Respect\Validation\Validators\Attributes;
+
 
 #[Group('rule')]
 #[CoversClass(ExplicitAttributeReflectionClassResolver::class)]
@@ -27,10 +31,10 @@ final class ExplicitAttributeClassResolverTest extends TestCase
     #[Test]
     public function shouldReturnEmptyWhenClassHasNoValidatorAttributes(): void
     {
-        $resolver = new ExplicitAttributeReflectionClassResolver();
+        $resolver = new ExplicitAttributeReflectionClassResolver(new BypassResolver(), new ReflectionProvider());
         $class = new ReflectionClass(WithNoValidatorAttributes::class);
 
-        $result = $resolver->resolve($class, new Attributes());
+        $result = $resolver->resolve($class, [Attributes::class => new Attributes()]);
 
         self::assertSame([], $result);
     }
@@ -38,10 +42,10 @@ final class ExplicitAttributeClassResolverTest extends TestCase
     #[Test]
     public function shouldReturnValidatorsFromClassLevelAttributes(): void
     {
-        $resolver = new ExplicitAttributeReflectionClassResolver();
+        $resolver = new ExplicitAttributeReflectionClassResolver(new BypassResolver(), new ReflectionProvider());
         $class = new ReflectionClass(WithAttributes::class);
 
-        $result = $resolver->resolve($class, new Attributes());
+        $result = $resolver->resolve($class, [Attributes::class => new Attributes()]);
 
         self::assertCount(1, $result);
         self::assertInstanceOf(AnyOf::class, $result[0]);
@@ -50,10 +54,10 @@ final class ExplicitAttributeClassResolverTest extends TestCase
     #[Test]
     public function shouldWalkParentClasses(): void
     {
-        $resolver = new ExplicitAttributeReflectionClassResolver();
+        $resolver = new ExplicitAttributeReflectionClassResolver(new BypassResolver(), new ReflectionProvider());
         $class = new ReflectionClass(WithMixedProperty::class);
 
-        $result = $resolver->resolve($class, new Attributes());
+        $result = $resolver->resolve($class, [Attributes::class => new Attributes()]);
 
         self::assertSame([], $result);
     }
