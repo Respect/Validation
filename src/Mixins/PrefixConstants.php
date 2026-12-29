@@ -37,6 +37,7 @@ final class PrefixConstants
         'Blank' => ['nullOr' => true, 'undefOr' => true],
         'Exists' => ['all' => true, 'key' => true, 'property' => true],
         'Formatted' => ['all' => true, 'key' => true, 'property' => true],
+        'Identified' => ['all' => true, 'key' => true, 'not' => true, 'nullOr' => true, 'property' => true, 'undefOr' => true],
         'Key' => ['all' => true, 'key' => true, 'property' => true],
         'KeyExists' => ['all' => true, 'key' => true, 'property' => true],
         'KeyOptional' => ['all' => true, 'key' => true, 'property' => true],

@@ -228,6 +228,15 @@ echo $result->findById('stringType');
 // → 123 must be a string
 ```
 
+The [Identified](validators/Identified.md) validator can customize the id of any validator:
+
+```php
+$result = v::identified('username', v::email())->validate('not an email');
+
+echo $result->findById('username');
+// → "not an email" must be an email address
+```
+
 ## Practical patterns
 
 ### Checking specific field validity

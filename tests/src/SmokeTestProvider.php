@@ -94,6 +94,7 @@ trait SmokeTestProvider
         yield 'HexRgbColor' => [new vs\HexRgbColor(), '#FFAABB'];
         yield 'Iban' => [new vs\Iban(), 'SE35 5000 0000 0549 1000 0003'];
         yield 'Identical' => [new vs\Identical(123), 123];
+        yield 'Identified' => [new vs\Identified('myValidator', new vs\IntVal()), 123];
         yield 'Image' => [new vs\Image(), 'tests/fixtures/valid-image.png'];
         yield 'Imei' => [new vs\Imei(), '490154203237518'];
         yield 'In' => [new vs\In(['a', 'b']), 'a'];

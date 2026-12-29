@@ -23,11 +23,11 @@ In this page you will find a list of validators by their category.
 
 **Conditions**: [Given][] - [Not][] - [ShortCircuit][] - [When][]
 
-**Core**: [Named][] - [Not][] - [Templated][]
+**Core**: [Identified][] - [Named][] - [Not][] - [Templated][]
 
 **Date and Time**: [Date][] - [DateTime][] - [DateTimeDiff][] - [LeapDate][] - [LeapYear][] - [Time][]
 
-**Display**: [Format][] - [Formatted][] - [Named][] - [Templated][]
+**Display**: [Format][] - [Formatted][] - [Identified][] - [Named][] - [Templated][]
 
 **File system**: [Directory][] - [Executable][] - [Exists][] - [Extension][] - [File][] - [Image][] - [Mimetype][] - [Readable][] - [Size][] - [SymbolicLink][] - [Writable][]
 
@@ -41,7 +41,7 @@ In this page you will find a list of validators by their category.
 
 **Math**: [Factor][] - [Finite][] - [Infinite][] - [Multiple][] - [Negative][] - [Positive][]
 
-**Miscellaneous**: [Blank][] - [Falsy][] - [Named][] - [NotBlank][] - [Templated][] - [Undef][]
+**Miscellaneous**: [Blank][] - [Falsy][] - [Identified][] - [Named][] - [NotBlank][] - [Templated][] - [Undef][]
 
 **Nesting**: [After][] - [AllOf][] - [AnyOf][] - [Each][] - [EachKey][] - [Factory][] - [Given][] - [Key][] - [KeySet][] - [NoneOf][] - [Not][] - [NullOr][] - [OneOf][] - [Property][] - [PropertyOptional][] - [ShortCircuit][] - [UndefOr][] - [When][]
 
@@ -128,6 +128,7 @@ In this page you will find a list of validators by their category.
 - [HexRgbColor][] - `v::hexRgbColor()->assert('#FFFAAA');`
 - [Iban][] - `v::iban()->assert('SE35 5000 0000 0549 1000 0003');`
 - [Identical][] - `v::identical(42)->assert(42);`
+- [Identified][] - `v::identified('username', v::email())->assert('foo@example.com');`
 - [Image][] - `v::image()->assert('/path/to/image.gif');`
 - [Imei][] - `v::imei()->assert('35-209900-176148-1');`
 - [In][] - `v::in('lorem ipsum')->assert('ipsum');`
@@ -289,6 +290,7 @@ In this page you will find a list of validators by their category.
 [HexRgbColor]: validators/HexRgbColor.md "Validates weather the input is a hex RGB color or not."
 [Iban]: validators/Iban.md "Validates whether the input is a valid IBAN (International Bank Account"
 [Identical]: validators/Identical.md "Validates if the input is identical to some value."
+[Identified]: validators/Identified.md "Validates the input with the given validator, and exposes the result under a custom id."
 [Image]: validators/Image.md "Validates if the file is a valid image by checking its MIME type."
 [Imei]: validators/Imei.md "Validates is the input is a valid IMEI."
 [In]: validators/In.md "Validates if the input is contained in a specific haystack."

@@ -887,6 +887,12 @@ function namedDoesNotNarrow(mixed $x): void
     assertType('mixed', $x);
 }
 
+function identifiedDoesNotNarrow(mixed $x): void
+{
+    v::identified('id', v::intType())->assert($x);
+    assertType('mixed', $x);
+}
+
 // ============================================================================
 // Soundness: isValid() must not narrow the false branch of an inexact rule;
 // check() narrows like assert()

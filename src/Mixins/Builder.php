@@ -13,6 +13,7 @@ namespace Respect\Validation\Mixins;
 
 use DateTimeImmutable;
 use Respect\StringFormatter\Formatter;
+use Respect\Validation\Id;
 use Respect\Validation\Name;
 use Respect\Validation\Validator;
 
@@ -251,6 +252,9 @@ interface Builder extends AllBuilder, KeyBuilder, LengthBuilder, MaxBuilder, Min
      * @return Chain<T>
      */
     public static function identical(mixed $compareTo): Chain;
+
+    /** @return Chain<mixed> */
+    public static function identified(Id|string $id, Validator $validator): Chain;
 
     /** @return Chain<string|\SplFileInfo> */
     public static function image(): Chain;

@@ -13,6 +13,7 @@ namespace Respect\Validation\Mixins;
 
 use DateTimeImmutable;
 use Respect\StringFormatter\Formatter;
+use Respect\Validation\Id;
 use Respect\Validation\Name;
 use Respect\Validation\Validator;
 use Respect\Validation\ValidatorBuilder;
@@ -252,6 +253,9 @@ interface Chain extends Validator, AllChain, KeyChain, LengthChain, MaxChain, Mi
 
     /** @return Chain<TSure> */
     public function identical(mixed $compareTo): Chain;
+
+    /** @return Chain<TSure> */
+    public function identified(Id|string $id, Validator $validator): Chain;
 
     /** @return Chain<TSure> */
     public function image(): Chain;
