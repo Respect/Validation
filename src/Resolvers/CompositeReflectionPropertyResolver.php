@@ -68,7 +68,8 @@ final class CompositeReflectionPropertyResolver implements ReflectionPropertyRes
                 $accumulated[] = $validator;
             }
 
-            if ($overwrites !== []
+            if (
+                $overwrites !== []
                 && self::mayHoldObject($property->getType())
                 && self::containsOverwrite($accumulated, array_keys($overwrites))
             ) {
@@ -161,7 +162,11 @@ final class CompositeReflectionPropertyResolver implements ReflectionPropertyRes
         $reflection = new ReflectionObject($value);
         while ($reflection instanceof ReflectionClass) {
             foreach ($reflection->getProperties() as $property) {
-                if ($property->isInitialized($value) && self::containsClass($property->getValue($value), $classes, $visited)) {
+                if (!$property->isInitialized($value)) {
+                    continue;
+                }
+
+                if (self::containsClass($property->getValue($value), $classes, $visited)) {
                     return true;
                 }
             }

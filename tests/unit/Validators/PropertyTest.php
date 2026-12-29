@@ -68,7 +68,7 @@ final class PropertyTest extends TestCase
     }
 
     #[Test]
-    public function itShouldValidateDynamicPropertyOnStdClass(): void
+    public function it_should_validate_dynamic_property_on_std_class(): void
     {
         $object = new stdClass();
         $object->dynamic = 'value';
@@ -82,7 +82,7 @@ final class PropertyTest extends TestCase
     }
 
     #[Test]
-    public function itShouldValidateDynamicPropertyOnAllowDynamicPropertiesClass(): void
+    public function it_should_validate_dynamic_property_on_allow_dynamic_properties_class(): void
     {
         $object = new WithDynamicProperties();
         $object->dynamic = 'value';
@@ -96,7 +96,7 @@ final class PropertyTest extends TestCase
     }
 
     #[Test]
-    public function itShouldInvalidateDynamicPropertyWhenWrappedRuleFails(): void
+    public function it_should_invalidate_dynamic_property_when_wrapped_rule_fails(): void
     {
         $object = new stdClass();
         $object->dynamic = 'value';

@@ -15,7 +15,6 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionException;
 use ReflectionProperty;
-use Respect\Validation\Test\Stubs\WithDynamicProperties;
 use Respect\Validation\Test\Stubs\WithInheritedDynamicProperties;
 use Respect\Validation\Test\Stubs\WithProperties;
 use Respect\Validation\Test\TestCase;
@@ -26,7 +25,7 @@ use stdClass;
 final class ReflectionProviderTest extends TestCase
 {
     #[Test]
-    public function shouldReturnSameReflectionClassForSameClassString(): void
+    public function should_return_same_reflection_class_for_same_class_string(): void
     {
         $provider = new ReflectionProvider();
 
@@ -37,7 +36,7 @@ final class ReflectionProviderTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnDifferentReflectionClassesForDifferentStrings(): void
+    public function should_return_different_reflection_classes_for_different_strings(): void
     {
         $provider = new ReflectionProvider();
 
@@ -48,7 +47,7 @@ final class ReflectionProviderTest extends TestCase
     }
 
     #[Test]
-    public function shouldLetReflectionExceptionPropagateAndRetry(): void
+    public function should_let_reflection_exception_propagate_and_retry(): void
     {
         $provider = new ReflectionProvider();
         $class = 'NonExistent\\Clazz';
@@ -73,7 +72,7 @@ final class ReflectionProviderTest extends TestCase
     }
 
     #[Test]
-    public function shouldMemoizePropertiesSoRepeatedCallsReturnSameInstances(): void
+    public function should_memoize_properties_so_repeated_calls_return_same_instances(): void
     {
         $provider = new ReflectionProvider();
 
@@ -84,7 +83,7 @@ final class ReflectionProviderTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnDeclaredPropertyViaGetObjectProperty(): void
+    public function should_return_declared_property_via_get_object_property(): void
     {
         $provider = new ReflectionProvider();
         $object = new WithProperties();
@@ -96,7 +95,7 @@ final class ReflectionProviderTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnNullForMissingPropertyViaGetObjectProperty(): void
+    public function should_return_null_for_missing_property_via_get_object_property(): void
     {
         $provider = new ReflectionProvider();
         $object = new WithProperties();
@@ -105,7 +104,7 @@ final class ReflectionProviderTest extends TestCase
     }
 
     #[Test]
-    public function shouldFindDynamicPropertyOnStdClassViaGetObjectProperty(): void
+    public function should_find_dynamic_property_on_std_class_via_get_object_property(): void
     {
         $provider = new ReflectionProvider();
         $object = new stdClass();
@@ -119,7 +118,7 @@ final class ReflectionProviderTest extends TestCase
     }
 
     #[Test]
-    public function shouldNotFindDynamicPropertyOnStdClassWhenNotSet(): void
+    public function should_not_find_dynamic_property_on_std_class_when_not_set(): void
     {
         $provider = new ReflectionProvider();
         $object = new stdClass();
@@ -128,7 +127,7 @@ final class ReflectionProviderTest extends TestCase
     }
 
     #[Test]
-    public function shouldMemoizeDynamicPropertiesPerObjectInstance(): void
+    public function should_memoize_dynamic_properties_per_object_instance(): void
     {
         $provider = new ReflectionProvider();
 
@@ -146,7 +145,7 @@ final class ReflectionProviderTest extends TestCase
     }
 
     #[Test]
-    public function shouldNotCreateReflectionObjectForClassesWithoutAllowDynamicProperties(): void
+    public function should_not_create_reflection_object_for_classes_without_allow_dynamic_properties(): void
     {
         $provider = new ReflectionProvider();
         $object = new WithProperties();
@@ -158,7 +157,7 @@ final class ReflectionProviderTest extends TestCase
     }
 
     #[Test]
-    public function shouldFindDynamicPropertyOnChildOfAllowDynamicPropertiesClass(): void
+    public function should_find_dynamic_property_on_child_of_allow_dynamic_properties_class(): void
     {
         $provider = new ReflectionProvider();
 
@@ -173,7 +172,7 @@ final class ReflectionProviderTest extends TestCase
     }
 
     #[Test]
-    public function shouldFindDeclaredPropertyOnChildOfAllowDynamicPropertiesClass(): void
+    public function should_find_declared_property_on_child_of_allow_dynamic_properties_class(): void
     {
         $provider = new ReflectionProvider();
         $object = new WithInheritedDynamicProperties();
@@ -186,7 +185,7 @@ final class ReflectionProviderTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnInheritedPropertiesAcrossHierarchy(): void
+    public function should_return_inherited_properties_across_hierarchy(): void
     {
         $provider = new ReflectionProvider();
 
@@ -198,7 +197,7 @@ final class ReflectionProviderTest extends TestCase
     }
 
     #[Test]
-    public function shouldMemoizeInheritedProperties(): void
+    public function should_memoize_inherited_properties(): void
     {
         $provider = new ReflectionProvider();
 
@@ -209,7 +208,7 @@ final class ReflectionProviderTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnEmptyInheritedPropertiesForClassWithoutProperties(): void
+    public function should_return_empty_inherited_properties_for_class_without_properties(): void
     {
         $provider = new ReflectionProvider();
 

@@ -8,8 +8,8 @@ SPDX-FileContributor: Henrique Moody <henriquemoody@gmail.com>
 # Attributes
 
 - `Attributes()`
-- `Attributes(ClassResolver $classResolver)`
-- `Attributes(ClassResolver $classResolver, ReflectionProvider $reflectionProvider)`
+- `Attributes(Resolver $resolver)`
+- `Attributes(Resolver $resolver, ReflectionClassResolver $reflectionClassResolver)`
 
 Validates the PHP attributes defined in the properties of the input.
 

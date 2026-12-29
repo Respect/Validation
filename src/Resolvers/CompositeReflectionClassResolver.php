@@ -28,7 +28,7 @@ final class CompositeReflectionClassResolver implements ReflectionClassResolver
 
     /**
      * @param ReflectionClass<*> $class
-     * @param array<class-string, object> $overwrites
+     * @param array<class-string<Validator>, Validator> $overwrites
      *
      * @return array<Validator>
      */

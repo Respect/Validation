@@ -23,9 +23,7 @@ use Respect\Validation\Test\TestCase;
 use Respect\Validation\Validators\Attributes;
 use Respect\Validation\Validators\StringType;
 
-
 use function in_array;
-
 
 #[Group('rule')]
 #[CoversClass(ExplicitAttributeReflectionPropertyResolver::class)]
@@ -39,7 +37,7 @@ final class ExplicitAttributePropertyResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnEmptyWhenPropertyHasNoValidatorAttributes(): void
+    public function should_return_empty_when_property_has_no_validator_attributes(): void
     {
         $property = new ReflectionProperty(WithNoValidatorAttributes::class, 'value');
         $attributes = new Attributes();
@@ -50,7 +48,7 @@ final class ExplicitAttributePropertyResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnValidatorWhenPropertyHasSingleValidatorAttribute(): void
+    public function should_return_validator_when_property_has_single_validator_attribute(): void
     {
         $property = new ReflectionProperty(WithExplicitStringTypeProperty::class, 'name');
         $attributes = new Attributes();
@@ -63,7 +61,7 @@ final class ExplicitAttributePropertyResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnAttributesWhenPropertyHasAttributesAttribute(): void
+    public function should_return_attributes_when_property_has_attributes_attribute(): void
     {
         $property = new ReflectionProperty(WithExplicitAttributesAttributeProperty::class, 'address');
         $attributes = new Attributes();

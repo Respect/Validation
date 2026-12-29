@@ -14,9 +14,7 @@ use ReflectionClass;
 use Respect\Validation\Resolvers\ReflectionClassResolver;
 use Respect\Validation\Validator;
 
-
 use function array_values;
-
 
 final class StubReflectionClassResolver implements ReflectionClassResolver
 {

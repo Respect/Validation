@@ -25,13 +25,12 @@ use Respect\Validation\Validators\NullOr;
 use Respect\Validation\Validators\Property;
 use Respect\Validation\Validators\StringType;
 
-
 #[Group('rule')]
 #[CoversClass(PropertiesReflectionClassResolver::class)]
 final class PropertiesClassResolverTest extends TestCase
 {
     #[Test]
-    public function shouldReturnEmptyWhenNoPropertiesHaveValidators(): void
+    public function should_return_empty_when_no_properties_have_validators(): void
     {
         $resolver = new PropertiesReflectionClassResolver(new StubReflectionPropertyResolver(), new ReflectionProvider());
         $class = new ReflectionClass(WithMixedProperty::class);
@@ -42,7 +41,7 @@ final class PropertiesClassResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnPropertyValidatorsForEachResolvedProperty(): void
+    public function should_return_property_validators_for_each_resolved_property(): void
     {
         $resolver = new PropertiesReflectionClassResolver(new StubReflectionPropertyResolver(new StringType()), new ReflectionProvider());
         $class = new ReflectionClass(WithMixedProperty::class);
@@ -54,7 +53,7 @@ final class PropertiesClassResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldWrapInNullOrWhenPropertyAllowsNull(): void
+    public function should_wrap_in_null_or_when_property_allows_null(): void
     {
         $resolver = new PropertiesReflectionClassResolver(new StubReflectionPropertyResolver(new StringType()), new ReflectionProvider());
         // WithNullableNestedAttributes has a nullable `address` property.
@@ -79,7 +78,7 @@ final class PropertiesClassResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldWalkParentClassProperties(): void
+    public function should_walk_parent_class_properties(): void
     {
         $resolver = new PropertiesReflectionClassResolver(new StubReflectionPropertyResolver(new StringType()), new ReflectionProvider());
         // WithAttributes extends ParentWithAttributes, both declare properties.

@@ -43,7 +43,7 @@ final class PropertyExistsTest extends TestCase
     }
 
     #[Test]
-    public function itShouldValidateDynamicPropertyOnStdClass(): void
+    public function it_should_validate_dynamic_property_on_std_class(): void
     {
         $object = new stdClass();
         $object->dynamic = 'value';
@@ -52,7 +52,7 @@ final class PropertyExistsTest extends TestCase
     }
 
     #[Test]
-    public function itShouldValidateDynamicPropertyOnAllowDynamicPropertiesClass(): void
+    public function it_should_validate_dynamic_property_on_allow_dynamic_properties_class(): void
     {
         $object = new WithDynamicProperties();
         $object->dynamic = 'value';
@@ -61,7 +61,7 @@ final class PropertyExistsTest extends TestCase
     }
 
     #[Test]
-    public function itShouldValidateDeclaredPropertyOnAllowDynamicPropertiesClass(): void
+    public function it_should_validate_declared_property_on_allow_dynamic_properties_class(): void
     {
         $object = new WithDynamicProperties();
 
@@ -69,7 +69,7 @@ final class PropertyExistsTest extends TestCase
     }
 
     #[Test]
-    public function itShouldInvalidateMissingPropertyOnStdClassWithOtherDynamicProperties(): void
+    public function it_should_invalidate_missing_property_on_std_class_with_other_dynamic_properties(): void
     {
         $object = new stdClass();
         $object->present = 'value';

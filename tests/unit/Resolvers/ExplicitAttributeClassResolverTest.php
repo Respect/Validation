@@ -23,13 +23,12 @@ use Respect\Validation\Test\TestCase;
 use Respect\Validation\Validators\AnyOf;
 use Respect\Validation\Validators\Attributes;
 
-
 #[Group('rule')]
 #[CoversClass(ExplicitAttributeReflectionClassResolver::class)]
 final class ExplicitAttributeClassResolverTest extends TestCase
 {
     #[Test]
-    public function shouldReturnEmptyWhenClassHasNoValidatorAttributes(): void
+    public function should_return_empty_when_class_has_no_validator_attributes(): void
     {
         $resolver = new ExplicitAttributeReflectionClassResolver(new BypassResolver(), new ReflectionProvider());
         $class = new ReflectionClass(WithNoValidatorAttributes::class);
@@ -40,7 +39,7 @@ final class ExplicitAttributeClassResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnValidatorsFromClassLevelAttributes(): void
+    public function should_return_validators_from_class_level_attributes(): void
     {
         $resolver = new ExplicitAttributeReflectionClassResolver(new BypassResolver(), new ReflectionProvider());
         $class = new ReflectionClass(WithAttributes::class);
@@ -52,7 +51,7 @@ final class ExplicitAttributeClassResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldWalkParentClasses(): void
+    public function should_walk_parent_classes(): void
     {
         $resolver = new ExplicitAttributeReflectionClassResolver(new BypassResolver(), new ReflectionProvider());
         $class = new ReflectionClass(WithMixedProperty::class);

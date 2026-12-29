@@ -42,7 +42,7 @@ final class CompositePropertyResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnEmptyWhenNoResolversProvided(): void
+    public function should_return_empty_when_no_resolvers_provided(): void
     {
         $resolver = new CompositeReflectionPropertyResolver();
 
@@ -52,7 +52,7 @@ final class CompositePropertyResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnEmptyWhenAllResolversReturnEmpty(): void
+    public function should_return_empty_when_all_resolvers_return_empty(): void
     {
         $empty = new StubReflectionPropertyResolver();
 
@@ -64,7 +64,7 @@ final class CompositePropertyResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldConcatenateResultsFromAllResolvers(): void
+    public function should_concatenate_results_from_all_resolvers(): void
     {
         $first = new StubReflectionPropertyResolver(new StringType());
         $second = new StubReflectionPropertyResolver(new IntType());
@@ -79,7 +79,7 @@ final class CompositePropertyResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldConcatenateAttributesAlongsideOtherValidators(): void
+    public function should_concatenate_attributes_alongside_other_validators(): void
     {
         $attributes = $this->attributes;
 
@@ -96,7 +96,7 @@ final class CompositePropertyResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldCollapseDuplicateAttributesAcrossResolvers(): void
+    public function should_collapse_duplicate_attributes_across_resolvers(): void
     {
         $attributes = $this->attributes;
 
@@ -115,7 +115,7 @@ final class CompositePropertyResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldStopConsultingResolversOnceAttributesIsExplicit(): void
+    public function should_stop_consulting_resolvers_once_attributes_is_explicit(): void
     {
         $attributes = $this->attributes;
 
@@ -130,7 +130,7 @@ final class CompositePropertyResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldStopConsultingResolversWhenAttributesIsWrapped(): void
+    public function should_stop_consulting_resolvers_when_attributes_is_wrapped(): void
     {
         $wrapped = new NullOr(new Attributes());
 

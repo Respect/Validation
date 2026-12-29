@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Respect\Validation\Test\Stubs;
 
+/** @property string $runtime */
 final class WithInheritedDynamicProperties extends WithDynamicProperties
 {
     public string $extra = 'extra';

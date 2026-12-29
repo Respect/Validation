@@ -12,8 +12,10 @@ declare(strict_types=1);
 namespace Respect\Validation\Mixins;
 
 use DateTimeImmutable;
+use Respect\Parameter\Resolver;
 use Respect\StringFormatter\Formatter;
 use Respect\Validation\Name;
+use Respect\Validation\Reflection\ReflectionProvider;
 use Respect\Validation\Validator;
 use Respect\Validation\ValidatorBuilder;
 
@@ -58,7 +60,7 @@ interface Chain extends Validator, AllChain, KeyChain, LengthChain, MaxChain, Mi
     public function arrayVal(): Chain;
 
     /** @return Chain<TSure> */
-    public function attributes(): Chain;
+    public function attributes(Resolver|null $resolver = null): Chain;
 
     /** @return Chain<TSure> */
     public function base(int $base, string $chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'): Chain;
@@ -416,13 +418,13 @@ interface Chain extends Validator, AllChain, KeyChain, LengthChain, MaxChain, Mi
     public function printable(string ...$additionalChars): Chain;
 
     /** @return Chain<TSure> */
-    public function property(string $propertyName, Validator $validator): Chain;
+    public function property(string $propertyName, Validator $validator, ReflectionProvider|null $reflectionProvider = null): Chain;
 
     /** @return Chain<TSure> */
-    public function propertyExists(string $propertyName): Chain;
+    public function propertyExists(string $propertyName, ReflectionProvider|null $reflectionProvider = null): Chain;
 
     /** @return Chain<TSure> */
-    public function propertyOptional(string $propertyName, Validator $validator): Chain;
+    public function propertyOptional(string $propertyName, Validator $validator, ReflectionProvider|null $reflectionProvider = null): Chain;
 
     /** @return Chain<TSure> */
     public function publicDomainSuffix(): Chain;

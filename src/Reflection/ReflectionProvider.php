@@ -43,7 +43,6 @@ final class ReflectionProvider
      *     properties?: array<string, ReflectionProperty>,
      *     inheritedProperties?: array<string, ReflectionProperty>,
      *     allowsDynamicProperties?: bool,
-     *     parent?: ReflectionClass<*>,
      *  }> */
     private array $memory = [];
 
@@ -121,7 +120,12 @@ final class ReflectionProvider
      */
     public function getObjectProperty(object $object, string $property): ReflectionProperty|null
     {
-        return $this->getInheritedProperties($object::class)[$property] ?? $this->getDynamicProperties($object)[$property] ?? null;
+        $declared = $this->getInheritedProperties($object::class);
+        if (isset($declared[$property])) {
+            return $declared[$property];
+        }
+
+        return $this->getDynamicProperties($object)[$property] ?? null;
     }
 
     /**
@@ -137,24 +141,15 @@ final class ReflectionProvider
             $this->memory[$class] = ['reflection' => new ReflectionClass($class)];
         }
 
-        return $this->memory[$class]['reflection'];
-    }
+        /*
+         * The cache stores one reflection per class-string, so the entry a
+         * class-string<T> reads back is the ReflectionClass<T> it created.
+         */
 
-    /**
-     * @param class-string<T> $class
-     *
-     * @return ReflectionClass<T>
-     *
-     * @template T of object
-     */
-    public function getParent(string $class): ReflectionClass
-    {
-        if (!array_key_exists('parent', $this->memory[$class] ?? [])) {
-            $reflection = $this->getClass($class);
-            $this->memory[$class]['parent'] = $reflection->getParentClass();
-        }
+        /** @var ReflectionClass<T> $reflection */
+        $reflection = $this->memory[$class]['reflection'];
 
-        return $this->memory[$class]['parent'];
+        return $reflection;
     }
 
     /** @return array<string, ReflectionProperty> */

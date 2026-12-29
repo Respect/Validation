@@ -31,6 +31,7 @@ use Respect\Validation\Result;
 use Respect\Validation\Validator;
 use Respect\Validation\Validators\Core\Reducer;
 
+use function is_object;
 use function spl_object_id;
 
 #[Composable(without: [All::class, Key::class, Property::class, Not::class, UndefOr::class])]
@@ -74,9 +75,8 @@ final readonly class Attributes implements Validator
     public function evaluate(mixed $input): Result
     {
         $id = new Id('attributes');
-        $objectType = (new ObjectType())->evaluate($input);
-        if (!$objectType->hasPassed) {
-            return $objectType->withId($id);
+        if (!is_object($input)) {
+            return (new ObjectType())->evaluate($input)->withId($id);
         }
 
         $objectId = spl_object_id($input);

@@ -12,6 +12,7 @@ namespace Respect\Validation\Test\Stubs;
 
 use AllowDynamicProperties;
 
+/** @property string $dynamic */
 #[AllowDynamicProperties]
 class WithDynamicProperties
 {

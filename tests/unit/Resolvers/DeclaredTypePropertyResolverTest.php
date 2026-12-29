@@ -37,7 +37,7 @@ final class DeclaredTypePropertyResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnAttributesForNonBuiltinNamedType(): void
+    public function should_return_attributes_for_non_builtin_named_type(): void
     {
         $property = new ReflectionProperty(WithClassTypedProperty::class, 'value');
         $attributes = new Attributes();
@@ -49,7 +49,7 @@ final class DeclaredTypePropertyResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnAttributesForIntersectionType(): void
+    public function should_return_attributes_for_intersection_type(): void
     {
         $property = new ReflectionProperty(WithIntersectionTypeNested::class, 'address');
         $attributes = new Attributes();
@@ -61,7 +61,7 @@ final class DeclaredTypePropertyResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnSingleGivenValidatorForUnionType(): void
+    public function should_return_single_given_validator_for_union_type(): void
     {
         $property = new ReflectionProperty(WithUnionTypeNested::class, 'address');
         $attributes = new Attributes();
@@ -75,7 +75,7 @@ final class DeclaredTypePropertyResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnSingleGivenValidatorForDnfUnionType(): void
+    public function should_return_single_given_validator_for_dnf_union_type(): void
     {
         $property = new ReflectionProperty(WithDnfUnionTypeNested::class, 'address');
         $attributes = new Attributes();
@@ -89,7 +89,7 @@ final class DeclaredTypePropertyResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnEmptyForBuiltinOnlyUnionType(): void
+    public function should_return_empty_for_builtin_only_union_type(): void
     {
         $object = new class {
             public string|int $value = 42;
@@ -102,7 +102,7 @@ final class DeclaredTypePropertyResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnEmptyForBuiltinNamedType(): void
+    public function should_return_empty_for_builtin_named_type(): void
     {
         $property = new ReflectionProperty(NestedAddress::class, 'street');
 
@@ -112,7 +112,7 @@ final class DeclaredTypePropertyResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnEmptyWhenPropertyHasNoDeclaredType(): void
+    public function should_return_empty_when_property_has_no_declared_type(): void
     {
         $property = new ReflectionProperty(WithUntypedProperty::class, 'value');
 

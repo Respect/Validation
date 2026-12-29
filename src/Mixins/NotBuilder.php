@@ -13,6 +13,7 @@ namespace Respect\Validation\Mixins;
 
 use DateTimeImmutable;
 use Respect\StringFormatter\Formatter;
+use Respect\Validation\Reflection\ReflectionProvider;
 use Respect\Validation\Validator;
 
 interface NotBuilder
@@ -387,13 +388,13 @@ interface NotBuilder
     public static function notPrintable(string ...$additionalChars): Chain;
 
     /** @return Chain<mixed> */
-    public static function notProperty(string $propertyName, Validator $validator): Chain;
+    public static function notProperty(string $propertyName, Validator $validator, ReflectionProvider|null $reflectionProvider = null): Chain;
 
     /** @return Chain<mixed> */
-    public static function notPropertyExists(string $propertyName): Chain;
+    public static function notPropertyExists(string $propertyName, ReflectionProvider|null $reflectionProvider = null): Chain;
 
     /** @return Chain<mixed> */
-    public static function notPropertyOptional(string $propertyName, Validator $validator): Chain;
+    public static function notPropertyOptional(string $propertyName, Validator $validator, ReflectionProvider|null $reflectionProvider = null): Chain;
 
     /** @return Chain<mixed> */
     public static function notPublicDomainSuffix(): Chain;

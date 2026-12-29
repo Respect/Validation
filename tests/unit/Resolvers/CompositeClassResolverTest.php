@@ -21,7 +21,6 @@ use Respect\Validation\Validators\Attributes;
 use Respect\Validation\Validators\IntType;
 use Respect\Validation\Validators\StringType;
 
-
 #[Group('rule')]
 #[CoversClass(CompositeReflectionClassResolver::class)]
 final class CompositeClassResolverTest extends TestCase
@@ -38,7 +37,7 @@ final class CompositeClassResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnEmptyWhenNoResolversProvided(): void
+    public function should_return_empty_when_no_resolvers_provided(): void
     {
         $resolver = new CompositeReflectionClassResolver();
 
@@ -48,7 +47,7 @@ final class CompositeClassResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldReturnEmptyWhenAllResolversReturnEmpty(): void
+    public function should_return_empty_when_all_resolvers_return_empty(): void
     {
         $empty = new StubReflectionClassResolver();
 
@@ -60,7 +59,7 @@ final class CompositeClassResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldConcatenateResultsFromAllResolvers(): void
+    public function should_concatenate_results_from_all_resolvers(): void
     {
         $first = new StubReflectionClassResolver(new StringType());
         $second = new StubReflectionClassResolver(new IntType());
@@ -75,7 +74,7 @@ final class CompositeClassResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldConcatenateAttributesAlongsideOtherValidators(): void
+    public function should_concatenate_attributes_alongside_other_validators(): void
     {
         $attributes = $this->attributes;
 
@@ -92,7 +91,7 @@ final class CompositeClassResolverTest extends TestCase
     }
 
     #[Test]
-    public function shouldCollapseDuplicateAttributesAcrossResolvers(): void
+    public function should_collapse_duplicate_attributes_across_resolvers(): void
     {
         $attributes = $this->attributes;
 

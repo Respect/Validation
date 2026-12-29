@@ -12,7 +12,9 @@ declare(strict_types=1);
 namespace Respect\Validation\Mixins;
 
 use DateTimeImmutable;
+use Respect\Parameter\Resolver;
 use Respect\StringFormatter\Formatter;
+use Respect\Validation\Reflection\ReflectionProvider;
 use Respect\Validation\Validator;
 
 interface NullOrChain
@@ -48,7 +50,7 @@ interface NullOrChain
     public function nullOrArrayVal(): Chain;
 
     /** @return Chain<mixed> */
-    public function nullOrAttributes(): Chain;
+    public function nullOrAttributes(Resolver|null $resolver = null): Chain;
 
     /** @return Chain<mixed> */
     public function nullOrBase(int $base, string $chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'): Chain;
@@ -393,13 +395,13 @@ interface NullOrChain
     public function nullOrPrintable(string ...$additionalChars): Chain;
 
     /** @return Chain<mixed> */
-    public function nullOrProperty(string $propertyName, Validator $validator): Chain;
+    public function nullOrProperty(string $propertyName, Validator $validator, ReflectionProvider|null $reflectionProvider = null): Chain;
 
     /** @return Chain<mixed> */
-    public function nullOrPropertyExists(string $propertyName): Chain;
+    public function nullOrPropertyExists(string $propertyName, ReflectionProvider|null $reflectionProvider = null): Chain;
 
     /** @return Chain<mixed> */
-    public function nullOrPropertyOptional(string $propertyName, Validator $validator): Chain;
+    public function nullOrPropertyOptional(string $propertyName, Validator $validator, ReflectionProvider|null $reflectionProvider = null): Chain;
 
     /** @return Chain<mixed> */
     public function nullOrPublicDomainSuffix(): Chain;
