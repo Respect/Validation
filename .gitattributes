@@ -4,6 +4,7 @@
 /README.md -export-ignore
 /composer.json -export-ignore
 /aliases.php -export-ignore
+/phpstan-ignores.neon -export-ignore
 /data -export-ignore
 /src -export-ignore
 

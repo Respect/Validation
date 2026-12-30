@@ -17,3 +17,18 @@ use Respect\Validation\ContainerRegistry;
 
 ContainerRegistry::setContainer($yourPsr11Container);
 ```
+
+## PHPStan
+
+Since 3.2, the generated mixins are generic (`Chain<TSure>`) and `assert()`/`check()` narrow the input with `@phpstan-assert`. [PHPStan](https://phpstan.org/) 2.3+ reads those annotations.
+
+The assured types are bounds, not contracts. `vowel()` assures "scalar" and `'b'` still fails, so a call on input that already has the assured type is not dead code. PHPStan still reports it as "will always evaluate to true", because it treats the assured types as the whole contract.
+
+If you get those reports, include the ignore file this package ships:
+
+```neon
+includes:
+    - vendor/respect/validation/phpstan-ignores.neon
+```
+
+It only ignores the "always evaluate to true" reports. Inputs outside the assured bound always throw at runtime, and the "always evaluate to false" reports for them are bugs you want to see.

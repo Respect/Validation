@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: (c) Respect Project Contributors
+# SPDX-License-Identifier: MIT
+#
+# Why: PHPStan 2.3+ reads the @phpstan-assert TSure annotations the generated
+# src/Mixins carry on Chain::assert()/check(), and reports as redundant any
+# call whose input already has the assured type. The assured types are
+# bounds, not contracts: vowel() assures "scalar" and 'b' still fails. The
+# runtime rules decide, not the type.
+#
+# This file is opt-in. Include it from your project's phpstan.neon:
+#
+#     includes:
+#         - vendor/respect/validation/phpstan-ignores.neon
+#
+# It ignores the "will always evaluate to true" reports only. The "always
+# evaluate to false" ones stay: inputs outside the assured bound always
+# throw, and that is a bug worth seeing.
+parameters:
+    ignoreErrors:
+        -
+            message: '/Call to method Respect\\Validation\\Mixins\\Chain<.*>::(assert|check)\(\) with .* will always evaluate to true\./'
