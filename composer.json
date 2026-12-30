@@ -61,8 +61,8 @@
         "egulias/email-validator": "Improves the Email rule if available",
         "giggsey/libphonenumber-for-php-lite": "Enables the phone rule if available",
         "ramsey/uuid": "Enables the UUID rule if available",
-        "sokil/php-isocodes": "Enable rules that validate ISO codes",
-        "sokil/php-isocodes-db-only": "Enable rules that validate ISO codes"
+        "sokil/php-isocodes": "Enables the rules that validate ISO codes, together with sokil/php-isocodes-db-only",
+        "sokil/php-isocodes-db-only": "Provides the databases for the rules that validate ISO codes, together with sokil/php-isocodes"
     },
     "autoload": {
         "psr-4": {
