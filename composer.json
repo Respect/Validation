@@ -98,5 +98,12 @@
             "@docs",
             "@smoke-complete"
         ]
+    },
+    "extra": {
+        "phpstan": {
+            "includes": [
+                "phpstan-ignores.neon"
+            ]
+        }
     }
 }

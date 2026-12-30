@@ -24,7 +24,7 @@ Since 3.2, the generated mixins are generic (`Chain<TSure>`) and `assert()`/`che
 
 The assured types are bounds, not contracts. `vowel()` assures "scalar" and `'b'` still fails, so a call on input that already has the assured type is not dead code. PHPStan still reports it as "will always evaluate to true", because it treats the assured types as the whole contract.
 
-If you get those reports, include the ignore file this package ships:
+The package ships `phpstan-ignores.neon` for those reports. If you use [phpstan/extension-installer](https://github.com/phpstan/extension-installer), it is included automatically and there is nothing to do. Without it, include the file yourself:
 
 ```neon
 includes:
@@ -32,3 +32,15 @@ includes:
 ```
 
 It only ignores the "always evaluate to true" reports. Inputs outside the assured bound always throw at runtime, and the "always evaluate to false" reports for them are bugs you want to see.
+
+If you want the "always evaluate to true" reports back, opt the package out in your `composer.json`:
+
+```json
+{
+    "extra": {
+        "phpstan/extension-installer": {
+            "ignore": ["respect/validation"]
+        }
+    }
+}
+```
