@@ -12,9 +12,11 @@ declare(strict_types=1);
 namespace Respect\Validation\Mixins;
 
 use DateTimeImmutable;
+use Respect\Parameter\Resolver;
 use Respect\StringFormatter\Formatter;
 use Respect\Validation\Id;
 use Respect\Validation\Name;
+use Respect\Validation\Reflection\ReflectionProvider;
 use Respect\Validation\Validator;
 
 interface Builder extends AllBuilder, KeyBuilder, LengthBuilder, MaxBuilder, MinBuilder, NotBuilder, NullOrBuilder, PropertyBuilder, UndefOrBuilder
@@ -54,7 +56,7 @@ interface Builder extends AllBuilder, KeyBuilder, LengthBuilder, MaxBuilder, Min
     public static function arrayVal(): Chain;
 
     /** @return Chain<object> */
-    public static function attributes(): Chain;
+    public static function attributes(Resolver|null $resolver = null): Chain;
 
     /** @return Chain<mixed> */
     public static function base(int $base, string $chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'): Chain;
@@ -420,13 +422,13 @@ interface Builder extends AllBuilder, KeyBuilder, LengthBuilder, MaxBuilder, Min
     public static function printable(string ...$additionalChars): Chain;
 
     /** @return Chain<object> */
-    public static function property(string $propertyName, Validator $validator): Chain;
+    public static function property(string $propertyName, Validator $validator, ReflectionProvider|null $reflectionProvider = null): Chain;
 
     /** @return Chain<object> */
-    public static function propertyExists(string $propertyName): Chain;
+    public static function propertyExists(string $propertyName, ReflectionProvider|null $reflectionProvider = null): Chain;
 
     /** @return Chain<mixed> */
-    public static function propertyOptional(string $propertyName, Validator $validator): Chain;
+    public static function propertyOptional(string $propertyName, Validator $validator, ReflectionProvider|null $reflectionProvider = null): Chain;
 
     /** @return Chain<scalar> */
     public static function publicDomainSuffix(): Chain;

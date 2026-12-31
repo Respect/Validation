@@ -21,6 +21,8 @@ use Respect\FluentGen\Fluent\PrefixConstantsGenerator;
 use Respect\FluentGen\Fluent\TerminalMethod;
 use Respect\FluentGen\NamespaceScanner;
 use Respect\Validation\Mixins\Chain;
+use Respect\Validation\Resolvers\ReflectionClassResolver;
+use Respect\Validation\Resolvers\ReflectionPropertyResolver;
 use Respect\Validation\Validator;
 use Respect\Validation\ValidatorBuilder;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -76,7 +78,7 @@ final class LintMixinCommand extends Command
             scanner: $scanner,
             methodBuilder: new MethodBuilder(
                 excludedTypePrefixes: ['Sokil', 'Egulias', 'Ramsey', 'libphonenumber'],
-                excludedTypeNames: ['Respect\\Parameter\\Resolver'],
+                excludedTypeNames: ['finfo', ReflectionPropertyResolver::class, ReflectionClassResolver::class],
             ),
             interfaces: [
                 new InterfaceConfig(

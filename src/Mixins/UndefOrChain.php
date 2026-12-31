@@ -13,6 +13,7 @@ namespace Respect\Validation\Mixins;
 
 use DateTimeImmutable;
 use Respect\StringFormatter\Formatter;
+use Respect\Validation\Reflection\ReflectionProvider;
 use Respect\Validation\Validator;
 
 interface UndefOrChain
@@ -390,13 +391,13 @@ interface UndefOrChain
     public function undefOrPrintable(string ...$additionalChars): Chain;
 
     /** @return Chain<mixed> */
-    public function undefOrProperty(string $propertyName, Validator $validator): Chain;
+    public function undefOrProperty(string $propertyName, Validator $validator, ReflectionProvider|null $reflectionProvider = null): Chain;
 
     /** @return Chain<mixed> */
-    public function undefOrPropertyExists(string $propertyName): Chain;
+    public function undefOrPropertyExists(string $propertyName, ReflectionProvider|null $reflectionProvider = null): Chain;
 
     /** @return Chain<mixed> */
-    public function undefOrPropertyOptional(string $propertyName, Validator $validator): Chain;
+    public function undefOrPropertyOptional(string $propertyName, Validator $validator, ReflectionProvider|null $reflectionProvider = null): Chain;
 
     /** @return Chain<mixed> */
     public function undefOrPublicDomainSuffix(): Chain;

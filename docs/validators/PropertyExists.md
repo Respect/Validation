@@ -8,6 +8,7 @@ SPDX-FileContributor: Henrique Moody <henriquemoody@gmail.com>
 # PropertyExists
 
 - `PropertyExists(string $propertyName)`
+- `PropertyExists(string $propertyName, ReflectionProvider $reflectionProvider)`
 
 Validates if an object property exists.
 

@@ -16,6 +16,10 @@ parameters:
       # narrowing types derived from #[Assurance] (the same ones FluentAnalysis computes
       # at analysis time), e.g. bare `array` or `ArrayAccess`. Fully parameterising those
       # generics would only clutter the IDE-facing types without adding narrowing value.
+      # Why: src/Mixins/* are generated typing aids. Their @return Chain<...> carry the
+      # narrowing types derived from #[Assurance] (the same ones FluentAnalysis computes
+      # at analysis time), e.g. bare `array` or `ArrayAccess`. Fully parameterising those
+      # generics would only clutter the IDE-facing types without adding narrowing value.
       identifier: missingType.iterableValue
       path: src/Mixins/*
     -
@@ -34,6 +38,10 @@ parameters:
       # by tests/inference.
       message: '/Call to method Respect\\Validation\\Mixins\\Chain<.*>::(assert|check)\(\) with .* will always evaluate to (true|false)\./'
       path: tests/feature
+    - message: '/Call to static method PHPUnit\\Framework\\Assert::assertSame\(\) with 2 and 2 will always evaluate to true\./'
+      path: tests/unit/Reflection/ReflectionProviderTest.php
+    - message: '/Parameter #1 \$class of method Respect\\Validation\\Reflection\\ReflectionProvider::getClass\(\) expects class-string<NonExistent\\Clazz>, string given\./'
+      path: tests/unit/Reflection/ReflectionProviderTest.php
   level: 8
   treatPhpDocTypesAsCertain: false
   paths:

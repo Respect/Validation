@@ -15,6 +15,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Respect\Validation\Test\Stubs\WithDynamicProperties;
 use Respect\Validation\Test\TestCase;
 use Respect\Validation\Test\Validators\Stub;
 use stdClass;
@@ -63,5 +64,33 @@ final class PropertyOptionalTest extends TestCase
         $validator->evaluate($object);
 
         self::assertEquals([$object->foo], $wrapped->inputs);
+    }
+
+    #[Test]
+    public function it_should_validate_dynamic_property_on_std_class(): void
+    {
+        $object = new stdClass();
+        $object->dynamic = 'value';
+
+        $wrapped = Stub::pass(1);
+
+        $validator = new PropertyOptional('dynamic', $wrapped);
+        $validator->evaluate($object);
+
+        self::assertEquals(['value'], $wrapped->inputs);
+    }
+
+    #[Test]
+    public function it_should_validate_dynamic_property_on_allow_dynamic_properties_class(): void
+    {
+        $object = new WithDynamicProperties();
+        $object->dynamic = 'value';
+
+        $wrapped = Stub::pass(1);
+
+        $validator = new PropertyOptional('dynamic', $wrapped);
+        $validator->evaluate($object);
+
+        self::assertEquals(['value'], $wrapped->inputs);
     }
 }
